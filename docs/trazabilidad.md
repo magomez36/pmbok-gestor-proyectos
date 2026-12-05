@@ -70,11 +70,11 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
-| R-7.1 | Build y análisis estático (Pint, Larastan) en cada PR | 001 | en curso | |
-| R-7.2 | Tests con informe de cobertura en cada PR | 001 | en curso | |
-| R-7.3 | SonarQube con cobertura y Quality Gate que bloquea el merge | 001 | en curso | |
+| R-7.1 | Build y análisis estático (Pint, Larastan) en cada PR | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) |
+| R-7.2 | Tests con informe de cobertura en cada PR | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) |
+| R-7.3 | SonarQube con cobertura y Quality Gate que bloquea el merge | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) (Quality Gate aprobado) y [PR #5](https://github.com/magomez36/pmbok-gestor-proyectos/pull/5) (Quality Gate fallido, merge bloqueado) |
 | R-7.4 | Monitoreo: entorno efímero, prueba de carga y métricas con Prometheus; panel de Grafana | 011 | pendiente | |
-| R-7.5 | Comentario automático en el PR: tests, cobertura y Quality Gate con enlace | 001 | en curso | |
+| R-7.5 | Comentario automático en el PR: tests, cobertura y Quality Gate con enlace | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) (comentario sticky) |
 | R-7.6 | Comentario automático en el PR: métricas de Prometheus y panel de Grafana | 011 | pendiente | |
 | R-7.7 | Al hacer merge a `main`: imagen, despliegue, paneles y alertas en producción | 011 | pendiente | |
 
@@ -96,6 +96,6 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 |---|---|---|---|---|
 | R-9.1 | Código fuente con README (instalación, Docker Compose, variables de entorno) | 001, 012 | en curso | |
 | R-9.2 | Diagrama de arquitectura y modelo de datos de MongoDB | 003, 012 | pendiente | |
-| R-9.3 | Configuración del pipeline y de SonarQube | 001 | en curso | |
+| R-9.3 | Configuración del pipeline y de SonarQube | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) y [`sonar-project.properties`](../sonar-project.properties) |
 | R-9.4 | Configuración de Prometheus y de los paneles de Grafana | 011 | pendiente | |
 | R-9.5 | Usuarios de prueba y guía breve de uso por rol | 012 | pendiente | |
