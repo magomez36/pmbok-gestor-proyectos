@@ -23,7 +23,18 @@ public function registrar(
 - Resuelve solo el **actor**: el usuario autenticado (instantánea de `_id`, nombre, correo y rol); si no hay sesión, "Visitante" con `correoIntentado`; en consola (seeders, comandos), "Sistema".
 - Resuelve solo la **IP**, el **navegador** (recortado a 255) y **`ocurrido_en`** (UTC, `now()`).
 - Protege los **campos sensibles**: claves de `cambios` o `datos` que contengan `password`, `contrasena`, `token` o `secret` → `"(valor protegido)"`.
-- **Lanza la excepción** si no puede escribir. Quien llama decide si deshacer su acción (FR-030, research D-14).
+- **Lanza la excepción** si no puede escribir.
+- **No abre transacciones**: participa en la de quien lo llama. Para que un cambio y su entrada sean atómicos (FR-030, research D-14), quien llama envuelve los dos en `DB::connection('mongodb')->transaction(...)` y envía correos u otros efectos externos después del commit:
+
+  ```php
+  DB::connection('mongodb')->transaction(function () use ($usuario, $datos) {
+      $usuario->update($datos);
+      $this->auditoria->registrar('acceso.usuario.editado', 'Edición de datos de usuario',
+          ElementoAuditado::deUsuario($usuario), Cambios::delModelo($usuario));
+  });
+  ```
+
+- Las transacciones **no se anidan** (`laravel-mongodb` no lo admite): un Service que ya está dentro de una transacción no abre otra.
 - No modifica ni borra entradas: no existe ningún método para ello.
 
 ## `ElementoAuditado` (objeto de valor inmutable)

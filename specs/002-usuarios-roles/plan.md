@@ -14,7 +14,7 @@ Se añade la autenticación propia en Blade y en español (inicio y cierre de se
 
 **Dependencias principales**: Laravel 13.45, `mongodb/laravel-mongodb` 5.12.2, Tailwind CSS 4 + Vite. **Sin dependencias nuevas** de Composer ni de npm (D-06, D-07, D-12, D-22). Imagen Docker nueva: `axllent/mailpit` (solo entorno local, D-11).
 
-**Almacenamiento**: MongoDB 8 sin réplica (sin transacciones). Colecciones `users`, `auditoria` y `password_reset_tokens`, con índices creados por una migración (D-25, [data-model.md](data-model.md)).
+**Almacenamiento**: MongoDB 8 como **réplica de un solo nodo** en local y en CI, con transacciones multi-documento entre cada cambio y su entrada de auditoría (D-14). Colecciones `users`, `auditoria` y `password_reset_tokens`, con índices creados por una migración (D-25, [data-model.md](data-model.md)).
 
 **Tests**: Pest 5 con `DatabaseTruncation` (D-24); dobles para la regla de proyectos (D-15); `Notification::fake()` y `Mail` `array` para los correos.
 
@@ -22,9 +22,9 @@ Se añade la autenticación propia en Blade y en español (inicio y cierre de se
 
 **Tipo de proyecto**: aplicación web monolítica MVC (Laravel).
 
-**Objetivos de rendimiento**: inicio de sesión < 500 ms en servidor; primera página de la bitácora con 10 000 entradas y filtros < 2 s (SC-005, con test).
+**Objetivos de rendimiento**: inicio de sesión < 500 ms en servidor; primera página de la bitácora con 10 000 entradas y filtros < 2 s (SC-005): el test comprueba con `explain` que cada filtro usa un índice y el tiempo se mide en la verificación manual (D-29).
 
-**Restricciones**: sin SPA; sin paquetes de permisos ni de auditoría; sin transacciones de MongoDB (D-14); no tocar `bootstrap/app.php` ni `tests/Pest.php` (D-09, D-16, D-24); no crear el modelo `Proyecto` ni `app/Contracts` (son de la 003).
+**Restricciones**: sin SPA; sin paquetes de permisos ni de auditoría; sin transacciones anidadas (D-14, D-24); no tocar `bootstrap/app.php` ni `tests/Pest.php` (D-09, D-16, D-24); no crear el modelo `Proyecto` ni `app/Contracts` (son de la 003).
 
 **Alcance**: 19 rutas, 8 controladores, 7 Form Requests, 2 Policies + 1 Policy base, 3 Gates, 1 middleware, 6 Services con sus objetos de valor, 2 modelos, 2 notificaciones, 1 migración, 1 seeder, ~14 vistas, 3 componentes de formulario, 4 archivos de traducción.
 
@@ -114,7 +114,8 @@ tests/
 ├── Feature/Acceso/                    ★ (+ Dobles/ProyectoDePrueba.php)
 ├── Unit/Acceso/                       ★
 └── Feature/Estado/EstadoPaginaTest.php ✎ se quita el test de la redirección
-compose.yaml                           ✎ servicio mailpit y variables de correo
+compose.yaml                           ✎ servicio mailpit, variables de correo y MongoDB como réplica de un nodo
+.github/workflows/ci.yml               ✎ MongoDB como réplica de un nodo en un paso
 .env.example                           ✎ correo y MAILPIT_PORT
 docker/app/entrypoint.sh               ✎ php artisan migrate --force
 phpunit.xml                            ✎ MAIL_MAILER=array con force
@@ -140,13 +141,14 @@ Completado en [research.md](research.md). No queda nada por aclarar. Se comprob�
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Sin transacciones en MongoDB | Una acción podría quedar sin auditoría si falla la escritura de la entrada | Compensación en los Services y orden "auditar antes" en el inicio de sesión, con tests que simulan el fallo (D-14) |
+| La réplica de un nodo no arranca o tarda en ser primaria (local o CI) | `app` o los tests fallan al escribir | El `healthcheck` y el paso de CI esperan a `isWritablePrimary`; probado sobre el volumen existente (D-14) |
+| Una acción podría quedar sin auditoría si falla la entrada | FR-030 | Transacción entre el cambio y la entrada, con tests que simulan el fallo (D-14) |
 | `DatabaseTruncation` puede no ser compatible con `laravel-mongodb` | Tests más lentos o inestables | Se comprueba en la primera tarea de tests; alternativa `DatabaseMigrations` (D-24) |
 | Las variables del contenedor tienen prioridad sobre `phpunit.xml` | Los tests enviarían correos reales a Mailpit | `force="true"` en `MAIL_MAILER` y `Notification::fake()` en los tests de correo (D-11) |
 | El `.env` local de cada persona ya existe y conserva `MAIL_MAILER=log` | Los correos no llegan a Mailpit | `compose.yaml` fija las variables de correo en `environment` del servicio `app` (D-11) |
 | Cambiar la clase base de `User` rompe algo de la 001 | Regresiones | La 001 no usa `User`; la suite completa se ejecuta en cada commit |
 | Condición de carrera al desactivar Superadmin a la vez | Cero Superadmin activos | Riesgo aceptado y documentado; el seeder recupera el acceso en local (D-18) |
-| Rendimiento de la bitácora con 10 000 entradas | SC-005 | Índices compuestos con `ocurrido_en` (data-model) y test de rendimiento |
+| Rendimiento de la bitácora con 10 000 entradas | SC-005 | Índices compuestos con `ocurrido_en` (data-model) y test con `explain` que no depende del tiempo (D-29) |
 | La 003 necesita algo distinto de la regla | Cambio de contrato | La regla se diseñó con la matriz de `prompt.md` §2; cualquier cambio va en PR propio (AGENTS.md) |
 
 ## Complexity Tracking

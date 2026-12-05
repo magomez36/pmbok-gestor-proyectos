@@ -2,7 +2,7 @@
 
 Registro de decisiones de la spec 002. Formato de cada una: **Decisión**, **Justificación** y **Alternativas descartadas**. Las decisiones D-01 a D-04 vienen de `/speckit-clarify`; el resto, de `/speckit-plan`. Manuel autorizó el modo autónomo: en cada caso se adoptó la opción recomendada salvo que contradijera `prompt.md` o la constitución.
 
-Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, PHP 8.4, `mongodb/laravel-mongodb` 5.12.2, Pest 5, Larastan 3 (nivel 6), Pint, Tailwind CSS 4, MongoDB 8 sin réplica. **Esta spec no añade paquetes de Composer ni de npm.**
+Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, PHP 8.4, `mongodb/laravel-mongodb` 5.12.2, Pest 5, Larastan 3 (nivel 6), Pint, Tailwind CSS 4, MongoDB 8 (que la 002 pasa a réplica de un nodo, D-14). **Esta spec no añade paquetes de Composer ni de npm.**
 
 ## Decisiones de /speckit-clarify
 
@@ -85,13 +85,18 @@ Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, 
 - **Justificación:** FR-026 dentro de lo que controla la aplicación. Los tests comprueban que `save()` sobre una entrada existente y `delete()` fallan.
 - **Alternativas descartadas:** roles de MongoDB con solo `insert` sobre la colección (requiere autenticación en MongoDB, que la 001 desactivó en local, D-08 de la 001); queda como mejora para producción.
 
-### D-14. Atomicidad entre la acción y su registro (FR-030)
-- **Decisión:** MongoDB corre sin réplica en local y en CI (001), así que no hay transacciones multi-documento. Se aplica:
-  - **Acciones que conceden o cambian algo** (inicio de sesión correcto, cambio de contraseña, alta, edición, cambio de rol, desactivación, reactivación, reenvío de enlace): el Service escribe el cambio y luego la entrada; si la entrada falla, **deshace** el cambio (restaura los valores anteriores o borra el usuario recién creado) y relanza el error. En el inicio de sesión, la entrada se escribe **antes** de `Auth::login()`: si falla, no se inicia sesión.
-  - **Acciones que reducen privilegios o se rechazan** (cierre de sesión, inicio de sesión fallido, acceso denegado, petición de enlace de recuperación): se completan siempre y, si la entrada falla, el error queda en el log técnico. Bloquear un cierre de sesión o convertir un rechazo en un error 500 empeoraría la seguridad.
-  - Se ajusta la redacción de FR-030 en `spec.md` con esta excepción.
-- **Justificación:** cumple el objetivo de FR-030 (no hay cambios sin auditoría) sin exigir un replica set, que obligaría a cambiar el MongoDB de la 001 en local y en CI.
-- **Alternativas descartadas:** replica set de un nodo (cambia `compose.yaml` y el servicio de CI de la 001; los servicios de GitHub Actions no admiten el comando de arranque necesario sin un paso extra); registrar primero y cambiar después en todo (una entrada podría afirmar un cambio que no ocurrió).
+### D-14. Atomicidad entre la acción y su registro (FR-030): réplica de un nodo y transacciones
+- **Decisión** (revisada en la fase B a petición de Manuel; la versión del punto de control usaba compensación manual):
+  - **MongoDB como réplica de un solo nodo** (`rs0`) en local y en CI:
+    - `compose.yaml`: `command: --replSet rs0 --bind_ip_all`; el `healthcheck` ejecuta `rs.initiate()` la primera vez (miembro `mongodb:27017`) y solo da `healthy` cuando el nodo es primario (`db.hello().isWritablePrimary`), así que `app` no arranca antes de poder escribir.
+    - `.github/workflows/ci.yml`: los servicios de GitHub Actions no admiten argumentos de arranque, así que el contenedor se lanza en un paso con `docker run … --replSet rs0` y se espera al primario (miembro `127.0.0.1:27017`).
+    - No cambia `config/database.php`: el nombre del miembro se resuelve desde el cliente en los dos entornos (`mongodb` dentro de compose, `127.0.0.1` en el runner). Las herramientas del anfitrión (Compass, `mongosh`) se conectan con `mongodb://127.0.0.1:27017/?directConnection=true` (README).
+  - **Acciones que conceden o cambian algo** (inicio de sesión correcto, cambio de contraseña, alta, edición, cambio de rol, desactivación, reactivación, reenvío de enlace): el cambio y su entrada de auditoría se escriben dentro de `DB::connection('mongodb')->transaction()`. Si la entrada falla, MongoDB deshace también el cambio. En el inicio de sesión, la transacción guarda `ultimo_acceso_en` y la entrada, y `Auth::login()` solo se ejecuta después del commit. Los correos (alta, reenvío) se envían después del commit.
+  - **Acciones que reducen privilegios o se rechazan** (cierre de sesión, inicio de sesión fallido, acceso denegado, petición de enlace de recuperación): se completan siempre y, si la entrada falla, el error queda en el log técnico (FR-030). Bloquear un cierre de sesión o convertir un rechazo en un error 500 empeoraría la seguridad.
+  - El servicio `Auditoria` no abre transacciones: participa en la de quien lo llama (contracts/auditoria.md). La spec 008 podrá envolver "nueva versión de la línea base + entrada de auditoría" en una transacción con el mismo patrón.
+- **Comprobación de viabilidad (2026-12-05, en el contenedor):** la réplica arrancó sobre el volumen existente de la 001 sin perder datos y quedó `PRIMARY` en menos de 10 s; una transacción sobre dos colecciones hizo commit, otra con excepción hizo rollback de las dos, y un `create()` de Eloquent dentro de una transacción fallida no quedó guardado.
+- **Justificación:** atomicidad real en lugar de compensación a mano (menos código y sin ventanas de inconsistencia), y la base que necesitará la 008 entre la línea base y la auditoría. El riesgo es bajo: misma imagen `mongo:8`, mismo volumen y sin cambios en la aplicación ni en la configuración de Laravel.
+- **Alternativas descartadas:** compensación manual (era el plan inicial: más código, cada Service tiene que saber deshacer su cambio y hay una ventana en la que el cambio existe sin auditoría); `directConnection=true` en `config/database.php` (no hace falta y tocaría otro archivo de la 001); un script de inicialización en `/docker-entrypoint-initdb.d` (no se ejecuta sobre un volumen ya existente, como el del equipo).
 
 ### D-15. Regla de acceso por proyecto (infraestructura para la 003)
 - **Decisión:**
@@ -146,7 +151,7 @@ Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, 
 - **Alternativas descartadas:** marcado repetido en cada vista (inconsistente y difícil de auditar).
 
 ### D-24. Tests y base de datos
-- **Decisión:** los tests que tocan MongoDB usan el trait `Illuminate\Foundation\Testing\DatabaseTruncation` (migra una vez con `migrate:fresh` y vacía las colecciones entre tests), declarado en cada archivo con `uses(DatabaseTruncation::class)`. Si `DatabaseTruncation` no fuera compatible con `laravel-mongodb`, se usa `DatabaseMigrations` (más lento, mismo resultado). No se usa `RefreshDatabase` porque abre transacciones, que MongoDB sin réplica no admite.
+- **Decisión:** los tests que tocan MongoDB usan el trait `Illuminate\Foundation\Testing\DatabaseTruncation` (migra una vez con `migrate:fresh` y vacía las colecciones entre tests), declarado en cada archivo con `uses(DatabaseTruncation::class)`. Si `DatabaseTruncation` no fuera compatible con `laravel-mongodb`, se usa `DatabaseMigrations` (más lento, mismo resultado). No se usa `RefreshDatabase`: envuelve cada test en una transacción y los Services de la 002 abren las suyas (D-14), y `laravel-mongodb` no admite transacciones anidadas.
 - **Justificación:** aislamiento entre tests sin réplica; no hace falta tocar `tests/Pest.php` (archivo de la 001).
 - **Alternativas descartadas:** `RefreshDatabase` (falla sin transacciones); limpiar a mano en cada test (propenso a errores).
 
@@ -161,6 +166,7 @@ Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, 
   - `gerente1@pmbok.local`, `gerente2@pmbok.local` y `gerente3@pmbok.local` (Administrador; "Carlos Ruiz", "Ana Torres" y "Diego Paredes")
 
   Las credenciales se documentan en el README como **solo para local y demostración**. El seeder se ejecuta a mano (`docker compose exec app php artisan db:seed`), no en el arranque, para no imponer datos de prueba en otros entornos.
+  - **Solo en `local` y `testing`** (indicación de Manuel en la fase B): el seeder comprueba `app()->environment(['local', 'testing'])` y, en cualquier otro entorno (`production`, `staging`…), no crea nada y escribe un aviso en la consola. Es una lista de entornos permitidos, no de prohibidos, para que un entorno nuevo nunca reciba credenciales públicas por descuido.
 - **Justificación:** FR-035 y `prompt.md` §8-§9; la 012 ampliará los datos de demostración con los proyectos.
 - **Alternativas descartadas:** contraseñas distintas por usuario (más difícil de recordar en la demo sin aportar seguridad: son públicas igualmente); sembrar en cada arranque (efectos sorpresa al reiniciar).
 
@@ -170,9 +176,14 @@ Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, 
 - **Alternativas descartadas:** añadir pa11y o axe al CI ahora (cambia el pipeline y necesita navegador sin interfaz).
 
 ### D-28. Archivos compartidos y nuevos que toca la 002
-- **Decisión:** además de los de su fila en `AGENTS.md`, la 002 modifica, en lo mínimo necesario y avisándolo en el PR:
-  - `compose.yaml` (servicio `mailpit` y variables de correo en `app`), `.env.example` (correo y `MAILPIT_PORT`), `docker/app/entrypoint.sh` (`migrate --force`), `phpunit.xml` (`force="true"` en `MAIL_MAILER`), `README.md` (credenciales, Mailpit, migraciones) y `CLAUDE.md` (estado del proyecto). Todos son de la 001, cuyo responsable también es Manuel.
+- **Decisión:** además de los de su fila en `AGENTS.md`, la 002 modifica, en lo mínimo necesario y avisándolo en el PR (Manuel lo aprobó en el punto de control 1):
+  - `compose.yaml` (servicio `mailpit`, variables de correo en `app` y MongoDB como réplica de un nodo, D-14), `.github/workflows/ci.yml` (MongoDB como réplica de un nodo en un paso, D-14), `.env.example` (correo y `MAILPIT_PORT`), `docker/app/entrypoint.sh` (`migrate --force`), `phpunit.xml` (`force="true"` en `MAIL_MAILER`), `README.md` (credenciales, Mailpit, migraciones) y `CLAUDE.md` (estado del proyecto). Todos son de la 001, cuyo responsable también es Manuel.
   - `tests/Feature/Estado/EstadoPaginaTest.php` (quita el test de la redirección de `/`).
   - Archivos nuevos que se añaden a la tabla "Propiedad de archivos": `app/Http/Middleware/Acceso/`, `app/Notifications/Acceso/`, `app/Models/Rol.php`, `resources/views/components/formulario/` (compartido por todas las specs; cambios acordados con la 002), `resources/views/errors/` y la migración de índices de la 002.
 - **Justificación:** principio IX: los cambios fuera de la fila propia se declaran y se acuerdan; aquí el dueño de la 001 y de la 002 es la misma persona.
 - **Alternativas descartadas:** evitar Mailpit o las migraciones para no tocar archivos de la 001 (incumple lo pedido por Manuel y SC-005).
+
+### D-29. Test de rendimiento de la bitácora sin intermitencias (SC-005)
+- **Decisión** (indicación de Manuel en la fase B): el test que bloquea el CI no mide tiempo. Inserta 10 000 entradas y, para la consulta sin filtros y para cada filtro (persona, acción, tipo de elemento, fechas y una combinación), comprueba con `explain` (`executionStats`) que el plan ganador usa un índice (`IXSCAN`, sin `COLLSCAN` ni `SORT` en memoria) y que `totalDocsExamined` no supera las entradas de la página más un margen pequeño. `ConsultaAuditoria` expone la consulta construida para poder explicarla sin duplicar la lógica. La medición de tiempo real (< 2 s) se hace en la verificación manual de la fase B y se documenta en el PR; no forma parte de la suite.
+- **Justificación:** el uso del índice es determinista y es la causa de que la consulta escale; el tiempo depende de la máquina del runner y daría fallos intermitentes.
+- **Alternativas descartadas:** medir el tiempo con un umbral generoso (sigue siendo intermitente y no detecta un plan malo con pocos datos); marcar el test como omitible en CI (la regla debe protegerse siempre).
