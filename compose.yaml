@@ -1,4 +1,4 @@
-# Entorno local (spec 001). Arranque con un solo comando:
+# Entorno local (spec 001; spec 002 añade Mailpit y la réplica de MongoDB). Arranque con un solo comando:
 #   docker compose up -d
 # SonarQube local (opcional): docker compose --profile calidad up -d sonarqube
 
@@ -16,6 +16,10 @@ services:
     environment:
       DB_HOST: mongodb
       DB_PORT: "27017"
+      # Correo local en Mailpit (spec 002, research D-11). Tienen prioridad sobre el .env.
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
     volumes:
       - .:/app
       - composer-cache:/tmp/composer
@@ -23,6 +27,8 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
       interval: 10s
@@ -31,18 +37,35 @@ services:
       start_period: 600s
     restart: unless-stopped
 
+  # Réplica de un solo nodo (spec 002, research D-14): permite transacciones multi-documento.
+  # El healthcheck inicia la réplica la primera vez y solo da "healthy" cuando el nodo es primario.
   mongodb:
     image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
       - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
       - mongodb-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
       interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+
+  # Buzón de correo de pruebas (spec 002, research D-11): no entrega nada fuera del equipo.
+  # Interfaz web en http://localhost:8025; SMTP en el puerto 1025 solo dentro de la red de compose.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
   sonarqube:

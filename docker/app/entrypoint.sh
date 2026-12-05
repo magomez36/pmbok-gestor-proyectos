@@ -21,6 +21,10 @@ if [ -f artisan ]; then
         php artisan key:generate --force --no-interaction
     fi
 
+    # Índices de MongoDB (spec 002, research D-25). Idempotente: solo aplica las migraciones pendientes.
+    echo "[app] Aplicando migraciones"
+    php artisan migrate --force --no-interaction
+
     if [ -f package.json ]; then
         if [ ! -d node_modules ]; then
             echo "[app] Instalando dependencias de npm"
