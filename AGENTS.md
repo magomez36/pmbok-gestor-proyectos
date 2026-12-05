@@ -20,18 +20,19 @@ Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMB
 
 ## Flujo de ramas
 
-- **Una spec = una rama = un PR.** La rama se llama `NNN-nombre` y el número y el nombre se toman **solo** de la tabla de `plan.md` §3.4. Nunca se calculan ni se inventan.
+- **Una spec = una rama = un PR.** La rama se llama `feature/spec-NNN-nombre` y el número y el nombre se toman **solo** de la tabla de `plan.md` §3.4. Nunca se calculan ni se inventan. La carpeta de la spec sigue siendo `specs/NNN-nombre`.
 - **Nunca** se hacen commits ni push directos a `main`. `main` está protegido en GitHub: PR obligatorio, sin force push y sin borrado.
 - No se hace `git push --force` ni `git reset --hard`. Para actualizar la rama: `git fetch origin` y `git rebase origin/main`; si hay que reescribir una rama ya publicada, lo hace la persona, no el agente.
 - La rama se actualiza sobre `main` con frecuencia (al menos al empezar cada sesión de trabajo) para detectar conflictos pronto.
-- Cambios que no son de una spec (documentación general, configuración) van en ramas `docs/…` o `chore/…`.
+- Correcciones a una spec ya integrada en `main`: `fix/spec-NNN-descripcion`.
+- Cambios que no son de una spec: `docs/descripcion` (documentación general) o `chore/descripcion` (configuración y mantenimiento).
 - El agente **no** hace push ni crea o fusiona PR sin que la persona lo pida de forma explícita.
 
 ## Ciclo de Spec Kit (sin saltarse pasos)
 
 Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen las propias skills:
 
-1. `git switch main && git pull` y después `git switch -c NNN-nombre` (Spec Kit **no** crea la rama).
+1. `git switch main && git pull` y después `git switch -c feature/spec-NNN-nombre` (Spec Kit **no** crea la rama).
 2. `/speckit-specify` indicando siempre el directorio: `SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre`. Si no se indica, Spec Kit calcula el número a partir de `specs/` y varias ramas paralelas acabarían con el mismo.
 3. `/speckit-clarify`: no quedan marcas `[NEEDS CLARIFICATION]`.
 4. `/speckit-plan`: el cómo, respetando la constitución.

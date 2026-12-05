@@ -12,7 +12,7 @@ Cada spec sigue este ciclo, sin saltarse pasos. Este orden es el que exigen las 
 
 | # | Comando | Resultado | Regla |
 |---|---|---|---|
-| 0 | `git switch -c NNN-nombre` | Rama de la spec, creada desde `main` actualizado | El número y el nombre se toman de la tabla §3.4; nunca se calculan. |
+| 0 | `git switch -c feature/spec-NNN-nombre` | Rama de la spec, creada desde `main` actualizado | El nombre de la rama se toma de la tabla §3.4; nunca se calcula. La carpeta de la spec sigue siendo `specs/NNN-nombre`. |
 | 1 | `/speckit-specify` | `specs/NNN-nombre/spec.md` | Solo el **qué** y el **por qué** (usuarios, historias, criterios). Sin tecnología. Indicar siempre `SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre` (ver nota). |
 | 2 | `/speckit-clarify` | Preguntas resueltas dentro de `spec.md` | Antes de `/speckit-plan`. Ninguna marca `[NEEDS CLARIFICATION]` puede quedar abierta. |
 | 3 | `/speckit-plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md`, `quickstart.md` | Aquí entra el **cómo**: Laravel, MongoDB, etc. Debe respetar la constitución. |
@@ -111,22 +111,33 @@ flowchart LR
 
 ### 3.4 Resumen de specs, ramas y responsables
 
-Esta tabla es la **única fuente de verdad** para el número y el nombre de rama de cada spec. Nadie calcula números: la rama es `NNN-nombre` y el directorio es `specs/NNN-nombre`, exactamente como aparecen aquí.
+Esta tabla es la **única fuente de verdad** para el número, la rama y el directorio de cada spec. Nadie calcula números: la rama es `feature/spec-NNN-nombre` y el directorio es `specs/NNN-nombre`, exactamente como aparecen aquí.
 
-| ID | Rama y directorio | Spec | Iteración | Ola | Depende de | Responsable |
-|---|---|---|---|---|---|---|
-| 001 | `001-base-y-ci` | Base técnica y pipeline de calidad | 1 | 1 | Constitución | Manuel |
-| 002 | `002-usuarios-roles` | Usuarios, roles, aislamiento y auditoría | 1 | 1 | 001 | Manuel |
-| 003 | `003-portafolio-fases` | Portafolio, motor de fases y contratos del dominio | 1 | 1 | 002 | Manuel |
-| 004 | `004-fase-inicio` | Fase de Inicio | 1 | 2 | 003 | Valentina |
-| 005 | `005-cmi-basico` | CMI básico de proyecto y de portafolio | 1 | 2 | 003 | Davide |
-| 006 | `006-fase-planificacion` | Fase de Planificación y líneas base | 2 | 2 | 003 | Valentina |
-| 007 | `007-fase-ejecucion` | Fase de Ejecución | 2 | 2 | 003 | Valentina |
-| 008 | `008-seguimiento-control` | Seguimiento, control y cambios | 3 | 2 | 003 | Davide |
-| 009 | `009-fase-cierre` | Fase de Cierre | 3 | 2 | 003 | Valentina |
-| 010 | `010-cmi-completo` | CMI completo (Balanced Scorecard) | 4 | 2 | 003 | Davide |
-| 011 | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD | 4 | 2 | 003 | Manuel |
-| 012 | `012-ux-accesibilidad-entrega` | Auditoría de UX y accesibilidad, demo y documentación | 4 | 3 | 004 a 011 | Davide |
+**Convención de nombres de rama:**
+
+| Tipo de cambio | Rama | Ejemplo |
+|---|---|---|
+| Spec nueva | `feature/spec-NNN-nombre` (nombre de esta tabla) | `feature/spec-001-base-y-ci` |
+| Corrección de una spec ya integrada en `main` | `fix/spec-NNN-descripcion` | `fix/spec-004-validacion-acta` |
+| Documentación general | `docs/descripcion` | `docs/guia-de-uso` |
+| Configuración y mantenimiento | `chore/descripcion` | `chore/formato-ramas` |
+
+La rama y la carpeta de la spec son independientes: Spec Kit localiza la spec por `SPECIFY_FEATURE_DIRECTORY` o por `.specify/feature.json`, no por el nombre de la rama.
+
+| ID | Rama | Directorio | Spec | Iteración | Ola | Depende de | Responsable |
+|---|---|---|---|---|---|---|---|
+| 001 | `feature/spec-001-base-y-ci` | `specs/001-base-y-ci/` | Base técnica y pipeline de calidad | 1 | 1 | Constitución | Manuel |
+| 002 | `feature/spec-002-usuarios-roles` | `specs/002-usuarios-roles/` | Usuarios, roles, aislamiento y auditoría | 1 | 1 | 001 | Manuel |
+| 003 | `feature/spec-003-portafolio-fases` | `specs/003-portafolio-fases/` | Portafolio, motor de fases y contratos del dominio | 1 | 1 | 002 | Manuel |
+| 004 | `feature/spec-004-fase-inicio` | `specs/004-fase-inicio/` | Fase de Inicio | 1 | 2 | 003 | Valentina |
+| 005 | `feature/spec-005-cmi-basico` | `specs/005-cmi-basico/` | CMI básico de proyecto y de portafolio | 1 | 2 | 003 | Davide |
+| 006 | `feature/spec-006-fase-planificacion` | `specs/006-fase-planificacion/` | Fase de Planificación y líneas base | 2 | 2 | 003 | Valentina |
+| 007 | `feature/spec-007-fase-ejecucion` | `specs/007-fase-ejecucion/` | Fase de Ejecución | 2 | 2 | 003 | Valentina |
+| 008 | `feature/spec-008-seguimiento-control` | `specs/008-seguimiento-control/` | Seguimiento, control y cambios | 3 | 2 | 003 | Davide |
+| 009 | `feature/spec-009-fase-cierre` | `specs/009-fase-cierre/` | Fase de Cierre | 3 | 2 | 003 | Valentina |
+| 010 | `feature/spec-010-cmi-completo` | `specs/010-cmi-completo/` | CMI completo (Balanced Scorecard) | 4 | 2 | 003 | Davide |
+| 011 | `feature/spec-011-observabilidad` | `specs/011-observabilidad/` | Monitoreo con Prometheus y Grafana en CI/CD | 4 | 2 | 003 | Manuel |
+| 012 | `feature/spec-012-ux-accesibilidad-entrega` | `specs/012-ux-accesibilidad-entrega/` | Auditoría de UX y accesibilidad, demo y documentación | 4 | 3 | 004 a 011 | Davide |
 
 Reparto de carga: Manuel 001, 002, 003 y 011; Valentina 004, 006, 007 y 009; Davide 005, 008, 010 y 012.
 

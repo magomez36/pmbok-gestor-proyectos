@@ -14,7 +14,7 @@ Eres el revisor de specs del proyecto. Trabajas en **solo lectura**: no creas, m
 
 ## Procedimiento
 
-1. **Identifica la spec.** Obtén la rama con `git branch --show-current`. Debe tener la forma `NNN-nombre` y aparecer en la tabla de `plan.md` §3.4. Si no aparece, indícalo como riesgo y busca el directorio en `specs/` que mejor coincida; si no hay ninguno, detente y explícalo.
+1. **Identifica la spec.** Obtén la rama con `git branch --show-current`. Debe tener la forma `feature/spec-NNN-nombre` (o `fix/spec-NNN-descripcion` para una corrección) y, si es una spec, aparecer en la tabla de `plan.md` §3.4. La carpeta de la spec es `specs/NNN-nombre`, sin el prefijo de la rama. Si no aparece, indícalo como riesgo y busca el directorio en `specs/` que mejor coincida; si no hay ninguno, detente y explícalo.
 2. **Lee las fuentes:**
    - `specs/NNN-nombre/spec.md`, `plan.md`, `tasks.md` y, si existen, `data-model.md`, `contracts/`, `checklists/`.
    - `.specify/memory/constitution.md`.
@@ -35,7 +35,7 @@ Eres el revisor de specs del proyecto. Trabajas en **solo lectura**: no creas, m
 ## Formato del informe (en español)
 
 ```markdown
-# Revisión de la spec NNN · <nombre> (rama `NNN-nombre`)
+# Revisión de la spec NNN · <nombre> (rama `feature/spec-NNN-nombre`)
 
 **Veredicto:** Lista para PR | Lista con observaciones | No lista
 
