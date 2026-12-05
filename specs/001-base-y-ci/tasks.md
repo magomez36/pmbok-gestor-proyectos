@@ -145,11 +145,11 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 **Prueba independiente**: revisión de que la matriz cubre `prompt.md` §2-§9 y de que la tabla de propiedad cubre las carpetas reales.
 
-- [ ] T051 [P] [US4] Completar la tabla "Propiedad de archivos" con la estructura real y la convención por áreas (D-21) en AGENTS.md
-- [ ] T052 [P] [US4] Crear la matriz con todos los requisitos de `prompt.md` §2-§9, incluidos los 7 criterios de §8 (`data-model.md` `RequisitoTrazable.id`, `.seccion`, `.spec`, `.estado`, `.evidencia`); los de la 001 en estado `en curso` en docs/trazabilidad.md
-- [ ] T053 [US4] Añadir a CONTRIBUTING.md la regla "cada PR actualiza `docs/trazabilidad.md`" y un elemento en la Definición de Terminado
-- [ ] T054 [US4] Añadir la casilla de trazabilidad a la Definición de Terminado de .github/pull_request_template.md
-- [ ] T055 [US4] Actualizar "Estado del proyecto" en CLAUDE.md (ya hay código; constitución v1.0.0 aprobada)
+- [X] T051 [P] [US4] Completar la tabla "Propiedad de archivos" con la estructura real y la convención por áreas (D-21) en AGENTS.md
+- [X] T052 [P] [US4] Crear la matriz con todos los requisitos de `prompt.md` §2-§9, incluidos los 7 criterios de §8 (`data-model.md` `RequisitoTrazable.id`, `.seccion`, `.spec`, `.estado`, `.evidencia`); los de la 001 en estado `en curso` en docs/trazabilidad.md
+- [X] T053 [US4] Añadir a CONTRIBUTING.md la regla "cada PR actualiza `docs/trazabilidad.md`" y un elemento en la Definición de Terminado
+- [X] T054 [US4] Añadir la casilla de trazabilidad a la Definición de Terminado de .github/pull_request_template.md
+- [X] T055 [US4] Actualizar "Estado del proyecto" en CLAUDE.md (ya hay código; constitución v1.0.0 aprobada)
 
 **Commit sugerido**: `docs(spec-001): propiedad de archivos y matriz de trazabilidad`
 
