@@ -159,7 +159,7 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 - **Gerente desactivado con proyectos asignados** (cuando existan, spec 003): los proyectos siguen asignados y visibles para el Superadmin; la reasignación es de la spec 003.
 - **Enlace de recuperación pedido dos veces**: solo sirve el último enlace enviado.
 - **Formulario enviado tras caducar la sesión**: el sistema pide iniciar sesión de nuevo con un mensaje claro en lugar de mostrar un error técnico.
-- **La bitácora no puede escribirse** (por ejemplo, la base de datos no responde): la acción que se quería registrar no se da por hecha; el usuario ve un error claro y se puede reintentar. No hay acciones relevantes sin su entrada en la bitácora.
+- **La bitácora no puede escribirse** (por ejemplo, la base de datos no responde): una acción que concede o cambia algo no se da por hecha; el usuario ve un error claro y se puede reintentar. Un cierre de sesión o un rechazo se completan igualmente (FR-030).
 - **Usuarios eliminados**: no se eliminan cuentas, solo se desactivan, para que la bitácora siempre pueda decir quién hizo cada acción.
 - **Bitácora con muchas entradas**: se pagina y los filtros responden en el tiempo de SC-005.
 
@@ -214,7 +214,7 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 - **FR-027**: La bitácora MUST NOT guardar contraseñas, enlaces o códigos de recuperación ni otros secretos, en claro ni cifrados.
 - **FR-028**: El Superadmin MUST poder consultar la bitácora de la más reciente a la más antigua, paginada (25 entradas por página), con el detalle de valores anterior y nuevo de cada entrada, y filtrar por persona, tipo de acción, tipo de elemento y rango de fechas, de forma combinable. Ningún otro rol puede consultarla en esta spec.
 - **FR-029**: El registro en la bitácora MUST estar disponible como un servicio reutilizable para que las specs siguientes registren sus propias acciones (por ejemplo, los cambios en proyectos) con el mismo formato, sin modificar esta spec.
-- **FR-030**: Si una acción relevante no puede registrarse en la bitácora, la acción MUST NOT darse por completada.
+- **FR-030**: Si una acción que concede o cambia algo (inicio de sesión correcto, cambio de contraseña, alta, edición, cambio de rol, desactivación, reactivación o reenvío de enlace) no puede registrarse en la bitácora, la acción MUST NOT darse por completada. Las acciones que reducen privilegios o se rechazan (cierre de sesión, inicio de sesión fallido, acceso denegado, petición de enlace) se completan siempre y el fallo del registro queda en el registro técnico del sistema.
 
 **Navegación e interfaz**
 
