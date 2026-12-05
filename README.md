@@ -43,6 +43,7 @@ El archivo `.env` se crea solo a partir de [`.env.example`](.env.example), que n
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `APP_PORT` | `8080` | Puerto local de la aplicación. Cámbialo si el 8080 está ocupado y vuelve a ejecutar `docker compose up -d` |
+| `MONGO_PORT` | `27017` | Puerto local de MongoDB, para conectarse con herramientas como Compass. Cámbialo si ya tienes un MongoDB en el 27017 |
 | `UID` y `GID` | `1000` | Usuario con el que corre el contenedor, para que los archivos generados sean tuyos. Si tu usuario no es el 1000 (en macOS suele ser el 501), añade `UID=…` y `GID=…` al `.env` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE` | `mongodb`, `27017`, `pmbok` | Conexión a MongoDB |
 | `DB_TIMEOUT_MS` | `2000` | Tiempo máximo de la comprobación de la base de datos |
