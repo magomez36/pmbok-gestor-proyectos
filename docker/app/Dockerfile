@@ -22,9 +22,16 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 RUN { echo 'pcov.enabled=1'; echo 'pcov.directory=/app/app'; } > "$PHP_INI_DIR/conf.d/zz-pcov.ini" \
     && cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 
-ENV SERVER_NAME=":80" \
+ENV SERVER_NAME=":8000" \
     COMPOSER_HOME=/tmp/composer \
-    npm_config_cache=/tmp/npm
+    npm_config_cache=/tmp/npm \
+    XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
+
+# Directorios escribibles por cualquier usuario (el contenedor corre con el UID del
+# desarrollador para no dejar archivos de root en el repositorio).
+RUN mkdir -p /tmp/composer /tmp/npm /tmp/caddy-config /tmp/caddy-data \
+    && chmod 1777 /tmp/composer /tmp/npm /tmp/caddy-config /tmp/caddy-data
 
 WORKDIR /app
 
@@ -32,7 +39,7 @@ COPY docker/app/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/app/entrypoint.sh /usr/local/bin/app-entrypoint
 RUN chmod +x /usr/local/bin/app-entrypoint
 
-EXPOSE 80
+EXPOSE 8000
 
 ENTRYPOINT ["app-entrypoint"]
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

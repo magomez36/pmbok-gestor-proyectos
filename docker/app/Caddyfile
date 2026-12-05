@@ -3,7 +3,7 @@
 	admin off
 }
 
-{$SERVER_NAME::80} {
+{$SERVER_NAME::8000} {
 	root * /app/public
 	encode zstd br gzip
 	php_server

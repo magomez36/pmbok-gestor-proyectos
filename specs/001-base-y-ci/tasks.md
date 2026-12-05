@@ -44,13 +44,13 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 **Propósito**: entorno Docker funcionando y estructura base compartida. **Ninguna historia empieza antes de que esta fase termine.**
 
-- [ ] T009 Crear docker/app/Dockerfile con base `dunglas/frankenphp` PHP 8.4, `install-php-extensions mongodb pcov intl zip`, Composer 2 y Node LTS copiados de sus imágenes oficiales (D-06, D-07)
-- [ ] T010 Crear docker/app/entrypoint.sh: copiar `.env.example` → `.env` si falta, `key:generate` si `APP_KEY` está vacío, `composer install` si falta `vendor/`, `npm ci && npm run build` si falta `public/build/`, y después `exec` del servidor (D-07)
-- [ ] T011 Crear compose.yaml con los servicios `app` (build docker/app, bind mount del código, puerto `127.0.0.1:${APP_PORT:-8080}`, `depends_on` mongodb `service_healthy`, volúmenes de caché de Composer y npm, `healthcheck` en `/up`), `mongodb` (`mongo:8`, volumen persistente, `healthcheck` `mongosh` ping, puerto `127.0.0.1:27017`) y `sonarqube` (perfil `calidad`, `sonarqube:community`, `127.0.0.1:9000`, `SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true`) (FR-001, FR-007, D-08, D-19)
-- [ ] T012 Cambiar routes/web.php para que solo cargue, en orden alfabético, los archivos de `routes/web/*.php`, y crear la carpeta routes/web/ (D-20)
-- [ ] T013 [P] Crear el layout base accesible resources/views/layouts/app.blade.php (`<html lang="es">`, `@vite`, `header`/`main`, `@yield('titulo')`) y ajustar resources/css/app.css (Tailwind 4) (D-12)
-- [ ] T014 Configurar Pest: tests/Pest.php, phpunit.xml con `DB_DATABASE=pmbok_testing`, `pcov` y las carpetas `tests/Unit`, `tests/Feature`, `tests/Fixtures`; eliminar los tests de ejemplo del skeleton y añadir `.gitignore` para `build/`
-- [ ] T015 Punto de control: `docker compose up -d` con el código del skeleton → `app` y `mongodb` en `healthy`; `composer lint`, `composer analyse` y `vendor/bin/pest` (todavía **sin** `--min`, porque aún no hay tests) terminan con 0. `composer calidad` completo, con `--min=80`, se exige a partir de la fase 3
+- [X] T009 Crear docker/app/Dockerfile con base `dunglas/frankenphp` PHP 8.4, `install-php-extensions mongodb pcov intl zip`, Composer 2 y Node LTS copiados de sus imágenes oficiales (D-06, D-07)
+- [X] T010 Crear docker/app/entrypoint.sh: copiar `.env.example` → `.env` si falta, `key:generate` si `APP_KEY` está vacío, `composer install` si falta `vendor/`, `npm ci && npm run build` si falta `public/build/`, y después `exec` del servidor (D-07)
+- [X] T011 Crear compose.yaml con los servicios `app` (build docker/app, bind mount del código, puerto `127.0.0.1:${APP_PORT:-8080}`, `depends_on` mongodb `service_healthy`, volúmenes de caché de Composer y npm, `healthcheck` en `/up`), `mongodb` (`mongo:8`, volumen persistente, `healthcheck` `mongosh` ping, puerto `127.0.0.1:27017`) y `sonarqube` (perfil `calidad`, `sonarqube:community`, `127.0.0.1:9000`, `SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true`) (FR-001, FR-007, D-08, D-19)
+- [X] T012 Cambiar routes/web.php para que solo cargue, en orden alfabético, los archivos de `routes/web/*.php`, y crear la carpeta routes/web/ (D-20)
+- [X] T013 [P] Crear el layout base accesible resources/views/layouts/app.blade.php (`<html lang="es">`, `@vite`, `header`/`main`, `@yield('titulo')`) y ajustar resources/css/app.css (Tailwind 4) (D-12)
+- [X] T014 Configurar Pest: tests/Pest.php, phpunit.xml con `DB_DATABASE=pmbok_testing`, `pcov` y las carpetas `tests/Unit`, `tests/Feature`, `tests/Fixtures`; eliminar los tests de ejemplo del skeleton y añadir `.gitignore` para `build/`
+- [X] T015 Punto de control: `docker compose up -d` con el código del skeleton → `app` y `mongodb` en `healthy`; `composer lint`, `composer analyse` y `vendor/bin/pest` (todavía **sin** `--min`, porque aún no hay tests) terminan con 0. `composer calidad` completo, con `--min=80`, se exige a partir de la fase 3
 
 **Commit sugerido**: `chore(spec-001): entorno Docker Compose con FrankenPHP y MongoDB`
 

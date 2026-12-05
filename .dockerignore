@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+.specify
+node_modules
+vendor
+public/build
+public/hot
+storage/logs
+storage/framework
+build
+specs
+docs
+.env
+.env.*
+!.env.example
+*.log
