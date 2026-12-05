@@ -1,0 +1,6 @@
+{
+  "project_status": {"projectStatus": {"status": "ERROR", "conditions": [{"metricKey": "new_coverage", "status": "ERROR"}]}},
+  "measures": {"component": {"key": "magomez36_pmbok-gestor-proyectos", "measures": [
+    {"metric": "new_coverage", "value": "62.0"}
+  ]}}
+}

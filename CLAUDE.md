@@ -8,9 +8,21 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
 
 ## Estado del proyecto
 
-- **Preparación SDD terminada:** Spec Kit 1.4.9 inicializado (`.specify/`), roadmap y reparto de specs en `plan.md`, reglas en `AGENTS.md` y `CONTRIBUTING.md`, ADR 0001 sobre el trabajo en paralelo.
-- **Pendiente:** la constitución (`.specify/memory/constitution.md` sigue siendo la plantilla; se crea con `/speckit-constitution` y el prompt de `plan.md` §2.1) y después la spec 001.
-- **Sin código todavía:** no hay aplicación, ni sistema de build, ni tests. Laravel se inicializa en la spec 001. Actualiza esta sección cuando cambie el estado.
+- **Preparación SDD terminada:** Spec Kit 1.4.9 (`.specify/`), roadmap en `plan.md`, reglas en `AGENTS.md` y `CONTRIBUTING.md`, ADR 0001 y constitución (`.specify/memory/constitution.md`; borrador del líder hasta su ratificación por el equipo tras la spec 003).
+- **Spec 001 (base técnica y CI):** Laravel 13 con MongoDB, Pest, Larastan (nivel 6) y Pint; Docker Compose con FrankenPHP y `mongo:8`; página de estado en `/estado` y `/estado.json`; workflow `.github/workflows/ci.yml` con SonarQube Cloud y comentario en el PR; matriz `docs/trazabilidad.md`.
+- **Siguiente:** specs 002 y 003 (Ola 1). Actualiza esta sección cuando cambie el estado.
+
+## Comandos habituales
+
+No hace falta PHP ni Node en la máquina: todo corre en el contenedor `app`.
+
+```bash
+docker compose up -d                                   # levanta app + MongoDB (http://localhost:8080/estado)
+docker compose exec app composer calidad               # Pint + Larastan + Pest con cobertura (lo mismo que el CI)
+docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
+docker compose exec app vendor/bin/pint                # corrige el formato
+docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
+```
 
 ## Configuración compartida de Claude Code
 

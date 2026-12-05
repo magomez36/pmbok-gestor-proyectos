@@ -53,6 +53,7 @@ Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no 
 - [ ] Verificación manual hecha y evidenciada arriba.
 - [ ] Sin marcas `[NO VERIFICADO]` en el diff, en `tasks.md` ni en este PR.
 - [ ] `/speckit-converge` no añade tareas nuevas.
+- [ ] `docs/trazabilidad.md` actualizada con los requisitos de esta spec (`cumplido` solo con evidencia).
 - [ ] Solo se modifican archivos de esta spec, o los cambios en archivos ajenos o compartidos están acordados con su responsable.
 
 ## Uso de IA

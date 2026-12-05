@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1796502334">
+  <project timestamp="1796502334">
+    <file name="/app/app/Uno.php">
+      <metrics loc="20" ncloc="20" classes="1" methods="2" coveredmethods="2" conditionals="0" coveredconditionals="0" statements="10" coveredstatements="9" elements="12" coveredelements="11"/>
+    </file>
+    <metrics files="2" loc="100" ncloc="90" classes="2" methods="10" coveredmethods="8" conditionals="0" coveredconditionals="0" statements="500" coveredstatements="432" elements="510" coveredelements="440"/>
+  </project>
+</coverage>

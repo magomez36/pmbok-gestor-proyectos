@@ -61,7 +61,7 @@ Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen l
 
 - Todo lo que **no se ejecutó ni se comprobó** (un test que no se corrió, un comando que falló, un comportamiento que se supone pero no se probó) se marca con `[NO VERIFICADO]` en el lugar donde se afirma: `tasks.md`, la descripción del PR o un comentario en el código.
 - Un agente **nunca** afirma que algo funciona si no lo ha ejecutado. Si no puede comprobarlo, lo marca.
-- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla).
+- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `CLAUDE.md`, `.github/`, `docs/`, `specs/001-base-y-ci/`, `.claude/` y `.specify/memory/`). Lo comprueba `php artisan calidad:verificar-marcas`, que puedes ejecutar en local antes de cada push.
 
 ## Límites entre specs
 
@@ -71,22 +71,42 @@ Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen l
 
 ## Propiedad de archivos
 
-Las rutas se completan en la **spec 001**, cuando exista la estructura de carpetas de la aplicación. Hasta entonces, cada spec es dueña solo de su directorio `specs/NNN-nombre/`.
+La estructura se organiza por **área funcional** (research.md D-21 de la spec 001): cada spec usa el mismo nombre de área en todas las capas. Para un área `Area` (por ejemplo, `Inicio`), la spec es dueña de:
 
-| Spec | Responsable | Directorios y archivos propios | Archivos compartidos que modifica |
+| Capa | Ruta |
+|---|---|
+| Controladores | `app/Http/Controllers/Area/` |
+| Validación (Form Requests) | `app/Http/Requests/Area/` |
+| Autorización (Policies) | `app/Policies/Area/` |
+| Lógica de negocio | `app/Services/Area/` |
+| Vistas Blade | `resources/views/area/` (en minúsculas) |
+| Rutas | `routes/web/area.php` (lo carga `routes/web.php`; nadie edita ese archivo) |
+| Tests | `tests/Feature/Area/` y `tests/Unit/Area/` |
+| Spec | `specs/NNN-nombre/` |
+
+| Spec | Responsable | Área y archivos propios | Archivos compartidos que modifica |
 |---|---|---|---|
-| 001 Base y CI | Manuel | `specs/001-base-y-ci/` · *por definir en la spec 001* | *por definir* |
-| 002 Usuarios y roles | Manuel | `specs/002-usuarios-roles/` · *por definir en la spec 001* | *por definir* |
-| 003 Portafolio, fases y contratos | Manuel | `specs/003-portafolio-fases/` · *por definir en la spec 001* | *por definir* |
-| 004 Fase de Inicio | Valentina | `specs/004-fase-inicio/` · *por definir en la spec 001* | *por definir* |
-| 005 CMI básico | Davide | `specs/005-cmi-basico/` · *por definir en la spec 001* | *por definir* |
-| 006 Planificación | Valentina | `specs/006-fase-planificacion/` · *por definir en la spec 001* | *por definir* |
-| 007 Ejecución | Valentina | `specs/007-fase-ejecucion/` · *por definir en la spec 001* | *por definir* |
-| 008 Seguimiento y control | Davide | `specs/008-seguimiento-control/` · *por definir en la spec 001* | *por definir* |
-| 009 Cierre | Valentina | `specs/009-fase-cierre/` · *por definir en la spec 001* | *por definir* |
-| 010 CMI completo | Davide | `specs/010-cmi-completo/` · *por definir en la spec 001* | *por definir* |
-| 011 Observabilidad | Manuel | `specs/011-observabilidad/` · *por definir en la spec 001* | *por definir* |
-| 012 UX, accesibilidad y entrega | Davide | `specs/012-ux-accesibilidad-entrega/` · *por definir en la spec 001* | *por definir* |
+| 001 Base y CI | Manuel | Áreas `Estado` y `Calidad` (incluye `app/Console/Commands/Calidad/`, `tests/Fixtures/Calidad/` y `tests/Support/`). Además, la base compartida: `routes/web.php`, `resources/views/layouts/`, `resources/css/app.css`, `resources/js/app.js`, `bootstrap/`, `config/`, `docker/`, `compose.yaml`, `.github/`, `composer.json` y `composer.lock`, `package.json` y `package-lock.json`, `vite.config.js`, `artisan`, `public/`, `routes/console.php`, `app/Http/Controllers/Controller.php`, `app/Providers/AppServiceProvider.php`, `database/seeders/DatabaseSeeder.php`, `phpunit.xml`, `phpstan.neon`, `pint.json`, `sonar-project.properties`, `tests/Pest.php`, `tests/TestCase.php`, `VERSION`, `.env.example`, `.dockerignore`, `.editorconfig`, `.gitattributes`, `.npmrc`, `CLAUDE.md` y `README.md` | — (crea la base) |
+| 002 Usuarios y roles | Manuel | Área `Acceso`; `app/Models/User.php`, el modelo de auditoría, sus factories y seeders; `lang/es/` (mensajes de validación y autenticación en español) | `config/auth.php`, `resources/views/layouts/` (menú según el rol), `app/Providers/AppServiceProvider.php`, `database/seeders/DatabaseSeeder.php`, `routes/web/estado.php` (quita la redirección provisional de `/`, que pasa a ser de la 002) |
+| 003 Portafolio, fases y contratos | Manuel | Área `Portafolio`; **contratos del dominio**: `app/Models/` (salvo los de la 002), `app/Contracts/` (interfaz del servicio de valor ganado y KPIs), `database/factories/`, `database/seeders/` (salvo los de la 002) y `database/migrations/` (índices de MongoDB) | `app/Providers/AppServiceProvider.php`, `resources/views/layouts/`, `database/seeders/DatabaseSeeder.php` |
+| 004 Fase de Inicio | Valentina | Área `Inicio` | — |
+| 005 CMI básico | Davide | Área `Cmi` (la primera parte) | `package.json` (librería de gráficos, justificada en su `plan.md`), `resources/js/app.js` |
+| 006 Planificación | Valentina | Área `Planificacion` | — |
+| 007 Ejecución | Valentina | Área `Ejecucion` | — |
+| 008 Seguimiento y control | Davide | Área `Control`, con la implementación de la interfaz de valor ganado de `app/Contracts/` | `app/Providers/AppServiceProvider.php` (binding de la implementación) |
+| 009 Cierre | Valentina | Área `Cierre` | — |
+| 010 CMI completo | Davide | Área `Cmi` (amplía lo de la 005) | — |
+| 011 Observabilidad | Manuel | Área `Observabilidad`; `docker/prometheus/` y `docker/grafana/` | `compose.yaml`, `config/logging.php`, `bootstrap/app.php` (middleware) |
+| 012 UX, accesibilidad y entrega | Davide | Área `Demo`; `database/seeders/Demo/` | `resources/views/layouts/`, `resources/css/app.css`, `README.md`, `database/seeders/DatabaseSeeder.php` |
+
+Reglas:
+
+- Todas las specs actualizan `docs/trazabilidad.md` (solo las filas de sus requisitos).
+- Una spec que añade una dependencia (justificada en su `plan.md`) modifica `composer.json`/`composer.lock` o `package.json`/`package-lock.json`. Los conflictos en los lock se resuelven regenerándolos tras el rebase, nunca a mano.
+- Las specs que necesiten textos de validación añaden claves en `lang/es/` (propiedad de la 002) sin cambiar las existentes.
+- Los archivos compartidos de la columna derecha se tocan solo en lo necesario para la spec y se avisa a su dueño en el PR. Cualquier otro archivo ajeno se acuerda antes con su responsable.
+- Los cambios en `app/Models/`, `app/Contracts/`, `database/factories/` o `database/seeders/` después de la 003 son cambios de contrato: van en un PR propio (ver "Límites entre specs").
+- Si una spec necesita un área o un archivo nuevo que no encaja en la tabla, se añade aquí en su PR.
 
 ## Responsabilidad de las personas
 

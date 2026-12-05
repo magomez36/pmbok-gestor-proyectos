@@ -1,0 +1,195 @@
+# Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
+# Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
+# Orden: Pint → Larastan → tests con cobertura → SonarQube Cloud → marca de no verificado → comentario.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  calidad:
+    name: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: 127.0.0.1
+      SONAR_PROYECTO: magomez36_pmbok-gestor-proyectos
+      ES_PR: ${{ github.event_name == 'pull_request' }}
+
+    steps:
+      # 1
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # 2
+      - name: Preparar PHP 8.4
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: mongodb, intl, zip
+          coverage: pcov
+          ini-values: pcov.directory=app
+          tools: composer:v2
+
+      - name: Preparar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Caché de Composer
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      # 3
+      - name: Instalar dependencias y preparar la aplicación
+        id: instalar
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --no-audit --no-fund
+          npm run build
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          mkdir -p build/coverage build/logs build/sonar
+
+      # 4
+      - name: Formato (Pint)
+        id: pint
+        continue-on-error: true
+        run: composer lint
+
+      # 5
+      - name: Análisis estático (Larastan)
+        id: larastan
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        run: composer analyse -- --error-format=github
+
+      # 6
+      - name: Tests con cobertura (Pest)
+        id: tests
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        run: composer test
+
+      # 7
+      - name: SonarQube Cloud
+        id: sonar
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+            ${{ github.event_name == 'pull_request' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base={2}', github.event.pull_request.number, github.head_ref, github.base_ref) || '' }}
+
+      # 7b
+      - name: Leer el Quality Gate y las medidas de SonarQube Cloud
+        if: ${{ always() && steps.instalar.outcome == 'success' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          NUMERO_PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$ES_PR" = "true" ]; then filtro="pullRequest=${NUMERO_PR}"; else filtro="branch=main"; fi
+          api="https://sonarcloud.io/api"
+          curl -sf -u "${SONAR_TOKEN}:" "${api}/qualitygates/project_status?projectKey=${SONAR_PROYECTO}&${filtro}" -o build/sonar/estado.json || echo '{}' > build/sonar/estado.json
+          curl -sf -u "${SONAR_TOKEN}:" "${api}/measures/component?component=${SONAR_PROYECTO}&metricKeys=new_coverage,coverage&${filtro}" -o build/sonar/medidas.json || echo '{}' > build/sonar/medidas.json
+          jq -n --slurpfile e build/sonar/estado.json --slurpfile m build/sonar/medidas.json \
+            '{project_status: $e[0], measures: $m[0]}' > build/sonar/resumen.json || echo '{}' > build/sonar/resumen.json
+
+      # 8
+      - name: Marca de no verificado
+        id: marcas
+        if: ${{ always() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        run: php artisan calidad:verificar-marcas --base=origin/${{ github.base_ref }} --json=build/marcas.json
+
+      # 9
+      - name: Generar el resumen del PR
+        if: ${{ always() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' }}
+        run: >
+          php artisan calidad:resumen-pr
+          --salida=build/resumen-pr.md
+          --junit=build/logs/junit.xml
+          --clover=build/coverage/clover.xml
+          --sonar=build/sonar/resumen.json
+          --marcas=build/marcas.json
+          --paso-pint=${{ steps.pint.outcome }}
+          --paso-larastan=${{ steps.larastan.outcome }}
+          --paso-tests=${{ steps.tests.outcome }}
+          --paso-sonar=${{ steps.sonar.outcome }}
+          --paso-marcas=${{ steps.marcas.outcome }}
+          --pr=${{ github.event.pull_request.number }}
+          --proyecto-sonar=${{ env.SONAR_PROYECTO }}
+
+      # 10
+      - name: Publicar el comentario en el PR
+        if: ${{ always() && env.ES_PR == 'true' && hashFiles('build/resumen-pr.md') != '' }}
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: pmbok-ci-resumen
+          path: build/resumen-pr.md
+
+      - name: Publicar el comentario de respaldo en el PR
+        if: ${{ always() && env.ES_PR == 'true' && hashFiles('build/resumen-pr.md') == '' }}
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: pmbok-ci-resumen
+          message: |
+            <!-- pmbok-ci-resumen -->
+            ## Resultado del pipeline de calidad
+
+            ❌ El pipeline falló antes de los análisis; revisa el log del job.
+
+      # 11
+      - name: Resultado final
+        if: ${{ always() }}
+        env:
+          PINT: ${{ steps.pint.outcome }}
+          LARASTAN: ${{ steps.larastan.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          SONAR: ${{ steps.sonar.outcome }}
+          MARCAS: ${{ steps.marcas.outcome }}
+        run: |
+          fallo=0
+          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Tests:$TESTS" "SonarQube:$SONAR" "Marcas:$MARCAS"; do
+            nombre="${paso%%:*}"; resultado="${paso#*:}"
+            echo "$nombre: ${resultado:-no ejecutado}"
+            if [ "$resultado" = "failure" ]; then fallo=1; fi
+          done
+          if [ "$fallo" = "1" ]; then
+            echo "::error::Al menos un paso de calidad falló."
+            exit 1
+          fi

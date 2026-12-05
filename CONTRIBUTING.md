@@ -83,6 +83,11 @@ Una spec está terminada cuando cumple **todo** lo siguiente:
 - [ ] **Se hizo la verificación manual** (se usó la funcionalidad en la aplicación levantada en local) y **está evidenciada** en el PR con capturas, un vídeo corto o los pasos y su resultado.
 - [ ] No queda ninguna marca `[NO VERIFICADO]` en el diff, en `tasks.md` ni en la descripción del PR.
 - [ ] `/speckit-converge` no añade tareas nuevas.
+- [ ] `docs/trazabilidad.md` está actualizada: los requisitos de la spec pasan a `en curso` o a `cumplido` (este último solo con evidencia).
+
+### Matriz de trazabilidad
+
+**Cada PR actualiza [`docs/trazabilidad.md`](docs/trazabilidad.md)**, que relaciona los requisitos de `prompt.md` con su spec. Cada PR toca solo las filas de los requisitos de su spec: las pasa a `en curso` al empezar la spec y a `cumplido` en el PR que los integra, siempre con un enlace a la evidencia (un test, el PR o un documento). Un requisito repartido entre varias specs no está `cumplido` hasta que lo cumplen todas.
 
 ## Cómo pedir revisión
 
