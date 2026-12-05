@@ -64,11 +64,11 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T016 [P] [US1] Test unitario del objeto de valor: estado global derivado de las dependencias y código HTTP derivado (`data-model.md` `EstadoSistema.estado`, `EstadoDependencia.estado`, `EstadoDependencia.latenciaMs`) en tests/Unit/Estado/EstadoSistemaTest.php
-- [ ] T017 [P] [US1] Test unitario de `EstadoSistemaService` con un `VerificadorBaseDatos` falso (operativa, no disponible, latencia) y lectura de `EstadoSistema.aplicacion`, `EstadoSistema.version` y `EstadoSistema.entorno` de la configuración (`data-model.md`) en tests/Unit/Estado/EstadoSistemaServiceTest.php
-- [ ] T018 [P] [US1] Test de feature del contrato JSON: 200/503, campos y valores de [contracts/estado-http.md](contracts/estado-http.md) (`comprobado_en` ISO 8601 UTC según `data-model.md` `EstadoSistema.comprobadoEn`) en tests/Feature/Estado/EstadoJsonTest.php
-- [ ] T019 [P] [US1] Test de feature de la página HTML: `lang="es"`, `<title>`, un solo `<h1>`, `header`/`main`, textos "Operativo"/"Degradado" y "Operativa"/"No disponible", fecha en `America/Guayaquil` y ausencia de mensajes de excepción o cadenas de conexión (FR-005, FR-006) en tests/Feature/Estado/EstadoPaginaTest.php
-- [ ] T020 [P] [US1] Test de integración de `VerificadorMongoDb` contra MongoDB real (operativa, con latencia ≥ 0) y contra un host inaccesible (no disponible en menos de 3 s, sin excepción) en tests/Feature/Estado/VerificadorMongoDbTest.php
+- [X] T016 [P] [US1] Test unitario del objeto de valor: estado global derivado de las dependencias y código HTTP derivado (`data-model.md` `EstadoSistema.estado`, `EstadoDependencia.estado`, `EstadoDependencia.latenciaMs`) en tests/Unit/Estado/EstadoSistemaTest.php
+- [X] T017 [P] [US1] Test unitario de `EstadoSistemaService` con un `VerificadorBaseDatos` falso (operativa, no disponible, latencia) y lectura de `EstadoSistema.aplicacion`, `EstadoSistema.version` y `EstadoSistema.entorno` de la configuración (`data-model.md`) en tests/Unit/Estado/EstadoSistemaServiceTest.php
+- [X] T018 [P] [US1] Test de feature del contrato JSON: 200/503, campos y valores de [contracts/estado-http.md](contracts/estado-http.md) (`comprobado_en` ISO 8601 UTC según `data-model.md` `EstadoSistema.comprobadoEn`) en tests/Feature/Estado/EstadoJsonTest.php
+- [X] T019 [P] [US1] Test de feature de la página HTML: `lang="es"`, `<title>`, un solo `<h1>`, `header`/`main`, textos "Operativo"/"Degradado" y "Operativa"/"No disponible", fecha en `America/Guayaquil` y ausencia de mensajes de excepción o cadenas de conexión (FR-005, FR-006) en tests/Feature/Estado/EstadoPaginaTest.php
+- [X] T020 [P] [US1] Test de integración de `VerificadorMongoDb` contra MongoDB real (operativa, con latencia ≥ 0) y contra un host inaccesible (no disponible en menos de 3 s, sin excepción) en tests/Feature/Estado/VerificadorMongoDbTest.php
 
 ### Implementación
 
