@@ -27,14 +27,14 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 **Propósito**: esqueleto Laravel 13 con las herramientas de calidad configuradas.
 
-- [ ] T001 Crear el skeleton de Laravel 13 (`composer create-project laravel/laravel` en un directorio temporal con `docker run … composer:2`) y moverlo a la raíz sin sobrescribir los archivos existentes (`README.md` no existe; fusionar `.gitignore` y conservar las entradas de `.claude/`) en ./
-- [ ] T002 Añadir las dependencias `mongodb/laravel-mongodb:^5.12` (prod), `pestphp/pest:^5.3`, `pestphp/pest-plugin-laravel` y `larastan/larastan:^3.16` (dev) en composer.json y actualizar composer.lock; quitar PHPUnit puro si lo trae el skeleton (D-05)
-- [ ] T003 [P] Configurar Pint con el preset `laravel` en pint.json (D-18)
-- [ ] T004 [P] Configurar Larastan en el nivel 6 sobre `app/` en phpstan.neon (D-18)
-- [ ] T005 [P] Crear VERSION con `0.1.0` y leerlo en `config/app.php` como `app.version`; fijar `locale`/`fallback_locale` a `es` y `timezone` de visualización `America/Guayaquil` en config/app.php (D-11, D-12)
-- [ ] T006 Configurar la conexión `mongodb` en config/database.php y eliminar las migraciones SQL por defecto de database/migrations/ (D-09)
-- [ ] T007 Reescribir .env.example: `APP_NAME="Gestor de proyectos PMBOK"`, `APP_PORT=8080`, `DB_CONNECTION=mongodb`, `DB_HOST=mongodb`, `DB_PORT=27017`, `DB_DATABASE=pmbok`, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `APP_LOCALE=es`, sin secretos (FR-002, D-09)
-- [ ] T008 Añadir los scripts de Composer `lint` (pint --test), `analyse` (phpstan), `test` (pest con cobertura y `--min=80`) y `calidad` (los tres en orden) en composer.json (FR-015)
+- [X] T001 Crear el skeleton de Laravel 13 (`composer create-project laravel/laravel` en un directorio temporal con `docker run … composer:2`) y moverlo a la raíz sin sobrescribir los archivos existentes (`README.md` no existe; fusionar `.gitignore` y conservar las entradas de `.claude/`) en ./
+- [X] T002 Añadir las dependencias `mongodb/laravel-mongodb:^5.12` (prod), `pestphp/pest:^5.3`, `pestphp/pest-plugin-laravel` y `larastan/larastan:^3.16` (dev) en composer.json y actualizar composer.lock; quitar PHPUnit puro si lo trae el skeleton (D-05)
+- [X] T003 [P] Configurar Pint con el preset `laravel` en pint.json (D-18)
+- [X] T004 [P] Configurar Larastan en el nivel 6 sobre `app/` en phpstan.neon (D-18)
+- [X] T005 [P] Crear VERSION con `0.1.0` y leerlo en `config/app.php` como `app.version`; fijar `locale`/`fallback_locale` a `es` y `timezone` de visualización `America/Guayaquil` en config/app.php (D-11, D-12)
+- [X] T006 Configurar la conexión `mongodb` en config/database.php y eliminar las migraciones SQL por defecto de database/migrations/ (D-09)
+- [X] T007 Reescribir .env.example: `APP_NAME="Gestor de proyectos PMBOK"`, `APP_PORT=8080`, `DB_CONNECTION=mongodb`, `DB_HOST=mongodb`, `DB_PORT=27017`, `DB_DATABASE=pmbok`, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `APP_LOCALE=es`, sin secretos (FR-002, D-09)
+- [X] T008 Añadir los scripts de Composer `lint` (pint --test), `analyse` (phpstan), `test` (pest con cobertura y `--min=80`) y `calidad` (los tres en orden) en composer.json (FR-015)
 
 **Commit sugerido**: `chore(spec-001): esqueleto Laravel 13 con MongoDB, Pest, Larastan y Pint`
 

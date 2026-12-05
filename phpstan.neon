@@ -1,0 +1,8 @@
+# Larastan (spec 001, D-18): nivel 6 sobre app/, sin baseline.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
