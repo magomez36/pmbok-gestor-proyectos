@@ -144,7 +144,10 @@ sabe hacer y explicar.
 
 ## Flujo de desarrollo y puertas de calidad
 
-- **Ramas:** una spec = una rama `NNN-nombre` = un PR contra `main`. `main` está protegido
+- **Ramas:** una spec = una rama `feature/spec-NNN-nombre` = un PR contra `main` (la carpeta de
+  la spec sigue siendo `specs/NNN-nombre`). Correcciones a una spec integrada:
+  `fix/spec-NNN-descripcion`; documentación: `docs/descripcion`; configuración y mantenimiento:
+  `chore/descripcion`. `main` está protegido
   en GitHub (PR obligatorio, sin force push ni borrado).
 - **Commits:** pequeños y con formato convencional (`feat(spec-NNN): …`, `fix(spec-NNN): …`,
   `test(spec-NNN): …`, `docs: …`, `chore: …`).
@@ -167,6 +170,10 @@ sabe hacer y explicar.
 - **Enmiendas:** se proponen en un PR propio que modifica solo este archivo (y los documentos
   que haya que sincronizar), con la justificación del cambio, y MUST aprobarlas las tres
   personas del equipo.
+- **Régimen transitorio:** la constitución es un borrador del líder hasta que el equipo se
+  incorpore tras la spec 003. En ese momento Valentina y Davide MUST revisarla y ratificarla
+  (o proponer cambios mediante una enmienda). Hasta la ratificación, el líder aprueba las
+  enmiendas; desde la ratificación aplica la regla de aprobación por las tres personas.
 - **Versionado semántico:** MAJOR si se elimina o redefine un principio de forma
   incompatible; MINOR si se añade un principio o sección o se amplía de forma material;
   PATCH para aclaraciones y correcciones de redacción.
@@ -174,4 +181,4 @@ sabe hacer y explicar.
   el subagente `revisor-spec` y `/speckit-analyze` ayudan, pero no sustituyen a la revisión
   de una persona.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-05
+**Versión**: 1.0.1 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-05
