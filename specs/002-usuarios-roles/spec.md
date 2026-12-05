@@ -10,6 +10,17 @@
 
 **Entrada**: descripción de `plan.md` §4 (spec 002): "Necesitamos gestionar el acceso al sistema con dos roles. El Superadmin (líder de la PMO) administra usuarios: los crea, desactiva y asigna el rol de Administrador (gerente de proyecto). Los usuarios inician sesión con correo y contraseña y pueden recuperar la contraseña. Un gerente solo puede ver y gestionar los proyectos que tiene asignados y nunca los de otros gerentes; el Superadmin puede consultar todos. Toda acción relevante del sistema (inicios de sesión, cambios de usuarios y roles y, en el futuro, cambios en proyectos) debe quedar en una bitácora de auditoría con quién, qué, cuándo y los valores anterior y nuevo, consultable y filtrable por el Superadmin."
 
+## Clarifications
+
+### Session 2026-12-05
+
+Modo autónomo autorizado por Manuel: en cada pregunta se adoptó la opción recomendada (registrado en `research.md`).
+
+- Q: ¿Qué puede hacer el Superadmin con un proyecto, además de verlo? → A: Puede ver cualquier proyecto y editar solo sus datos generales y la asignación del gerente (pantallas de la spec 003); el contenido de las fases lo gestiona solo el gerente asignado. Cuando se le deniega una acción sobre un proyecto que sí puede ver, recibe un "acceso denegado" explícito (no un "no existe").
+- Q: ¿Puede el Superadmin dar el rol de Superadmin a otros usuarios? → A: Sí. Puede haber varios Superadmin, con la protección de que siempre quede al menos uno activo.
+- Q: ¿Cuánto dura el enlace con el que un usuario nuevo establece su primera contraseña? → A: Lo mismo que el de recuperación (60 minutos). El Superadmin puede reenviarlo desde la gestión de usuarios (queda en la bitácora) y la persona puede usar "¿Olvidaste tu contraseña?".
+- Q: ¿Incluye esta spec que un usuario con la sesión iniciada cambie su propia contraseña desde su perfil? → A: No. Queda fuera de alcance; para cambiarla se usa la recuperación de contraseña.
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 Los usuarios de esta spec son:
@@ -53,9 +64,10 @@ Cada gerente solo puede ver y gestionar los proyectos que tiene asignados. El Su
 1. **Dado** un gerente activo y un proyecto asignado a él, **cuando** pide ver o gestionar ese proyecto, **entonces** el sistema lo permite.
 2. **Dado** un gerente activo y un proyecto asignado a otro gerente (o sin gerente), **cuando** pide verlo o gestionarlo, **entonces** el sistema lo deniega como si el proyecto no existiera para él (no revela su existencia) y el intento queda en la bitácora.
 3. **Dado** el Superadmin y cualquier proyecto, **cuando** pide verlo, **entonces** el sistema lo permite.
-4. **Dado** el Superadmin y cualquier proyecto, **cuando** pide gestionar su contenido (el trabajo del gerente en las fases), **entonces** el sistema lo deniega: su acceso a los proyectos es de solo lectura.
-5. **Dado** un usuario desactivado o un visitante, **cuando** pide cualquier acción sobre un proyecto, **entonces** el sistema lo deniega.
-6. **Dado** un listado de proyectos, **cuando** lo consulta un gerente, **entonces** solo contiene sus proyectos asignados; cuando lo consulta el Superadmin, contiene todos.
+4. **Dado** el Superadmin y cualquier proyecto, **cuando** pide gestionar su contenido (el trabajo del gerente en las fases), **entonces** el sistema lo deniega con un mensaje de acceso denegado: su acceso al contenido es de solo lectura.
+5. **Dado** el Superadmin y cualquier proyecto, **cuando** pide editar sus datos generales o cambiar el gerente asignado, **entonces** el sistema lo permite (las pantallas son de la spec 003); un gerente nunca puede hacerlo, ni en sus propios proyectos.
+6. **Dado** un usuario desactivado o un visitante, **cuando** pide cualquier acción sobre un proyecto, **entonces** el sistema lo deniega.
+7. **Dado** un listado de proyectos, **cuando** lo consulta un gerente, **entonces** solo contiene sus proyectos asignados; cuando lo consulta el Superadmin, contiene todos.
 
 ---
 
@@ -70,13 +82,14 @@ El Superadmin da de alta a las personas que usarán el sistema, les asigna su ro
 **Escenarios de aceptación**:
 
 1. **Dado** el Superadmin, **cuando** abre la gestión de usuarios, **entonces** ve la lista de todos los usuarios con nombre, correo, rol, estado (activo o desactivado) y fecha de alta, con búsqueda por nombre o correo y filtros por rol y por estado.
-2. **Dado** el Superadmin, **cuando** crea un usuario con nombre, correo y rol válidos, **entonces** la cuenta queda activa, el sistema envía al correo un enlace para que la persona establezca su contraseña y el alta queda en la bitácora.
-3. **Dado** el Superadmin, **cuando** intenta crear un usuario con un correo ya registrado (sin distinguir mayúsculas y minúsculas) o con datos no válidos, **entonces** el formulario muestra el error junto al campo afectado y conserva lo que ya había escrito.
-4. **Dado** el Superadmin, **cuando** cambia el rol de un usuario, **entonces** el nuevo rol se aplica desde la siguiente petición de ese usuario y la bitácora guarda el rol anterior y el nuevo.
-5. **Dado** el Superadmin, **cuando** corrige el nombre o el correo de un usuario, **entonces** el cambio se guarda y la bitácora guarda los valores anterior y nuevo.
-6. **Dado** el Superadmin, **cuando** desactiva un usuario tras confirmar la acción, **entonces** la cuenta queda desactivada, la persona no puede iniciar sesión y la bitácora lo registra; si la reactiva, puede volver a entrar con su contraseña.
-7. **Dado** que solo queda un Superadmin activo, **cuando** alguien intenta desactivarlo o quitarle el rol de Superadmin, **entonces** el sistema lo impide con un mensaje que explica el motivo. Además, el Superadmin nunca puede desactivarse a sí mismo.
-8. **Dado** un gerente, **cuando** intenta abrir la gestión de usuarios o enviar cualquiera de sus acciones, **entonces** el sistema lo deniega.
+2. **Dado** el Superadmin, **cuando** crea un usuario con nombre, correo y rol (Superadmin o gerente de proyecto) válidos, **entonces** la cuenta queda activa, el sistema envía al correo un enlace para que la persona establezca su contraseña y el alta queda en la bitácora.
+3. **Dado** un usuario activo cuyo enlace para establecer la contraseña caducó o se perdió, **cuando** el Superadmin pulsa "Reenviar enlace", **entonces** el sistema envía un enlace nuevo, invalida el anterior y lo registra en la bitácora.
+4. **Dado** el Superadmin, **cuando** intenta crear un usuario con un correo ya registrado (sin distinguir mayúsculas y minúsculas) o con datos no válidos, **entonces** el formulario muestra el error junto al campo afectado y conserva lo que ya había escrito.
+5. **Dado** el Superadmin, **cuando** cambia el rol de un usuario, **entonces** el nuevo rol se aplica desde la siguiente petición de ese usuario y la bitácora guarda el rol anterior y el nuevo.
+6. **Dado** el Superadmin, **cuando** corrige el nombre o el correo de un usuario, **entonces** el cambio se guarda y la bitácora guarda los valores anterior y nuevo.
+7. **Dado** el Superadmin, **cuando** desactiva un usuario tras confirmar la acción, **entonces** la cuenta queda desactivada, la persona no puede iniciar sesión y la bitácora lo registra; si la reactiva, puede volver a entrar con su contraseña.
+8. **Dado** que solo queda un Superadmin activo, **cuando** alguien intenta desactivarlo o quitarle el rol de Superadmin, **entonces** el sistema lo impide con un mensaje que explica el motivo. Además, el Superadmin nunca puede desactivarse a sí mismo.
+9. **Dado** un gerente, **cuando** intenta abrir la gestión de usuarios o enviar cualquiera de sus acciones, **entonces** el sistema lo deniega.
 
 ---
 
@@ -174,9 +187,9 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 **Roles y gestión de usuarios**
 
 - **FR-012**: Cada usuario MUST tener exactamente un rol: **Superadmin** o **Administrador** (que la interfaz muestra como "Gerente de proyecto"), y un estado: **activo** o **desactivado**.
-- **FR-013**: Solo el Superadmin MUST poder listar, buscar, crear, editar (nombre y correo), cambiar el rol, desactivar y reactivar usuarios.
+- **FR-013**: Solo el Superadmin MUST poder listar, buscar, crear, editar (nombre y correo), cambiar el rol (a Superadmin o a Administrador), desactivar, reactivar y reenviar el enlace para establecer la contraseña. Puede haber varios Superadmin.
 - **FR-014**: El correo MUST ser único entre todos los usuarios (activos o no), sin distinguir mayúsculas y minúsculas. El nombre es obligatorio (máximo 120 caracteres) y el correo debe tener formato válido (máximo 254 caracteres).
-- **FR-015**: Al crear un usuario, el sistema MUST enviarle un correo para establecer su primera contraseña, con el mecanismo y las garantías de la recuperación (FR-008 a FR-011). El Superadmin MUST NOT conocer ni fijar la contraseña de otra persona.
+- **FR-015**: Al crear un usuario, el sistema MUST enviarle un correo para establecer su primera contraseña, con el mecanismo y las garantías de la recuperación (FR-008 a FR-011, incluida la caducidad de 60 minutos). El Superadmin MUST poder reenviar ese enlace a un usuario activo, lo que invalida el anterior. El Superadmin MUST NOT conocer ni fijar la contraseña de otra persona.
 - **FR-016**: El sistema MUST impedir dejar el sistema sin ningún Superadmin activo (no se puede desactivar ni cambiar de rol al último) y MUST impedir que un Superadmin se desactive a sí mismo.
 - **FR-017**: Desactivar un usuario MUST pedir una confirmación que explique sus efectos. Las cuentas MUST NOT eliminarse; solo se desactivan y se pueden reactivar.
 - **FR-018**: Los cambios de rol y de estado MUST aplicarse desde la siguiente petición del usuario afectado.
@@ -185,16 +198,17 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 
 - **FR-019**: El sistema MUST ofrecer una única regla de acceso por proyecto, que reutilizan todas las specs:
   - **Ver un proyecto**: el Superadmin, cualquier proyecto; un gerente, solo los que tiene asignados.
-  - **Gestionar un proyecto** (crear o cambiar su contenido): solo el gerente asignado.
+  - **Gestionar el contenido de un proyecto** (el trabajo de las fases): solo el gerente asignado.
+  - **Administrar un proyecto** (crearlo, editar sus datos generales y asignar o cambiar su gerente; pantallas de la spec 003): solo el Superadmin.
   - Usuarios desactivados y visitantes: ninguna acción.
 - **FR-020**: Los listados de proyectos MUST filtrarse con la misma regla: un gerente solo recibe sus proyectos asignados y el Superadmin recibe todos.
-- **FR-021**: Cuando la regla deniega el acceso de un usuario con sesión a un proyecto, el sistema MUST responder como si el proyecto no existiera (sin revelar su existencia) y MUST registrar el intento en la bitácora.
+- **FR-021**: Cuando la regla deniega a un usuario con sesión el acceso a un proyecto que no puede ver, el sistema MUST responder como si el proyecto no existiera (sin revelar su existencia). Cuando deniega una acción sobre un proyecto que sí puede ver (por ejemplo, el Superadmin intentando gestionar su contenido o un gerente intentando reasignarlo), MUST responder con un mensaje de acceso denegado. En ambos casos MUST registrar el intento en la bitácora.
 - **FR-022**: Las acciones exclusivas del Superadmin (gestión de usuarios, bitácora) MUST denegarse a los gerentes con un mensaje de acceso denegado, y MUST registrarse en la bitácora.
 - **FR-023**: Cada regla de autorización MUST estar cubierta por tests automáticos que incluyan el caso permitido y el denegado, para cada rol.
 
 **Bitácora de auditoría**
 
-- **FR-024**: El sistema MUST registrar en la bitácora, como mínimo: inicio de sesión correcto, inicio de sesión fallido (con el correo intentado y el motivo: credenciales incorrectas, cuenta desactivada o bloqueo temporal), cierre de sesión, petición de enlace de recuperación, cambio de contraseña, alta de usuario, edición de sus datos, cambio de rol, desactivación, reactivación y accesos denegados.
+- **FR-024**: El sistema MUST registrar en la bitácora, como mínimo: inicio de sesión correcto, inicio de sesión fallido (con el correo intentado y el motivo: credenciales incorrectas, cuenta desactivada o bloqueo temporal), cierre de sesión, petición de enlace de recuperación, cambio de contraseña, alta de usuario, reenvío del enlace para establecer la contraseña, edición de sus datos, cambio de rol, desactivación, reactivación y accesos denegados.
 - **FR-025**: Cada entrada MUST guardar: quién (el usuario o, si no hay sesión, "visitante" con el correo intentado), qué acción, sobre qué elemento (tipo, identificador y una descripción legible que siga siendo válida aunque el elemento cambie), cuándo (fecha y hora), los valores anterior y nuevo de cada campo cambiado, y la dirección de red y el navegador de origen.
 - **FR-026**: La bitácora MUST ser de solo añadir: nadie, ni siquiera el Superadmin, puede modificar ni borrar entradas desde el sistema.
 - **FR-027**: La bitácora MUST NOT guardar contraseñas, enlaces o códigos de recuperación ni otros secretos, en claro ni cifrados.
@@ -216,7 +230,7 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 ### Entidades clave
 
 - **Usuario**: persona que usa el sistema. Nombre, correo (único), rol (Superadmin o Administrador), estado (activo o desactivado), fecha de alta, fecha del último acceso y contraseña (nunca visible).
-- **Rol**: Superadmin o Administrador. Determina las acciones permitidas. No es configurable en esta spec: los dos roles y sus permisos son fijos.
+- **Rol**: Superadmin o Administrador (en la interfaz, "Gerente de proyecto"). Determina las acciones permitidas. No es configurable en esta spec: los dos roles y sus permisos son fijos. Puede haber varios usuarios con cada rol.
 - **Enlace de recuperación**: autorización temporal y de un solo uso para establecer una contraseña. Pertenece a un usuario y caduca a los 60 minutos.
 - **Entrada de la bitácora**: registro inmutable de una acción. Quién (usuario o visitante con el correo intentado), acción, elemento afectado (tipo, identificador y descripción), momento, cambios (campo, valor anterior, valor nuevo), dirección de red y navegador.
 - **Asignación de proyecto**: relación entre un proyecto y su gerente. El proyecto y la asignación los crea la spec 003; esta spec define la regla que los usa.
@@ -241,7 +255,7 @@ La dirección principal del sistema lleva a cada persona a donde tiene sentido: 
 - El Superadmin crea proyectos y asigna gerentes (spec 003), pero no gestiona el contenido de las fases: eso es trabajo del gerente. Su acceso de lectura global no le permite editar el trabajo del gerente.
 - En el entorno local, los correos se envían a un buzón de pruebas que no los entrega a nadie y que el equipo consulta en el navegador; no se usan servicios de correo externos.
 - No hay registro abierto de usuarios: solo el Superadmin da de alta cuentas.
-- No se incluye "recordarme", verificación en dos pasos ni inicio de sesión con proveedores externos; quedan fuera de esta spec.
+- No se incluye "recordarme", verificación en dos pasos, inicio de sesión con proveedores externos ni una página de perfil para cambiar la propia contraseña con la sesión iniciada (se usa la recuperación); quedan fuera de esta spec.
 - Los datos de prueba incluyen solo usuarios; los 5 proyectos de la demostración son de las specs 003 y 012.
 - La bitácora se conserva indefinidamente durante la vida del proyecto académico; no hay política de purga.
 - Las fechas se guardan en UTC y se muestran en la zona horaria del equipo (spec 001).
