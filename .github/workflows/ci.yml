@@ -1,4 +1,5 @@
 # Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
+# Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
 # Orden: Pint → Larastan → tests con cobertura → SonarQube Cloud → marca de no verificado → comentario.
 name: CI
 
@@ -48,7 +49,7 @@ jobs:
 
       # 2
       - name: Preparar PHP 8.4
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: mongodb, intl, zip
@@ -105,7 +106,7 @@ jobs:
         id: sonar
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.instalar.outcome == 'success' }}
         continue-on-error: true
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
@@ -156,14 +157,14 @@ jobs:
       # 10
       - name: Publicar el comentario en el PR
         if: ${{ always() && env.ES_PR == 'true' && hashFiles('build/resumen-pr.md') != '' }}
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         with:
           header: pmbok-ci-resumen
           path: build/resumen-pr.md
 
       - name: Publicar el comentario de respaldo en el PR
         if: ${{ always() && env.ES_PR == 'true' && hashFiles('build/resumen-pr.md') == '' }}
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         with:
           header: pmbok-ci-resumen
           message: |

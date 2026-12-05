@@ -12,7 +12,7 @@ Se crea el esqueleto Laravel 13 (PHP 8.4) con MongoDB. `docker compose up -d` lo
 
 **Lenguaje/versión**: PHP 8.4 (D-05)
 
-**Dependencias principales**: Laravel 13, `mongodb/laravel-mongodb` 5.12, Tailwind CSS 4 + Vite (del skeleton). Desarrollo: Pest 5, Larastan 3, Pint 1.
+**Dependencias principales**: Laravel 13, `mongodb/laravel-mongodb` 5.12, Tailwind CSS 4 + Vite (del skeleton). Se mantienen las herramientas de desarrollo que trae el skeleton (`laravel/tinker`, `laravel/pail`, `laravel/pao`, `concurrently`, `@laravel/multiplex`; D-26). Desarrollo: Pest 5, Larastan 3, Pint 1.
 
 **Almacenamiento**: MongoDB 8. En esta spec no hay colecciones propias; solo se comprueba la conexión (D-08, D-09).
 
@@ -58,7 +58,7 @@ Se crea el esqueleto Laravel 13 (PHP 8.4) con MongoDB. `docker compose up -d` lo
 specs/001-base-y-ci/
 ├── spec.md
 ├── plan.md              # este archivo
-├── research.md          # decisiones D-01 a D-23
+├── research.md          # decisiones D-01 a D-26
 ├── data-model.md        # entidades (no persistentes en la 001)
 ├── quickstart.md        # guía de validación de punta a punta
 ├── contracts/

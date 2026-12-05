@@ -61,7 +61,7 @@ Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen l
 
 - Todo lo que **no se ejecutó ni se comprobó** (un test que no se corrió, un comando que falló, un comportamiento que se supone pero no se probó) se marca con `[NO VERIFICADO]` en el lugar donde se afirma: `tasks.md`, la descripción del PR o un comentario en el código.
 - Un agente **nunca** afirma que algo funciona si no lo ha ejecutado. Si no puede comprobarlo, lo marca.
-- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` y `specs/001-base-y-ci/`). Lo comprueba `php artisan calidad:verificar-marcas`, que puedes ejecutar en local antes de cada push.
+- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `CLAUDE.md`, `.github/`, `docs/`, `specs/001-base-y-ci/`, `.claude/` y `.specify/memory/`). Lo comprueba `php artisan calidad:verificar-marcas`, que puedes ejecutar en local antes de cada push.
 
 ## Límites entre specs
 
@@ -86,9 +86,9 @@ La estructura se organiza por **área funcional** (research.md D-21 de la spec 0
 
 | Spec | Responsable | Área y archivos propios | Archivos compartidos que modifica |
 |---|---|---|---|
-| 001 Base y CI | Manuel | Áreas `Estado` y `Calidad` (incluye `app/Console/Commands/Calidad/`, `tests/Fixtures/Calidad/` y `tests/Support/`). Además, la base compartida: `routes/web.php`, `resources/views/layouts/`, `resources/css/app.css`, `resources/js/app.js`, `bootstrap/`, `config/`, `docker/`, `compose.yaml`, `.github/`, `composer.json`, `package.json`, `phpunit.xml`, `phpstan.neon`, `pint.json`, `sonar-project.properties`, `tests/Pest.php`, `tests/TestCase.php`, `VERSION`, `.env.example` y `README.md` | — (crea la base) |
-| 002 Usuarios y roles | Manuel | Área `Acceso`; `app/Models/User.php`, el modelo de auditoría, sus factories y seeders | `config/auth.php`, `resources/views/layouts/` (menú según el rol), `app/Providers/AppServiceProvider.php` |
-| 003 Portafolio, fases y contratos | Manuel | Área `Portafolio`; **contratos del dominio**: `app/Models/` (salvo los de la 002), `app/Contracts/` (interfaz del servicio de valor ganado y KPIs), `database/factories/` y `database/seeders/` (salvo los de la 002) | `app/Providers/AppServiceProvider.php`, `resources/views/layouts/` |
+| 001 Base y CI | Manuel | Áreas `Estado` y `Calidad` (incluye `app/Console/Commands/Calidad/`, `tests/Fixtures/Calidad/` y `tests/Support/`). Además, la base compartida: `routes/web.php`, `resources/views/layouts/`, `resources/css/app.css`, `resources/js/app.js`, `bootstrap/`, `config/`, `docker/`, `compose.yaml`, `.github/`, `composer.json` y `composer.lock`, `package.json` y `package-lock.json`, `vite.config.js`, `artisan`, `public/`, `routes/console.php`, `app/Http/Controllers/Controller.php`, `app/Providers/AppServiceProvider.php`, `database/seeders/DatabaseSeeder.php`, `phpunit.xml`, `phpstan.neon`, `pint.json`, `sonar-project.properties`, `tests/Pest.php`, `tests/TestCase.php`, `VERSION`, `.env.example`, `.dockerignore`, `.editorconfig`, `.gitattributes`, `.npmrc`, `CLAUDE.md` y `README.md` | — (crea la base) |
+| 002 Usuarios y roles | Manuel | Área `Acceso`; `app/Models/User.php`, el modelo de auditoría, sus factories y seeders; `lang/es/` (mensajes de validación y autenticación en español) | `config/auth.php`, `resources/views/layouts/` (menú según el rol), `app/Providers/AppServiceProvider.php`, `database/seeders/DatabaseSeeder.php`, `routes/web/estado.php` (quita la redirección provisional de `/`, que pasa a ser de la 002) |
+| 003 Portafolio, fases y contratos | Manuel | Área `Portafolio`; **contratos del dominio**: `app/Models/` (salvo los de la 002), `app/Contracts/` (interfaz del servicio de valor ganado y KPIs), `database/factories/`, `database/seeders/` (salvo los de la 002) y `database/migrations/` (índices de MongoDB) | `app/Providers/AppServiceProvider.php`, `resources/views/layouts/`, `database/seeders/DatabaseSeeder.php` |
 | 004 Fase de Inicio | Valentina | Área `Inicio` | — |
 | 005 CMI básico | Davide | Área `Cmi` (la primera parte) | `package.json` (librería de gráficos, justificada en su `plan.md`), `resources/js/app.js` |
 | 006 Planificación | Valentina | Área `Planificacion` | — |
@@ -97,11 +97,13 @@ La estructura se organiza por **área funcional** (research.md D-21 de la spec 0
 | 009 Cierre | Valentina | Área `Cierre` | — |
 | 010 CMI completo | Davide | Área `Cmi` (amplía lo de la 005) | — |
 | 011 Observabilidad | Manuel | Área `Observabilidad`; `docker/prometheus/` y `docker/grafana/` | `compose.yaml`, `config/logging.php`, `bootstrap/app.php` (middleware) |
-| 012 UX, accesibilidad y entrega | Davide | Área `Demo`; `database/seeders/Demo/` | `resources/views/layouts/`, `resources/css/app.css`, `README.md` |
+| 012 UX, accesibilidad y entrega | Davide | Área `Demo`; `database/seeders/Demo/` | `resources/views/layouts/`, `resources/css/app.css`, `README.md`, `database/seeders/DatabaseSeeder.php` |
 
 Reglas:
 
 - Todas las specs actualizan `docs/trazabilidad.md` (solo las filas de sus requisitos).
+- Una spec que añade una dependencia (justificada en su `plan.md`) modifica `composer.json`/`composer.lock` o `package.json`/`package-lock.json`. Los conflictos en los lock se resuelven regenerándolos tras el rebase, nunca a mano.
+- Las specs que necesiten textos de validación añaden claves en `lang/es/` (propiedad de la 002) sin cambiar las existentes.
 - Los archivos compartidos de la columna derecha se tocan solo en lo necesario para la spec y se avisa a su dueño en el PR. Cualquier otro archivo ajeno se acuerda antes con su responsable.
 - Los cambios en `app/Models/`, `app/Contracts/`, `database/factories/` o `database/seeders/` después de la 003 son cambios de contrato: van en un PR propio (ver "Límites entre specs").
 - Si una spec necesita un área o un archivo nuevo que no encaja en la tabla, se añade aquí en su PR.

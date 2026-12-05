@@ -162,7 +162,7 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 - [X] T058 Revisión de accesibilidad de `/estado` con axe (0 problemas críticos o graves, SC-006); guardar la evidencia para el PR
 - [X] T059 Medir el tiempo desde un clon limpio hasta la página de estado (`docker compose down -v`, borrar `vendor`, `node_modules` y `public/build`, y medir `docker compose up -d` hasta 200) para SC-001
 - [X] T060 Ejecutar `/speckit-converge` y completar las tareas que añada
-- [ ] T061 Ejecutar el subagente `revisor-spec` sobre la rama, corregir lo faltante y guardar su informe como evidencia (verifica también el subagente, pendiente desde la PR #1)
+- [X] T061 Ejecutar el subagente `revisor-spec` sobre la rama, corregir lo faltante y guardar su informe como evidencia (verifica también el subagente, pendiente desde la PR #1)
 - [ ] T062 Actualizar en docs/trazabilidad.md el estado de los requisitos de la 001 (`cumplido` solo con evidencia)
 - [ ] T063 Push de la rama y PR contra `main` con la plantilla (evidencias de T027, T057-T061 y declaración del uso de IA)
 - [ ] T064 Verificar en el PR real: el check `calidad` se ejecuta, aparece el comentario con tests, coberturas, Quality Gate y enlace, y el comentario se **actualiza** (no se duplica) con un segundo push; anotar la duración del job (SC-004: menos de 15 min)

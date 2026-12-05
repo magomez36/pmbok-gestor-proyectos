@@ -71,7 +71,7 @@ Si los cambios de un PR añaden la marca `[NO VERIFICADO]` fuera de los document
 **Escenarios de aceptación**:
 
 1. **Dado** un PR que añade una línea con `[NO VERIFICADO]` en un archivo no excluido, **cuando** se ejecuta el flujo, **entonces** la verificación falla y su salida indica el archivo y la línea.
-2. **Dado** un PR que añade la marca solo en documentos excluidos (`AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` o `specs/001-base-y-ci/`, la spec que define la regla), **cuando** se ejecuta el flujo, **entonces** la verificación pasa.
+2. **Dado** un PR que añade la marca solo en documentos excluidos (`AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `CLAUDE.md`, `.github/`, `docs/`, `specs/001-base-y-ci/` —la spec que define la regla—, `.claude/` o `.specify/memory/`), **cuando** se ejecuta el flujo, **entonces** la verificación pasa.
 3. **Dado** un PR que **elimina** líneas que contenían la marca, **cuando** se ejecuta el flujo, **entonces** la verificación pasa.
 4. **Dado** que la verificación falla, **cuando** se publica el comentario automático del PR, **entonces** el comentario lo refleja.
 
@@ -123,7 +123,7 @@ El equipo dispone de una matriz que relaciona cada requisito del enunciado con l
 - **FR-010**: El análisis de calidad MUST usar el informe de cobertura generado por los tests.
 - **FR-011**: El PR MUST recibir un comentario automático con: resumen de tests (superados, fallidos, omitidos), cobertura global (del informe de tests) y cobertura del código nuevo (del análisis de calidad, o "no disponible"), estado del umbral de calidad con enlace al detalle y resultado de la verificación de la marca.
 - **FR-012**: El comentario MUST publicarse aunque algún paso anterior falle, reflejando qué pasos fallaron, y MUST actualizarse en cada ejecución en lugar de duplicarse.
-- **FR-013**: La verificación de la marca MUST considerar solo las **líneas añadidas** por el PR, MUST detectarla sin distinguir mayúsculas y minúsculas y con espacios internos flexibles, y MUST excluir `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` y `specs/001-base-y-ci/` (la spec que define la regla necesita nombrar la marca).
+- **FR-013**: La verificación de la marca MUST considerar solo las **líneas añadidas** por el PR, MUST detectarla sin distinguir mayúsculas y minúsculas y con espacios internos flexibles, y MUST excluir `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `CLAUDE.md`, `.github/`, `docs/`, `specs/001-base-y-ci/` (la spec que define la regla necesita nombrar la marca), `.claude/` y `.specify/memory/` (instrucciones de los agentes y constitución, que también la explican; D-25).
 - **FR-014**: Cuando la verificación de la marca falla, su salida MUST indicar el archivo y la línea de cada aparición.
 - **FR-015**: Los mismos comandos de formato, análisis estático y tests con cobertura del flujo de integración MUST poder ejecutarse en local, y el README MUST documentarlos.
 

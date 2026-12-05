@@ -16,7 +16,7 @@ Archivo: `.github/workflows/ci.yml`. Workflow `CI`, job `calidad`; el check obli
 | Secreto | `SONAR_TOKEN` (ya existe en el repositorio) |
 | Variables | `GITHUB_TOKEN` (automático) |
 
-PR desde un fork: GitHub no expone `SONAR_TOKEN`, así que el paso de SonarQube falla y el PR queda bloqueado. Es el comportamiento elegido (ver los casos límite de `spec.md`).
+PR desde un fork: GitHub no expone `SONAR_TOKEN` ni da permiso de escritura en el PR, así que fallan el paso de SonarQube y el del comentario, y el PR queda bloqueado. Es el comportamiento elegido (ver los casos límite de `spec.md` y D-26).
 
 ## Servicios
 

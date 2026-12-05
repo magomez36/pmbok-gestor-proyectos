@@ -58,7 +58,7 @@ Resultado de una comprobación de salud. Lo construye `EstadoSistemaService`.
 | `linea` | entero ≥ 1 | número de línea en la versión nueva del archivo |
 | `texto` | string | contenido de la línea, recortado a 200 caracteres |
 
-**Regla de detección (D-02, D-17)**: solo líneas añadidas (`+` en el diff unificado, sin contar las cabeceras `+++`). El patrón no distingue mayúsculas y minúsculas y admite espacios internos flexibles. Se excluyen las rutas `AGENTS.md`, `CONTRIBUTING.md`, `plan.md` (en la raíz), `.github/`, `docs/` y `specs/001-base-y-ci/`.
+**Regla de detección (D-02, D-17, D-25)**: solo líneas añadidas (`+` en el diff unificado, sin contar las cabeceras `+++`). El patrón no distingue mayúsculas y minúsculas y admite espacios internos flexibles. Se excluyen las rutas `AGENTS.md`, `CONTRIBUTING.md`, `plan.md` y `CLAUDE.md` (en la raíz), `.github/`, `docs/`, `specs/001-base-y-ci/`, `.claude/` y `.specify/memory/`. Las rutas que git entrecomilla (caracteres no ASCII) se decodifican antes de comparar; el comando usa `core.quotePath=false`.
 
 ## RequisitoTrazable (fila de `docs/trazabilidad.md`)
 

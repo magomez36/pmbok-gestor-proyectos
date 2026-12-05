@@ -140,3 +140,14 @@ Versiones consultadas en Packagist el 2026-12-05.
 - **Decisión:** el workflow `CI` se ejecuta también en `push` a `main`, con los pasos 1-7. Los pasos de la marca y del comentario solo corren en `pull_request`.
 - **Justificación:** SonarQube Cloud compara cada PR con el último análisis de la rama `main`. Sin ese análisis de referencia, el código nuevo y el Quality Gate de los PR se calculan mal. No contradice el "en cada PR" de la spec: lo complementa.
 - **Alternativas descartadas:** activar el análisis automático (incompatible con la cobertura enviada desde CI y desactivado a propósito); no analizar `main` (sin referencia).
+
+### D-25. Exclusiones ampliadas tras la revisión de `revisor-spec`
+- **Decisión:** se añaden a las exclusiones de la marca `CLAUDE.md`, `.claude/` y `.specify/memory/`. Además, `calidad:verificar-marcas` ejecuta `git -c core.quotePath=false diff` y `ParserDiff` decodifica las rutas entrecomilladas por git.
+- **Justificación:** la constitución, el subagente `revisor-spec` y `CLAUDE.md` explican la regla y ya contienen la marca de forma literal: cualquier enmienda futura que reescriba esas líneas fallaría el check sin motivo. Con nombres de archivo en español (tildes, eñes) git entrecomilla y escapa la ruta, y la exclusión no se aplicaría.
+- **Alternativas descartadas:** escribir la marca de otra forma en esos documentos (oscurece las instrucciones); dejar la limitación documentada (fallos falsos garantizados en la primera enmienda).
+
+### D-26. Detalles aceptados tras la revisión
+- **Entorno en la página de estado:** se muestra el identificador técnico de Laravel (`local`, `testing`, `production`), igual que en el JSON, porque es el valor que el equipo configura en `APP_ENV`; no es texto de interfaz.
+- **Ruta `/`:** la 001 la redirige a `/estado` de forma provisional. La spec 002 se queda con `/` (inicio de sesión o panel) y elimina la redirección de `routes/web/estado.php` (anotado en `AGENTS.md`).
+- **Dependencias del skeleton:** se mantienen las que trae `laravel/laravel` 13 (`laravel/tinker`, `laravel/pail`, `laravel/pao`, `concurrently`, `@laravel/multiplex`): son herramientas de desarrollo del propio framework, no añaden lógica a la aplicación y quitarlas obligaría a mantener un skeleton modificado.
+- **Paso del comentario en un PR desde un fork:** GitHub no da permiso de escritura, el paso falla y el job queda en rojo. Es coherente con el caso límite de `spec.md` (se prefiere bloquear a aprobar sin análisis).

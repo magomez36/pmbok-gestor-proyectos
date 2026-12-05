@@ -59,11 +59,11 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
-| R-6.1 | Laravel (última estable) con MVC: Policies, Form Requests y Services | 001 | en curso | |
+| R-6.1 | Laravel (última estable) con MVC: Policies, Form Requests y Services | 001, 002, 003 | en curso | 001: Laravel 13 con controladores delgados y Services ([`app/Services/Estado/`](../app/Services/Estado/)); las Policies y Form Requests llegan con la 002 y la 003 |
 | R-6.2 | Blade con Tailwind CSS y librería de gráficos en JavaScript para el CMI | 001, 005 | en curso | |
 | R-6.3 | MongoDB con `mongodb/laravel-mongodb`; modelo de documentos e índices documentados | 001, 003 | en curso | |
-| R-6.4 | Pest o PHPUnit, unitarios e integración; cobertura ≥ 80 % en lógica de negocio y Policies | 001 | en curso | |
-| R-6.5 | Docker Compose con la aplicación, MongoDB y SonarQube | 001 | en curso | |
+| R-6.4 | Pest o PHPUnit, unitarios e integración; cobertura ≥ 80 % en lógica de negocio y Policies | 001, todas | en curso | Pest con `--coverage --min=80` en [`composer.json`](../composer.json) (`composer test`) y en [`ci.yml`](../.github/workflows/ci.yml); tests en [`tests/Unit/`](../tests/Unit/) y [`tests/Feature/`](../tests/Feature/). Se cumple cuando las specs con Policies (002 en adelante) mantengan el umbral |
+| R-6.5 | Docker Compose con la aplicación, MongoDB y SonarQube | 001 | cumplido | [`compose.yaml`](../compose.yaml) (SonarQube en el perfil `calidad`); arranque desde un clon limpio en 35 s (spec 001, T059) |
 | R-6.6 | Docker Compose con Prometheus y Grafana | 011 | pendiente | |
 
 ## §7. Pipeline de CI/CD
