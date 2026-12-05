@@ -72,13 +72,13 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T021 [P] [US1] Crear los objetos de valor inmutables `EstadoDependencia` y `EstadoSistema` con sus enums (`data-model.md` `EstadoSistema.aplicacion`, `EstadoSistema.version`, `EstadoSistema.entorno`, `EstadoSistema.comprobadoEn`, `EstadoSistema.estado`, `EstadoSistema.dependencias`, `EstadoDependencia.nombre`, `EstadoDependencia.etiqueta`, `EstadoDependencia.estado`, `EstadoDependencia.latenciaMs`) en app/Services/Estado/EstadoDependencia.php y app/Services/Estado/EstadoSistema.php
-- [ ] T022 [P] [US1] Crear la interfaz `VerificadorBaseDatos` y la implementación `VerificadorMongoDb` (`ping` sobre `admin` con un límite de 2 s; las excepciones se registran en el log y nunca se exponen, FR-005) en app/Services/Estado/VerificadorBaseDatos.php y app/Services/Estado/VerificadorMongoDb.php
-- [ ] T023 [US1] Implementar `EstadoSistemaService::comprobar(): EstadoSistema` (rellena `data-model.md` `EstadoSistema.comprobadoEn` en UTC y `EstadoSistema.version` desde `app.version`) en app/Services/Estado/EstadoSistemaService.php
-- [ ] T024 [US1] Registrar el binding `VerificadorBaseDatos` → `VerificadorMongoDb` en app/Providers/AppServiceProvider.php
-- [ ] T025 [US1] Crear el controlador delgado `EstadoController` (`index` → vista, `json` → JSON; código desde `EstadoSistema`) en app/Http/Controllers/Estado/EstadoController.php y las rutas `GET /estado`, `GET /estado.json` y `GET /` → redirección a `/estado` en routes/web/estado.php
-- [ ] T026 [US1] Crear la vista accesible y responsive (estado con texto + color de contraste AA) en resources/views/estado/index.blade.php
-- [ ] T027 [US1] Verificación local: desde un clon limpio, `docker compose up -d`, `/estado` y `/estado.json` con 200, `docker compose stop mongodb` → 503 y "Degradado", `start` → 200; guardar la salida como evidencia para el PR (quickstart §1-2)
+- [X] T021 [P] [US1] Crear los objetos de valor inmutables `EstadoDependencia` y `EstadoSistema` con sus enums (`data-model.md` `EstadoSistema.aplicacion`, `EstadoSistema.version`, `EstadoSistema.entorno`, `EstadoSistema.comprobadoEn`, `EstadoSistema.estado`, `EstadoSistema.dependencias`, `EstadoDependencia.nombre`, `EstadoDependencia.etiqueta`, `EstadoDependencia.estado`, `EstadoDependencia.latenciaMs`) en app/Services/Estado/EstadoDependencia.php y app/Services/Estado/EstadoSistema.php
+- [X] T022 [P] [US1] Crear la interfaz `VerificadorBaseDatos` y la implementación `VerificadorMongoDb` (`ping` sobre `admin` con un límite de 2 s; las excepciones se registran en el log y nunca se exponen, FR-005) en app/Services/Estado/VerificadorBaseDatos.php y app/Services/Estado/VerificadorMongoDb.php
+- [X] T023 [US1] Implementar `EstadoSistemaService::comprobar(): EstadoSistema` (rellena `data-model.md` `EstadoSistema.comprobadoEn` en UTC y `EstadoSistema.version` desde `app.version`) en app/Services/Estado/EstadoSistemaService.php
+- [X] T024 [US1] Registrar el binding `VerificadorBaseDatos` → `VerificadorMongoDb` en app/Providers/AppServiceProvider.php
+- [X] T025 [US1] Crear el controlador delgado `EstadoController` (`index` → vista, `json` → JSON; código desde `EstadoSistema`) en app/Http/Controllers/Estado/EstadoController.php y las rutas `GET /estado`, `GET /estado.json` y `GET /` → redirección a `/estado` en routes/web/estado.php
+- [X] T026 [US1] Crear la vista accesible y responsive (estado con texto + color de contraste AA) en resources/views/estado/index.blade.php
+- [X] T027 [US1] Verificación local: desde un clon limpio, `docker compose up -d`, `/estado` y `/estado.json` con 200, `docker compose stop mongodb` → 503 y "Degradado", `start` → 200; guardar la salida como evidencia para el PR (quickstart §1-2)
 
 **Commits sugeridos**: `test(spec-001): …` (T016-T020), `feat(spec-001): página de estado …` (T021-T026)
 
