@@ -151,7 +151,7 @@ Base técnica heredada de la spec 001 (sin cambios de versión): Laravel 13.45, 
 - **Alternativas descartadas:** marcado repetido en cada vista (inconsistente y difícil de auditar).
 
 ### D-24. Tests y base de datos
-- **Decisión:** los tests que tocan MongoDB usan el trait `Illuminate\Foundation\Testing\DatabaseTruncation` (migra una vez con `migrate:fresh` y vacía las colecciones entre tests), declarado en cada archivo con `uses(DatabaseTruncation::class)`. Si `DatabaseTruncation` no fuera compatible con `laravel-mongodb`, se usa `DatabaseMigrations` (más lento, mismo resultado). No se usa `RefreshDatabase`: envuelve cada test en una transacción y los Services de la 002 abren las suyas (D-14), y `laravel-mongodb` no admite transacciones anidadas.
+- **Decisión:** los tests que tocan MongoDB usan el trait propio `Tests\Support\TruncaMongo` (`uses(TruncaMongo::class)`): ejecuta `migrate:fresh` una vez por proceso (marca `RefreshDatabaseState::$migrated`) y vacía con `deleteMany` todas las colecciones salvo `migrations` antes de cada test. `DatabaseTruncation` de Laravel se probó y **no** es compatible con `laravel-mongodb` (`BadMethodCallException: compileDisableForeignKeyConstraints`). No se usa `RefreshDatabase`: envuelve cada test en una transacción y los Services de la 002 abren las suyas (D-14), y `laravel-mongodb` no admite transacciones anidadas. `tests/Support/` es de la 001 (mismo responsable): se añade como archivo compartido en D-28.
 - **Justificación:** aislamiento entre tests sin réplica; no hace falta tocar `tests/Pest.php` (archivo de la 001).
 - **Alternativas descartadas:** `RefreshDatabase` (falla sin transacciones); limpiar a mano en cada test (propenso a errores).
 
