@@ -144,7 +144,10 @@ sabe hacer y explicar.
 
 ## Flujo de desarrollo y puertas de calidad
 
-- **Ramas:** una spec = una rama `NNN-nombre` = un PR contra `main`. `main` está protegido
+- **Ramas:** una spec = una rama `feature/spec-NNN-nombre` = un PR contra `main` (la carpeta de
+  la spec sigue siendo `specs/NNN-nombre`). Correcciones a una spec integrada:
+  `fix/spec-NNN-descripcion`; documentación: `docs/descripcion`; configuración y mantenimiento:
+  `chore/descripcion`. `main` está protegido
   en GitHub (PR obligatorio, sin force push ni borrado).
 - **Commits:** pequeños y con formato convencional (`feat(spec-NNN): …`, `fix(spec-NNN): …`,
   `test(spec-NNN): …`, `docs: …`, `chore: …`).
@@ -174,4 +177,4 @@ sabe hacer y explicar.
   el subagente `revisor-spec` y `/speckit-analyze` ayudan, pero no sustituyen a la revisión
   de una persona.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-05
+**Versión**: 1.0.1 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-05
