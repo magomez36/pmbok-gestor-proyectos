@@ -92,12 +92,12 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T028 [P] [US2] Crear las fixtures `junit-ok.xml`, `junit-fallos.xml`, `clover.xml`, `sonar-ok.json`, `sonar-error.json` y `sonar-sin-datos.json` en tests/Fixtures/Calidad/
-- [ ] T029 [P] [US2] Test unitario de `LectorJunit` (totales, superados, fallidos y omitidos; archivo ausente → null; `data-model.md` `ResultadoPipeline.tests`) en tests/Unit/Calidad/LectorJunitTest.php
-- [ ] T030 [P] [US2] Test unitario de `LectorClover` (porcentaje con 1 decimal; ausente → null; `data-model.md` `ResultadoPipeline.coberturaGlobal`) en tests/Unit/Calidad/LectorCloverTest.php
-- [ ] T031 [P] [US2] Test unitario de `LectorSonar` (`OK`/`ERROR`/`NONE`, `new_coverage` o null; `data-model.md` `ResultadoPipeline.qualityGate`, `ResultadoPipeline.coberturaCodigoNuevo`) en tests/Unit/Calidad/LectorSonarTest.php
-- [ ] T032 [P] [US2] Test unitario de `ResumenPr`: el Markdown coincide con el formato de [contracts/comandos-calidad.md](contracts/comandos-calidad.md) (marcador, tabla de pasos, iconos, coma decimal, "no disponible", enlace `data-model.md` `ResultadoPipeline.enlaceSonar`, sección de marcas) en tests/Unit/Calidad/ResumenPrTest.php
-- [ ] T033 [US2] Test de feature del comando `calidad:resumen-pr` (escribe la salida, entradas ausentes, códigos de salida 0 y 2) en tests/Feature/Calidad/ResumenPrCommandTest.php
+- [X] T028 [P] [US2] Crear las fixtures `junit-ok.xml`, `junit-fallos.xml`, `clover.xml`, `sonar-ok.json`, `sonar-error.json` y `sonar-sin-datos.json` en tests/Fixtures/Calidad/
+- [X] T029 [P] [US2] Test unitario de `LectorJunit` (totales, superados, fallidos y omitidos; archivo ausente → null; `data-model.md` `ResultadoPipeline.tests`) en tests/Unit/Calidad/LectorJunitTest.php
+- [X] T030 [P] [US2] Test unitario de `LectorClover` (porcentaje con 1 decimal; ausente → null; `data-model.md` `ResultadoPipeline.coberturaGlobal`) en tests/Unit/Calidad/LectorCloverTest.php
+- [X] T031 [P] [US2] Test unitario de `LectorSonar` (`OK`/`ERROR`/`NONE`, `new_coverage` o null; `data-model.md` `ResultadoPipeline.qualityGate`, `ResultadoPipeline.coberturaCodigoNuevo`) en tests/Unit/Calidad/LectorSonarTest.php
+- [X] T032 [P] [US2] Test unitario de `ResumenPr`: el Markdown coincide con el formato de [contracts/comandos-calidad.md](contracts/comandos-calidad.md) (marcador, tabla de pasos, iconos, coma decimal, "no disponible", enlace `data-model.md` `ResultadoPipeline.enlaceSonar`, sección de marcas) en tests/Unit/Calidad/ResumenPrTest.php
+- [X] T033 [US2] Test de feature del comando `calidad:resumen-pr` (escribe la salida, entradas ausentes, códigos de salida 0 y 2) en tests/Feature/Calidad/ResumenPrCommandTest.php
 
 ### Implementación
 

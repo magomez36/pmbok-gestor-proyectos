@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/app/phpunit.xml" tests="42" assertions="100" errors="1" failures="2" skipped="3" time="1.2">
+    <testsuite name="Unit" tests="30" assertions="80" errors="0" failures="2" skipped="3" time="0.6"/>
+    <testsuite name="Feature" tests="12" assertions="20" errors="1" failures="0" skipped="0" time="0.6"/>
+  </testsuite>
+</testsuites>
