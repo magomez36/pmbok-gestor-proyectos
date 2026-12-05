@@ -1,0 +1,14 @@
+{
+    "This action is unauthorized.": "No tienes permiso para realizar esta acción.",
+    "Not Found": "Página no encontrada",
+    "Forbidden": "Acceso denegado",
+    "Page Expired": "Tu sesión ha caducado",
+    "Showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "resultados",
+    "Pagination Navigation": "Paginación",
+    "Go to page :page": "Ir a la página :page",
+    "&laquo; Previous": "&laquo; Anterior",
+    "Next &raquo;": "Siguiente &raquo;"
+}
