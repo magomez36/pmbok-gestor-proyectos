@@ -10,6 +10,17 @@
 
 **Entrada**: descripción de `plan.md` §4 (spec 001): "Como equipo de desarrollo necesitamos una base del sistema y un flujo de integración continua para que cada Pull Request reciba de forma automática retroalimentación de calidad antes de integrarse. Cada PR debe ejecutar el análisis estático del código, la suite de tests con informe de cobertura y un análisis de calidad con un umbral (quality gate) que bloquee la integración si no se cumple. Al terminar, el PR debe recibir un comentario automático con el resumen de los tests, el porcentaje de cobertura y el estado del quality gate con un enlace al detalle. El sistema debe poder levantarse en local con un solo comando y mostrar una página de estado. Además, el flujo de integración debe rechazar cualquier PR cuyos cambios contengan la marca [NO VERIFICADO], que el equipo usa para señalar lo que aún no se ha comprobado."
 
+## Clarifications
+
+### Session 2026-12-05
+
+Modo autónomo autorizado por Manuel: en cada pregunta se adoptó la opción recomendada.
+
+- Q: ¿Qué condiciones debe exigir el umbral de calidad (quality gate) para dejar pasar un PR? → A: El umbral estándar del servicio sobre el código nuevo: cobertura ≥ 80 %, duplicación ≤ 3 % y calificaciones A en fiabilidad, seguridad y mantenibilidad.
+- Q: ¿La verificación de la marca de no verificado debe distinguir mayúsculas y minúsculas? → A: No; coincide en cualquier combinación de mayúsculas y minúsculas y con espacios internos flexibles.
+- Q: ¿Las herramientas automáticas deben consultar la misma página de estado o un recurso aparte con datos estructurados? → A: Ambas vistas: la página para personas y un recurso de datos estructurados con el mismo contenido y el mismo código de respuesta.
+- Q: ¿Qué cobertura debe mostrar el comentario del PR? → A: Las dos: la global (del informe de tests) y la del código nuevo (del análisis de calidad, o "no disponible").
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 Los usuarios de esta spec son las **personas del equipo de desarrollo** (Manuel, Valentina y Davide) y quien revisa sus Pull Requests.
@@ -27,7 +38,7 @@ Una persona del equipo clona el repositorio, ejecuta un único comando y, tras l
 1. **Dado** un repositorio recién clonado y la configuración de ejemplo, **cuando** la persona ejecuta el comando de arranque documentado, **entonces** el sistema y su base de datos quedan en marcha sin pasos manuales adicionales.
 2. **Dado** el sistema en marcha, **cuando** la persona abre la página de estado, **entonces** ve, en español, el nombre de la aplicación, su versión, el entorno, la fecha y hora de la comprobación y el estado de la conexión con la base de datos ("operativa").
 3. **Dado** el sistema en marcha pero la base de datos detenida, **cuando** la persona abre la página de estado, **entonces** ve el estado de la base de datos como "no disponible" y la página indica que el sistema está degradado.
-4. **Dado** el sistema en marcha, **cuando** una herramienta automática consulta la página de estado, **entonces** recibe una respuesta de éxito si todo funciona y una respuesta de error si la base de datos no está disponible.
+4. **Dado** el sistema en marcha, **cuando** una herramienta automática consulta el recurso de estado en formato de datos estructurados, **entonces** recibe el mismo contenido que la página, con una respuesta de éxito si todo funciona y una respuesta de error de servicio no disponible si la base de datos no responde.
 
 ---
 
@@ -42,7 +53,7 @@ Cuando una persona abre o actualiza un Pull Request, el flujo de integración an
 **Escenarios de aceptación**:
 
 1. **Dado** un PR abierto contra la rama principal, **cuando** se abre o se actualiza, **entonces** se ejecutan, en este orden, el formato del código, el análisis estático, los tests con cobertura y el análisis de calidad con umbral.
-2. **Dado** que todos los pasos pasan, **cuando** termina el flujo, **entonces** el PR muestra un comentario con: número de tests (superados, fallidos, omitidos), porcentaje de cobertura, estado del umbral de calidad (aprobado o fallido) y un enlace al detalle del análisis.
+2. **Dado** que todos los pasos pasan, **cuando** termina el flujo, **entonces** el PR muestra un comentario con: número de tests (superados, fallidos, omitidos), cobertura global y cobertura del código nuevo, estado del umbral de calidad (aprobado o fallido) y un enlace al detalle del análisis.
 3. **Dado** que el código no cumple el formato, tiene errores de análisis estático o algún test falla, **cuando** termina el flujo, **entonces** la verificación correspondiente falla y el PR no se puede integrar.
 4. **Dado** que el análisis de calidad no supera el umbral, **cuando** termina el flujo, **entonces** el PR muestra el umbral como fallido con su enlace y no se puede integrar.
 5. **Dado** un PR con varias actualizaciones, **cuando** el flujo se ejecuta de nuevo, **entonces** el comentario existente se actualiza con los últimos resultados en lugar de añadirse uno nuevo.
@@ -100,7 +111,7 @@ El equipo dispone de una matriz que relaciona cada requisito del enunciado con l
 - **FR-001**: El sistema MUST poder levantarse en local, junto con su base de datos, con **un solo comando** documentado en el README.
 - **FR-002**: El arranque local MUST funcionar con la configuración de ejemplo versionada, sin secretos reales.
 - **FR-003**: El sistema MUST ofrecer una página de estado, accesible sin iniciar sesión, que muestre en español: nombre de la aplicación, versión, entorno, fecha y hora de la comprobación y estado de la base de datos (operativa / no disponible).
-- **FR-004**: La página de estado MUST responder con éxito cuando todo funciona y con un código de error de servicio no disponible cuando la base de datos no responde, para que herramientas automáticas puedan usarla.
+- **FR-004**: El sistema MUST ofrecer, además de la página, un recurso de estado en formato de datos estructurados con el mismo contenido. Ambos MUST responder con éxito cuando todo funciona y con un código de error de servicio no disponible cuando la base de datos no responde, y MUST obtener el estado de la misma comprobación.
 - **FR-005**: La página de estado MUST NOT mostrar secretos, cadenas de conexión ni trazas de error.
 - **FR-006**: La página de estado MUST cumplir WCAG 2.2 AA (contraste, estructura de encabezados, idioma del documento declarado) y ser legible en escritorio y tableta.
 - **FR-007**: El entorno local MUST ofrecer, de forma opcional y sin afectar al arranque normal, el servicio de análisis de calidad para uso local.
@@ -108,11 +119,11 @@ El equipo dispone de una matriz que relaciona cada requisito del enunciado con l
 **Flujo de integración en cada PR**
 
 - **FR-008**: Cada PR contra la rama principal MUST ejecutar automáticamente, en este orden: verificación de formato, análisis estático, tests con informe de cobertura, análisis de calidad con umbral, verificación de la marca `[NO VERIFICADO]` y comentario de resumen.
-- **FR-009**: Un fallo en el formato, el análisis estático, los tests, el umbral de calidad o la verificación de la marca MUST impedir integrar el PR.
+- **FR-009**: Un fallo en el formato, el análisis estático, los tests, el umbral de calidad o la verificación de la marca MUST impedir integrar el PR. El umbral de calidad MUST ser el estándar del servicio sobre el código nuevo: cobertura ≥ 80 %, duplicación ≤ 3 % y calificaciones A en fiabilidad, seguridad y mantenibilidad.
 - **FR-010**: El análisis de calidad MUST usar el informe de cobertura generado por los tests.
-- **FR-011**: El PR MUST recibir un comentario automático con: resumen de tests (superados, fallidos, omitidos), porcentaje de cobertura, estado del umbral de calidad con enlace al detalle y resultado de la verificación de la marca.
+- **FR-011**: El PR MUST recibir un comentario automático con: resumen de tests (superados, fallidos, omitidos), cobertura global (del informe de tests) y cobertura del código nuevo (del análisis de calidad, o "no disponible"), estado del umbral de calidad con enlace al detalle y resultado de la verificación de la marca.
 - **FR-012**: El comentario MUST publicarse aunque algún paso anterior falle, reflejando qué pasos fallaron, y MUST actualizarse en cada ejecución en lugar de duplicarse.
-- **FR-013**: La verificación de la marca MUST considerar solo las **líneas añadidas** por el PR y MUST excluir `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` y `specs/001-base-y-ci/` (la spec que define la regla necesita nombrar la marca).
+- **FR-013**: La verificación de la marca MUST considerar solo las **líneas añadidas** por el PR, MUST detectarla sin distinguir mayúsculas y minúsculas y con espacios internos flexibles, y MUST excluir `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` y `specs/001-base-y-ci/` (la spec que define la regla necesita nombrar la marca).
 - **FR-014**: Cuando la verificación de la marca falla, su salida MUST indicar el archivo y la línea de cada aparición.
 - **FR-015**: Los mismos comandos de formato, análisis estático y tests con cobertura del flujo de integración MUST poder ejecutarse en local, y el README MUST documentarlos.
 
