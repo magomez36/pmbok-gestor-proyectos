@@ -26,7 +26,7 @@ Se añade la autenticación propia en Blade y en español (inicio y cierre de se
 
 **Restricciones**: sin SPA; sin paquetes de permisos ni de auditoría; sin transacciones de MongoDB (D-14); no tocar `bootstrap/app.php` ni `tests/Pest.php` (D-09, D-16, D-24); no crear el modelo `Proyecto` ni `app/Contracts` (son de la 003).
 
-**Alcance**: 19 rutas, 8 controladores, 6 Form Requests, 3 Policies + 1 Policy base, 3 Gates, 1 middleware, 6 Services con sus objetos de valor, 2 modelos, 2 notificaciones, 1 migración, 1 seeder, ~14 vistas, 3 componentes de formulario, 4 archivos de traducción.
+**Alcance**: 19 rutas, 8 controladores, 7 Form Requests, 2 Policies + 1 Policy base, 3 Gates, 1 middleware, 6 Services con sus objetos de valor, 2 modelos, 2 notificaciones, 1 migración, 1 seeder, ~14 vistas, 3 componentes de formulario, 4 archivos de traducción.
 
 ## Constitution Check
 
