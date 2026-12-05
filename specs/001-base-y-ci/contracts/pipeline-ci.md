@@ -5,6 +5,7 @@ Archivo: `.github/workflows/ci.yml`. Workflow `CI`, job `calidad`; el check obli
 ## Disparadores
 
 - `pull_request` hacia `main` (`opened`, `synchronize`, `reopened`, `ready_for_review`).
+- `push` a `main` (D-24): solo pasos 1-7, para mantener el análisis de referencia en SonarQube Cloud. Los pasos 8-10 tienen la condición `github.event_name == 'pull_request'`.
 - `concurrency`: un grupo por PR con `cancel-in-progress: true`, para no acumular ejecuciones de commits ya superados.
 
 ## Permisos y secretos
