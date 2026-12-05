@@ -170,6 +170,10 @@ sabe hacer y explicar.
 - **Enmiendas:** se proponen en un PR propio que modifica solo este archivo (y los documentos
   que haya que sincronizar), con la justificación del cambio, y MUST aprobarlas las tres
   personas del equipo.
+- **Régimen transitorio:** la constitución es un borrador del líder hasta que el equipo se
+  incorpore tras la spec 003. En ese momento Valentina y Davide MUST revisarla y ratificarla
+  (o proponer cambios mediante una enmienda). Hasta la ratificación, el líder aprueba las
+  enmiendas; desde la ratificación aplica la regla de aprobación por las tres personas.
 - **Versionado semántico:** MAJOR si se elimina o redefine un principio de forma
   incompatible; MINOR si se añade un principio o sección o se amplía de forma material;
   PATCH para aclaraciones y correcciones de redacción.
