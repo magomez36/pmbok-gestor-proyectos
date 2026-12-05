@@ -21,9 +21,14 @@ if [ -f artisan ]; then
         php artisan key:generate --force --no-interaction
     fi
 
-    if [ -f package.json ] && [ ! -f public/build/manifest.json ]; then
-        echo "[app] Instalando dependencias de npm y compilando assets"
-        npm ci --no-audit --no-fund
+    if [ -f package.json ]; then
+        if [ ! -d node_modules ]; then
+            echo "[app] Instalando dependencias de npm"
+            npm ci --no-audit --no-fund
+        fi
+        # Se compila en cada arranque (menos de 1 s) para que las clases de Tailwind
+        # de las vistas nuevas nunca queden fuera del CSS.
+        echo "[app] Compilando assets"
         npm run build
     fi
 

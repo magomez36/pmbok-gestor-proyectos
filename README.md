@@ -34,6 +34,8 @@ El primer arranque tarda unos minutos: crea el `.env` a partir de `.env.example`
 - **Página de estado:** <http://localhost:8080/estado>
 - **Estado en JSON:** <http://localhost:8080/estado.json> (responde `200` si todo está operativo y `503` si MongoDB no responde)
 
+Si cambias vistas Blade o CSS con el entorno en marcha, recompila los assets con `docker compose exec app npm run build` (al arrancar se compilan siempre).
+
 Para pararlo: `docker compose down` (añade `-v` para borrar también los datos de MongoDB).
 
 ### Variables de entorno
