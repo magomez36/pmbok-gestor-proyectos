@@ -1,4 +1,14 @@
 .DS_Store
 .env
 .env.*
+
+# Claude Code: archivos personales o con credenciales.
+# Se comparten .claude/settings.json, .claude/skills/ y .claude/agents/.
 .claude/settings.local.json
+.claude/*.local.json
+.claude/*.local.md
+CLAUDE.local.md
+.claude/agent-memory-local/
+.claude/worktrees/
+.claude/todos/
+.claude/.credentials.json

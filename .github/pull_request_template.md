@@ -1,0 +1,65 @@
+<!--
+Rellena todas las secciones. Si algo no aplica, escribe "No aplica" y por qué.
+Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no se aprueba mientras quede esa marca.
+-->
+
+## Spec
+
+- **Spec:** NNN · Nombre de la spec
+- **Rama:** `NNN-nombre` (según la tabla de `plan.md` §3.4)
+<!-- Sustituye RAMA y NNN-nombre para que los enlaces funcionen. -->
+- **Especificación:** [`specs/NNN-nombre/spec.md`](../blob/RAMA/specs/NNN-nombre/spec.md)
+- **Tareas:** [`specs/NNN-nombre/tasks.md`](../blob/RAMA/specs/NNN-nombre/tasks.md)
+
+## Resumen
+
+<!-- Qué cambia y por qué, en 3-5 líneas. Menciona cualquier cambio en los contratos del dominio o en archivos compartidos. -->
+
+## Criterios de aceptación
+
+<!-- Copia los criterios de spec.md. Marca solo los que están cubiertos por tests Y verificados. Indica el test que cubre cada uno. -->
+
+- [ ] Criterio 1 — test: `ruta/al/test`
+- [ ] Criterio 2 — test: `ruta/al/test`
+
+## Evidencias
+
+### Tests y cobertura
+
+<!-- Resumen de la ejecución local y enlace al comentario automático del pipeline. -->
+
+- Tests ejecutados: `comando` → resultado
+- Cobertura de la lógica nueva: __ %
+- Comentario del pipeline / Quality Gate: enlace
+
+### Verificación manual
+
+<!-- Pasos que seguiste en la aplicación levantada en local y resultado de cada uno. -->
+
+1. Paso → resultado
+
+### Capturas
+
+<!-- Capturas o vídeo corto de la funcionalidad, incluidos estados vacíos y errores. -->
+
+## Definición de Terminado
+
+- [ ] Los criterios de aceptación de `spec.md` están cubiertos por tests.
+- [ ] Cobertura ≥ 80 % en la lógica nueva (Services y Policies).
+- [ ] Quality Gate de SonarQube en verde.
+- [ ] Comentario automático del pipeline publicado en este PR.
+- [ ] Sin regresiones de accesibilidad.
+- [ ] `CLAUDE.md`, `AGENTS.md` o el README actualizados si cambió algo relevante.
+- [ ] Verificación manual hecha y evidenciada arriba.
+- [ ] Sin marcas `[NO VERIFICADO]` en el diff, en `tasks.md` ni en este PR.
+- [ ] `/speckit-converge` no añade tareas nuevas.
+- [ ] Solo se modifican archivos de esta spec, o los cambios en archivos ajenos o compartidos están acordados con su responsable.
+
+## Uso de IA
+
+- **Herramientas usadas:** <!-- Claude Code, Copilot, Gemini, etc., o "Ninguna" -->
+- **Para qué:** <!-- p. ej., generación de spec/plan/tasks, código, tests, revisión -->
+- **Partes generadas o modificadas por IA:** <!-- archivos o secciones -->
+
+- [ ] He revisado todo el código generado por IA y **puedo explicarlo sin el agente**.
+- [ ] Todo lo que el agente no ejecutó ni comprobó está marcado como `[NO VERIFICADO]` o ya lo verifiqué yo.
