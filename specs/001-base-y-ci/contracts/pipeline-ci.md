@@ -35,7 +35,7 @@ PR desde un fork: GitHub no expone `SONAR_TOKEN`, así que el paso de SonarQube 
 | 7b | — | Leer el estado del Quality Gate y las medidas por API → `build/sonar/resumen.json` | `always()` | no bloquea (lo leen los pasos siguientes) |
 | 8 | `marcas` | `php artisan calidad:verificar-marcas --base=origin/${{ github.base_ref }} --json=build/marcas.json` | `always()` (si el paso 3 pasó) | job en rojo |
 | 9 | — | `php artisan calidad:resumen-pr …` con `steps.<id>.outcome` | `always()` (si el paso 3 pasó) | — |
-| 10 | — | `marocchino/sticky-pull-request-comment` con `header: pmbok-ci-resumen` | `always()` | — |
+| 10 | — | `marocchino/sticky-pull-request-comment` con `header: pmbok-ci-resumen`; si no existe el Markdown del paso 9 (falló la instalación), publica un mensaje de respaldo: "❌ El pipeline falló antes de los análisis; revisa el log del job" | `always()` | — |
 | 11 | — | Fallo final si algún paso 4-8 falló (`exit 1`) | `always()` | job en rojo |
 
 Nota: los pasos con `continue-on-error: true` (4 a 8) permiten que el resto corra y se publique el comentario. Sin el paso 11, el job quedaría en verde aunque algo hubiera fallado; por eso existe.

@@ -26,7 +26,7 @@ Se crea el esqueleto Laravel 13 (PHP 8.4) con MongoDB. `docker compose up -d` lo
 
 **Restricciones**: un solo comando de arranque; sin secretos en el repositorio; sin PHP ni Composer en las máquinas del equipo (todo dentro de Docker, D-07); orden del pipeline fijado por Manuel.
 
-**Alcance**: 2 rutas web, 3 servicios de estado, 2 comandos Artisan de calidad con 5 servicios de apoyo, 1 workflow de CI y documentación de gobierno.
+**Alcance**: 3 rutas web (`/`, `/estado`, `/estado.json`), 3 servicios de estado, 2 comandos Artisan de calidad con 5 servicios de apoyo, 1 workflow de CI y documentación de gobierno.
 
 ## Constitution Check
 
@@ -147,4 +147,4 @@ Completado en [research.md](research.md). No queda nada por aclarar: las version
 
 | Desviación | Por qué hace falta | Alternativa más simple descartada porque |
 |---|---|---|
-| Rama `feature/spec-001-base-y-ci` en lugar de `001-base-y-ci` (constitución, "Flujo de desarrollo") | La convención vigente se aprobó en la PR #2 (`plan.md` §3.4) y es la que usa todo el equipo | Enmendar la constitución dentro de esta spec viola su procedimiento de enmienda (PR propio aprobado por las tres personas). Queda pendiente la enmienda PATCH 1.0.1 |
+| Rama `feature/spec-001-base-y-ci` en lugar de `001-base-y-ci` (constitución, "Flujo de desarrollo") | La convención vigente se aprobó en la PR #2 (`plan.md` §3.4) y es la que usa todo el equipo | **No se resuelve aquí**: `/speckit-analyze` lo marcó como CRÍTICO (D1). Se resuelve con la enmienda PATCH 1.0.1 en la rama `docs/constitucion-1.0.1` (PR propio aprobado por las tres personas), que **debe integrarse antes del PR de esta spec** |

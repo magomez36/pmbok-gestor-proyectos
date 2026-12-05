@@ -50,7 +50,7 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 - [ ] T012 Cambiar routes/web.php para que solo cargue, en orden alfabético, los archivos de `routes/web/*.php`, y crear la carpeta routes/web/ (D-20)
 - [ ] T013 [P] Crear el layout base accesible resources/views/layouts/app.blade.php (`<html lang="es">`, `@vite`, `header`/`main`, `@yield('titulo')`) y ajustar resources/css/app.css (Tailwind 4) (D-12)
 - [ ] T014 Configurar Pest: tests/Pest.php, phpunit.xml con `DB_DATABASE=pmbok_testing`, `pcov` y las carpetas `tests/Unit`, `tests/Feature`, `tests/Fixtures`; eliminar los tests de ejemplo del skeleton y añadir `.gitignore` para `build/`
-- [ ] T015 Punto de control: `docker compose up -d` con el código del skeleton → `app` y `mongodb` en `healthy`, y `docker compose exec app composer calidad` termina con 0 (con 0 tests: Pest sin `--min` en este punto)
+- [ ] T015 Punto de control: `docker compose up -d` con el código del skeleton → `app` y `mongodb` en `healthy`; `composer lint`, `composer analyse` y `vendor/bin/pest` (todavía **sin** `--min`, porque aún no hay tests) terminan con 0. `composer calidad` completo, con `--min=80`, se exige a partir de la fase 3
 
 **Commit sugerido**: `chore(spec-001): entorno Docker Compose con FrankenPHP y MongoDB`
 
@@ -72,9 +72,9 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T021 [P] [US1] Crear los objetos de valor inmutables `EstadoDependencia` y `EstadoSistema` con sus enums (`data-model.md` `EstadoSistema.*`, `EstadoDependencia.*`) en app/Services/Estado/EstadoDependencia.php y app/Services/Estado/EstadoSistema.php
+- [ ] T021 [P] [US1] Crear los objetos de valor inmutables `EstadoDependencia` y `EstadoSistema` con sus enums (`data-model.md` `EstadoSistema.aplicacion`, `EstadoSistema.version`, `EstadoSistema.entorno`, `EstadoSistema.comprobadoEn`, `EstadoSistema.estado`, `EstadoSistema.dependencias`, `EstadoDependencia.nombre`, `EstadoDependencia.etiqueta`, `EstadoDependencia.estado`, `EstadoDependencia.latenciaMs`) en app/Services/Estado/EstadoDependencia.php y app/Services/Estado/EstadoSistema.php
 - [ ] T022 [P] [US1] Crear la interfaz `VerificadorBaseDatos` y la implementación `VerificadorMongoDb` (`ping` sobre `admin` con un límite de 2 s; las excepciones se registran en el log y nunca se exponen, FR-005) en app/Services/Estado/VerificadorBaseDatos.php y app/Services/Estado/VerificadorMongoDb.php
-- [ ] T023 [US1] Implementar `EstadoSistemaService::comprobar(): EstadoSistema` en app/Services/Estado/EstadoSistemaService.php
+- [ ] T023 [US1] Implementar `EstadoSistemaService::comprobar(): EstadoSistema` (rellena `data-model.md` `EstadoSistema.comprobadoEn` en UTC y `EstadoSistema.version` desde `app.version`) en app/Services/Estado/EstadoSistemaService.php
 - [ ] T024 [US1] Registrar el binding `VerificadorBaseDatos` → `VerificadorMongoDb` en app/Providers/AppServiceProvider.php
 - [ ] T025 [US1] Crear el controlador delgado `EstadoController` (`index` → vista, `json` → JSON; código desde `EstadoSistema`) en app/Http/Controllers/Estado/EstadoController.php y las rutas `GET /estado`, `GET /estado.json` y `GET /` → redirección a `/estado` en routes/web/estado.php
 - [ ] T026 [US1] Crear la vista accesible y responsive (estado con texto + color de contraste AA) en resources/views/estado/index.blade.php
@@ -101,10 +101,10 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T034 [P] [US2] Implementar `LectorJunit` en app/Services/Calidad/LectorJunit.php
-- [ ] T035 [P] [US2] Implementar `LectorClover` en app/Services/Calidad/LectorClover.php
-- [ ] T036 [P] [US2] Implementar `LectorSonar` en app/Services/Calidad/LectorSonar.php
-- [ ] T037 [US2] Implementar `ResumenPr` (compone `ResultadoPipeline` y genera el Markdown) en app/Services/Calidad/ResumenPr.php
+- [ ] T034 [P] [US2] Implementar `LectorJunit` (`data-model.md` `ResultadoPipeline.tests`) en app/Services/Calidad/LectorJunit.php
+- [ ] T035 [P] [US2] Implementar `LectorClover` (`data-model.md` `ResultadoPipeline.coberturaGlobal`) en app/Services/Calidad/LectorClover.php
+- [ ] T036 [P] [US2] Implementar `LectorSonar` (`data-model.md` `ResultadoPipeline.qualityGate`, `ResultadoPipeline.coberturaCodigoNuevo`) en app/Services/Calidad/LectorSonar.php
+- [ ] T037 [US2] Implementar `ResumenPr` (compone `ResultadoPipeline` y genera el Markdown; `data-model.md` `ResultadoPipeline.pasos`, `ResultadoPipeline.enlaceSonar`, `ResultadoPipeline.marcas`) en app/Services/Calidad/ResumenPr.php
 - [ ] T038 [US2] Implementar el comando `calidad:resumen-pr` en app/Console/Commands/Calidad/ResumenPrCommand.php
 - [ ] T039 [P] [US2] Crear sonar-project.properties (organización, clave, fuentes `app`, tests `tests`, rutas de Clover y JUnit, exclusiones de cobertura para `app/Providers`) (D-15)
 - [ ] T040 [US2] Crear .github/workflows/ci.yml con los pasos 1-7b y 9-11 de [contracts/pipeline-ci.md](contracts/pipeline-ci.md) (`continue-on-error` en 4-7, servicio `mongo:8`, `concurrency`, `permissions`, acción sticky con `header: pmbok-ci-resumen`)
@@ -129,8 +129,8 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T046 [P] [US3] Implementar `ParserDiff` en app/Services/Calidad/ParserDiff.php
-- [ ] T047 [US3] Implementar `VerificadorMarcas` (constante pública `EXCLUSIONES`, patrón escapado) en app/Services/Calidad/VerificadorMarcas.php
+- [ ] T046 [P] [US3] Implementar `ParserDiff` (`data-model.md` `AparicionMarca.archivo`, `AparicionMarca.linea`) en app/Services/Calidad/ParserDiff.php
+- [ ] T047 [US3] Implementar `VerificadorMarcas` (constante pública `EXCLUSIONES`, patrón escapado; `data-model.md` `AparicionMarca.texto`) en app/Services/Calidad/VerificadorMarcas.php
 - [ ] T048 [US3] Implementar el comando `calidad:verificar-marcas` (`--diff` o `git diff --unified=0 <base>...HEAD` mediante `Process`) en app/Console/Commands/Calidad/VerificarMarcasCommand.php
 - [ ] T049 [US3] Añadir el paso 8 (`id: marcas`) en .github/workflows/ci.yml y pasar `--marcas` y `--paso-marcas` al paso 9
 - [ ] T050 [US3] Añadir la exclusión `specs/001-base-y-ci/` a la regla en AGENTS.md y en plan.md §4 001 (D-17)
@@ -165,7 +165,7 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 - [ ] T061 Ejecutar el subagente `revisor-spec` sobre la rama, corregir lo faltante y guardar su informe como evidencia (verifica también el subagente, pendiente desde la PR #1)
 - [ ] T062 Actualizar en docs/trazabilidad.md el estado de los requisitos de la 001 (`cumplido` solo con evidencia)
 - [ ] T063 Push de la rama y PR contra `main` con la plantilla (evidencias de T027, T057-T061 y declaración del uso de IA)
-- [ ] T064 Verificar en el PR real: el check `calidad` se ejecuta, aparece el comentario con tests, coberturas, Quality Gate y enlace, y el comentario se **actualiza** (no se duplica) con un segundo push
+- [ ] T064 Verificar en el PR real: el check `calidad` se ejecuta, aparece el comentario con tests, coberturas, Quality Gate y enlace, y el comentario se **actualiza** (no se duplica) con un segundo push; anotar la duración del job (SC-004: menos de 15 min)
 - [ ] T065 Verificar los casos negativos en un PR borrador desechable (`chore/prueba-ci-001`: un error de Pint y la marca en `app/`): check en rojo, comentario con ❌ y anotación en el diff; el merge queda bloqueado si el check es obligatorio en el ruleset. Cerrar el PR y borrar la rama. Si no es posible, marcar el criterio con el motivo en el PR
 
 ---
