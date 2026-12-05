@@ -122,10 +122,10 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T042 [P] [US3] Crear un helper que construye **en memoria** los diffs unificados de prueba (añade la marca en `app/`, en `docs/` y en `specs/001-base-y-ci/`, elimina una línea con la marca, renombra un archivo, variantes de mayúsculas y espacios). La marca se forma por concatenación (`'[NO' . ' VERIFICADO]'`), para que ningún archivo del repositorio la contenga de forma literal fuera de las exclusiones (D-17), en tests/Support/DiffsDePrueba.php
-- [ ] T043 [P] [US3] Test unitario de `ParserDiff` (solo líneas `+`, ignora las cabeceras `+++`, número de línea correcto en el archivo nuevo, varios hunks y archivos; `data-model.md` `AparicionMarca.archivo`, `AparicionMarca.linea`) en tests/Unit/Calidad/ParserDiffTest.php
-- [ ] T044 [P] [US3] Test unitario de `VerificadorMarcas` (sin distinguir mayúsculas y minúsculas, espacios flexibles, exclusiones, ignora las líneas eliminadas, el patrón no coincide consigo mismo, texto recortado a 200; `data-model.md` `AparicionMarca.texto`) en tests/Unit/Calidad/VerificadorMarcasTest.php
-- [ ] T045 [US3] Test de feature de `calidad:verificar-marcas` con `--diff`: códigos de salida 0/1/2, salida `ruta:línea`, JSON en `--json` y anotaciones `::error` si `GITHUB_ACTIONS=true` en tests/Feature/Calidad/VerificarMarcasCommandTest.php
+- [X] T042 [P] [US3] Crear un helper que construye **en memoria** los diffs unificados de prueba (añade la marca en `app/`, en `docs/` y en `specs/001-base-y-ci/`, elimina una línea con la marca, renombra un archivo, variantes de mayúsculas y espacios). La marca se forma por concatenación (`'[NO' . ' VERIFICADO]'`), para que ningún archivo del repositorio la contenga de forma literal fuera de las exclusiones (D-17), en tests/Support/DiffsDePrueba.php
+- [X] T043 [P] [US3] Test unitario de `ParserDiff` (solo líneas `+`, ignora las cabeceras `+++`, número de línea correcto en el archivo nuevo, varios hunks y archivos; `data-model.md` `AparicionMarca.archivo`, `AparicionMarca.linea`) en tests/Unit/Calidad/ParserDiffTest.php
+- [X] T044 [P] [US3] Test unitario de `VerificadorMarcas` (sin distinguir mayúsculas y minúsculas, espacios flexibles, exclusiones, ignora las líneas eliminadas, el patrón no coincide consigo mismo, texto recortado a 200; `data-model.md` `AparicionMarca.texto`) en tests/Unit/Calidad/VerificadorMarcasTest.php
+- [X] T045 [US3] Test de feature de `calidad:verificar-marcas` con `--diff`: códigos de salida 0/1/2, salida `ruta:línea`, JSON en `--json` y anotaciones `::error` si `GITHUB_ACTIONS=true` en tests/Feature/Calidad/VerificarMarcasCommandTest.php
 
 ### Implementación
 
