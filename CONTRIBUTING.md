@@ -13,14 +13,23 @@ Además, cada spec tiene su propia rama y su PR (una spec = una rama = un PR).
 
 ## Cómo empezar una spec
 
-El número y el nombre de la rama de cada spec están fijados en la tabla de [`plan.md` §3.4](plan.md#34-resumen-de-specs-ramas-y-responsables). Es la única fuente de verdad: **nadie calcula números**.
+El número, la rama y el directorio de cada spec están fijados en la tabla de [`plan.md` §3.4](plan.md#34-resumen-de-specs-ramas-y-responsables). Es la única fuente de verdad: **nadie calcula números**.
+
+| Tipo de cambio | Rama | Ejemplo |
+|---|---|---|
+| Spec nueva | `feature/spec-NNN-nombre` | `feature/spec-006-fase-planificacion` |
+| Corrección de una spec ya integrada | `fix/spec-NNN-descripcion` | `fix/spec-004-validacion-acta` |
+| Documentación general | `docs/descripcion` | `docs/guia-de-uso` |
+| Configuración y mantenimiento | `chore/descripcion` | `chore/formato-ramas` |
+
+La carpeta de la spec **no** lleva el prefijo: sigue siendo `specs/NNN-nombre` (por ejemplo, `specs/006-fase-planificacion`).
 
 ### 1. Actualizar `main` y crear la rama
 
 ```bash
 git switch main
 git pull
-git switch -c 006-fase-planificacion   # el nombre exacto de la tabla
+git switch -c feature/spec-006-fase-planificacion   # el nombre exacto de la tabla
 ```
 
 Spec Kit no crea la rama por ti: la extensión git de Spec Kit no está instalada.

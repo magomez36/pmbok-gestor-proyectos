@@ -6,8 +6,8 @@ Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no 
 ## Spec
 
 - **Spec:** NNN · Nombre de la spec
-- **Rama:** `NNN-nombre` (según la tabla de `plan.md` §3.4)
-<!-- Sustituye RAMA y NNN-nombre para que los enlaces funcionen. -->
+- **Rama:** `feature/spec-NNN-nombre` o `fix/spec-NNN-descripcion` (según la tabla de `plan.md` §3.4)
+<!-- Sustituye RAMA por el nombre de la rama (p. ej. feature/spec-001-base-y-ci) y NNN-nombre por la carpeta de la spec (p. ej. 001-base-y-ci) para que los enlaces funcionen. -->
 - **Especificación:** [`specs/NNN-nombre/spec.md`](../blob/RAMA/specs/NNN-nombre/spec.md)
 - **Tareas:** [`specs/NNN-nombre/tasks.md`](../blob/RAMA/specs/NNN-nombre/tasks.md)
 
