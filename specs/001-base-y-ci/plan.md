@@ -45,7 +45,7 @@ Se crea el esqueleto Laravel 13 (PHP 8.4) con MongoDB. `docker compose up -d` lo
 | IX. Trabajo paralelo por contratos | Se completa la tabla "Propiedad de archivos"; rutas separadas por spec (D-20, D-21). | ✅ |
 | X. Verificación obligatoria | Se implementa el check automático de la marca (FR-013, D-02, D-17); lo no verificable se marca en el PR. | ✅ |
 | XI. Uso responsable de IA | El PR declara el uso de IA según la plantilla. | ✅ |
-| Flujo: nombre de rama | La rama sigue `plan.md` §3.4 (`feature/spec-…`), aunque la constitución aún dice `NNN-nombre`. | ⚠️ Desviación justificada (ver Complexity Tracking) |
+| Flujo: nombre de rama | La rama sigue `plan.md` §3.4 (`feature/spec-…`), igual que la constitución v1.0.1 (PR #3). | ✅ Resuelta (antes, desviación justificada; ver Complexity Tracking) |
 
 **Resultado antes de la fase 0**: la puerta se supera con una desviación justificada.
 **Resultado después de la fase 1**: se mantiene. El diseño no añade capas, repositorios ni servicios externos aparte de SonarQube Cloud, que exige `prompt.md` §7.
@@ -147,4 +147,4 @@ Completado en [research.md](research.md). No queda nada por aclarar: las version
 
 | Desviación | Por qué hace falta | Alternativa más simple descartada porque |
 |---|---|---|
-| Rama `feature/spec-001-base-y-ci` en lugar de `001-base-y-ci` (constitución, "Flujo de desarrollo") | La convención vigente se aprobó en la PR #2 (`plan.md` §3.4) y es la que usa todo el equipo | **No se resuelve aquí**: `/speckit-analyze` lo marcó como CRÍTICO (D1). Se resuelve con la enmienda PATCH 1.0.1 en la rama `docs/constitucion-1.0.1` (PR propio aprobado por las tres personas), que **debe integrarse antes del PR de esta spec** |
+| Rama `feature/spec-001-base-y-ci` en lugar de `001-base-y-ci` (constitución, "Flujo de desarrollo") | La convención vigente se aprobó en la PR #2 (`plan.md` §3.4) y es la que usa todo el equipo | **No se resuelve aquí**: `/speckit-analyze` lo marcó como CRÍTICO (D1). Se resuelve con la enmienda PATCH 1.0.1 en la rama `docs/constitucion-1.0.1` (PR propio), que **debe integrarse antes del PR de esta spec**. **Resuelto:** la PR #3 integró la constitución v1.0.1 en `main` y esta rama se rebasó sobre ella |

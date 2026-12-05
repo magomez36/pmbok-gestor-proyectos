@@ -149,7 +149,7 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 - [X] T052 [P] [US4] Crear la matriz con todos los requisitos de `prompt.md` §2-§9, incluidos los 7 criterios de §8 (`data-model.md` `RequisitoTrazable.id`, `.seccion`, `.spec`, `.estado`, `.evidencia`); los de la 001 en estado `en curso` en docs/trazabilidad.md
 - [X] T053 [US4] Añadir a CONTRIBUTING.md la regla "cada PR actualiza `docs/trazabilidad.md`" y un elemento en la Definición de Terminado
 - [X] T054 [US4] Añadir la casilla de trazabilidad a la Definición de Terminado de .github/pull_request_template.md
-- [X] T055 [US4] Actualizar "Estado del proyecto" en CLAUDE.md (ya hay código; constitución v1.0.0 aprobada)
+- [X] T055 [US4] Actualizar "Estado del proyecto" en CLAUDE.md (ya hay código; constitución v1.0.1)
 
 **Commit sugerido**: `docs(spec-001): propiedad de archivos y matriz de trazabilidad`
 

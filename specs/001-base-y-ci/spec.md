@@ -160,4 +160,4 @@ El equipo dispone de una matriz que relaciona cada requisito del enunciado con l
 - El monitoreo con métricas y paneles (Prometheus y Grafana) queda fuera de esta spec y se aborda en la spec 011.
 - No hay usuarios, roles ni autenticación en esta spec (spec 002); la página de estado es pública porque no expone datos sensibles.
 - La versión de la aplicación se toma de una fuente versionada del repositorio.
-- La convención de ramas `feature/spec-NNN-nombre` de `plan.md` §3.4 rige frente a la mención `NNN-nombre` que aún conserva la constitución v1.0.0 (pendiente de enmienda PATCH).
+- La convención de ramas `feature/spec-NNN-nombre` de `plan.md` §3.4 es la que recoge la constitución desde la v1.0.1 (PR #3).

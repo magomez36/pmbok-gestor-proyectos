@@ -134,6 +134,7 @@ Versiones consultadas en Packagist el 2026-12-05.
 - **Decisión:** la rama `feature/spec-001-base-y-ci` sigue la convención vigente de `plan.md` §3.4, aunque la sección "Flujo de desarrollo" de la constitución todavía dice `NNN-nombre`. Se registra en la sección "Complexity Tracking" del plan y queda pendiente una enmienda PATCH (1.0.1) en un PR propio, que no forma parte de esta spec.
 - **Justificación:** la convención se decidió en la PR #2, aprobada por el equipo. La enmienda de la constitución requiere su propio PR según la gobernanza.
 - **Alternativas descartadas:** enmendar la constitución dentro de esta spec (viola el procedimiento de enmienda).
+- **Resolución (2026-12-05):** la PR #3 integró la constitución v1.0.1 con la convención `feature/spec-NNN-nombre` y el régimen transitorio de aprobación; la rama se rebasó sobre `main`. La desviación ya no existe.
 
 ### D-24. Análisis de `main` en SonarQube Cloud
 - **Decisión:** el workflow `CI` se ejecuta también en `push` a `main`, con los pasos 1-7. Los pasos de la marca y del comentario solo corren en `pull_request`.
