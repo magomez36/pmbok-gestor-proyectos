@@ -157,8 +157,8 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ## Fase 7: Pulido, verificación y entrega
 
-- [ ] T056 Crear README.md: requisitos (Docker), arranque con un comando, URL de estado, cambio de puerto, comandos de calidad, perfil `calidad` y enlaces a CONTRIBUTING, AGENTS y `plan.md`
-- [ ] T057 Ejecutar en local los mismos comandos del CI (`docker compose exec app composer calidad`: Pint, Larastan, Pest con cobertura ≥ 80 %) y `calidad:verificar-marcas --base=origin/main`; corregir hasta que todo pase. Obligatorio antes de **cada** push
+- [X] T056 Crear README.md: requisitos (Docker), arranque con un comando, URL de estado, cambio de puerto, comandos de calidad, perfil `calidad` y enlaces a CONTRIBUTING, AGENTS y `plan.md`
+- [X] T057 Ejecutar en local los mismos comandos del CI (`docker compose exec app composer calidad`: Pint, Larastan, Pest con cobertura ≥ 80 %) y `calidad:verificar-marcas --base=origin/main`; corregir hasta que todo pase. Obligatorio antes de **cada** push
 - [ ] T058 Revisión de accesibilidad de `/estado` con axe (0 problemas críticos o graves, SC-006); guardar la evidencia para el PR
 - [ ] T059 Medir el tiempo desde un clon limpio hasta la página de estado (`docker compose down -v`, borrar `vendor`, `node_modules` y `public/build`, y medir `docker compose up -d` hasta 200) para SC-001
 - [ ] T060 Ejecutar `/speckit-converge` y completar las tareas que añada
