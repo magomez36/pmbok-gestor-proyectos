@@ -159,9 +159,9 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 - [X] T056 Crear README.md: requisitos (Docker), arranque con un comando, URL de estado, cambio de puerto, comandos de calidad, perfil `calidad` y enlaces a CONTRIBUTING, AGENTS y `plan.md`
 - [X] T057 Ejecutar en local los mismos comandos del CI (`docker compose exec app composer calidad`: Pint, Larastan, Pest con cobertura ≥ 80 %) y `calidad:verificar-marcas --base=origin/main`; corregir hasta que todo pase. Obligatorio antes de **cada** push
-- [ ] T058 Revisión de accesibilidad de `/estado` con axe (0 problemas críticos o graves, SC-006); guardar la evidencia para el PR
-- [ ] T059 Medir el tiempo desde un clon limpio hasta la página de estado (`docker compose down -v`, borrar `vendor`, `node_modules` y `public/build`, y medir `docker compose up -d` hasta 200) para SC-001
-- [ ] T060 Ejecutar `/speckit-converge` y completar las tareas que añada
+- [X] T058 Revisión de accesibilidad de `/estado` con axe (0 problemas críticos o graves, SC-006); guardar la evidencia para el PR
+- [X] T059 Medir el tiempo desde un clon limpio hasta la página de estado (`docker compose down -v`, borrar `vendor`, `node_modules` y `public/build`, y medir `docker compose up -d` hasta 200) para SC-001
+- [X] T060 Ejecutar `/speckit-converge` y completar las tareas que añada
 - [ ] T061 Ejecutar el subagente `revisor-spec` sobre la rama, corregir lo faltante y guardar su informe como evidencia (verifica también el subagente, pendiente desde la PR #1)
 - [ ] T062 Actualizar en docs/trazabilidad.md el estado de los requisitos de la 001 (`cumplido` solo con evidencia)
 - [ ] T063 Push de la rama y PR contra `main` con la plantilla (evidencias de T027, T057-T061 y declaración del uso de IA)
@@ -215,3 +215,11 @@ T036 app/Services/Calidad/LectorSonar.php
 3. **Incremento 3**: US3 → regla de verificación automatizada.
 4. **Incremento 4**: US4 → gobierno del trabajo en paralelo.
 5. **Entrega**: fase 7 completa antes del push; nada se marca `[x]` sin haberlo ejecutado. Lo que no se pueda verificar se marca con la marca de no verificado y su motivo (principio X).
+
+---
+
+## Fase 8: Convergence
+
+- [X] T066 Dejar vacío database/seeders/DatabaseSeeder.php (sin el usuario de prueba del skeleton, que usa el modelo SQL) per plan: estructura `seeders/DatabaseSeeder.php` y D-09 (partial)
+- [X] T067 Limitar `sonar.sources` a `app` en sonar-project.properties per plan: D-15 y T039 (contradicts)
+- [X] T068 Exigir `"php": "^8.4"` en composer.json y actualizar el hash de composer.lock per plan: contexto técnico (PHP 8.4) (partial)
