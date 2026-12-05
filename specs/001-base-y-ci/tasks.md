@@ -107,8 +107,8 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 - [X] T037 [US2] Implementar `ResumenPr` (compone `ResultadoPipeline` y genera el Markdown; `data-model.md` `ResultadoPipeline.pasos`, `ResultadoPipeline.enlaceSonar`, `ResultadoPipeline.marcas`) en app/Services/Calidad/ResumenPr.php
 - [X] T038 [US2] Implementar el comando `calidad:resumen-pr` en app/Console/Commands/Calidad/ResumenPrCommand.php
 - [X] T039 [P] [US2] Crear sonar-project.properties (organización, clave, fuentes `app`, tests `tests`, rutas de Clover y JUnit, exclusiones de cobertura para `app/Providers`) (D-15)
-- [ ] T040 [US2] Crear .github/workflows/ci.yml (disparadores `pull_request` y `push` a `main`, D-24) con los pasos 1-7b y 9-11 de [contracts/pipeline-ci.md](contracts/pipeline-ci.md) (`continue-on-error` en 4-7, servicio `mongo:8`, `concurrency`, `permissions`, acción sticky con `header: pmbok-ci-resumen`)
-- [ ] T041 [US2] Validar la sintaxis del workflow (`actionlint` en contenedor) y comprobar que los comandos de los pasos 4-6 coinciden con los scripts `composer lint`, `analyse` y `test` (FR-015)
+- [X] T040 [US2] Crear .github/workflows/ci.yml (disparadores `pull_request` y `push` a `main`, D-24) con los pasos 1-7b y 9-11 de [contracts/pipeline-ci.md](contracts/pipeline-ci.md) (`continue-on-error` en 4-7, servicio `mongo:8`, `concurrency`, `permissions`, acción sticky con `header: pmbok-ci-resumen`)
+- [X] T041 [US2] Validar la sintaxis del workflow (`actionlint` en contenedor) y comprobar que los comandos de los pasos 4-6 coinciden con los scripts `composer lint`, `analyse` y `test` (FR-015)
 
 **Commits sugeridos**: `test(spec-001): lectores y resumen del PR`, `feat(spec-001): comando calidad:resumen-pr`, `ci(spec-001): workflow de calidad con SonarQube Cloud`
 
@@ -129,11 +129,11 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T046 [P] [US3] Implementar `ParserDiff` (`data-model.md` `AparicionMarca.archivo`, `AparicionMarca.linea`) en app/Services/Calidad/ParserDiff.php
-- [ ] T047 [US3] Implementar `VerificadorMarcas` (constante pública `EXCLUSIONES`, patrón escapado; `data-model.md` `AparicionMarca.texto`) en app/Services/Calidad/VerificadorMarcas.php
-- [ ] T048 [US3] Implementar el comando `calidad:verificar-marcas` (`--diff` o `git diff --unified=0 <base>...HEAD` mediante `Process`) en app/Console/Commands/Calidad/VerificarMarcasCommand.php
-- [ ] T049 [US3] Añadir el paso 8 (`id: marcas`) en .github/workflows/ci.yml y pasar `--marcas` y `--paso-marcas` al paso 9
-- [ ] T050 [US3] Añadir la exclusión `specs/001-base-y-ci/` a la regla en AGENTS.md y en plan.md §4 001 (D-17)
+- [X] T046 [P] [US3] Implementar `ParserDiff` (`data-model.md` `AparicionMarca.archivo`, `AparicionMarca.linea`) en app/Services/Calidad/ParserDiff.php
+- [X] T047 [US3] Implementar `VerificadorMarcas` (constante pública `EXCLUSIONES`, patrón escapado; `data-model.md` `AparicionMarca.texto`) en app/Services/Calidad/VerificadorMarcas.php
+- [X] T048 [US3] Implementar el comando `calidad:verificar-marcas` (`--diff` o `git diff --unified=0 <base>...HEAD` mediante `Process`) en app/Console/Commands/Calidad/VerificarMarcasCommand.php
+- [X] T049 [US3] Añadir el paso 8 (`id: marcas`) en .github/workflows/ci.yml y pasar `--marcas` y `--paso-marcas` al paso 9
+- [X] T050 [US3] Añadir la exclusión `specs/001-base-y-ci/` a la regla en AGENTS.md y en plan.md §4 001 (D-17)
 
 **Commits sugeridos**: `test(spec-001): verificación de la marca`, `feat(spec-001): comando calidad:verificar-marcas`, `ci(spec-001): paso de verificación de la marca`, `docs(spec-001): exclusión de la spec 001`
 

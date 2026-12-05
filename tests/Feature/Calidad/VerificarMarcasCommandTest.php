@@ -56,7 +56,7 @@ it('termina con 2 si el diff no existe o es ilegible', function () {
 
 it('usa git diff contra la base indicada si no se pasa --diff', function () {
     Process::fake([
-        'git *' => Process::result(output: DiffsDePrueba::archivoNuevo('app/A.php', DiffsDePrueba::MARCA)),
+        '*' => Process::result(output: DiffsDePrueba::archivoNuevo('app/A.php', DiffsDePrueba::MARCA)),
     ]);
 
     $this->artisan('calidad:verificar-marcas', ['--base' => 'origin/main'])->assertExitCode(1);
@@ -65,7 +65,7 @@ it('usa git diff contra la base indicada si no se pasa --diff', function () {
 });
 
 it('termina con 2 si git falla', function () {
-    Process::fake(['git *' => Process::result(errorOutput: 'fatal: bad revision', exitCode: 128)]);
+    Process::fake(['*' => Process::result(errorOutput: 'fatal: bad revision', exitCode: 128)]);
 
     $this->artisan('calidad:verificar-marcas', ['--base' => 'no-existe'])
         ->expectsOutputToContain('fatal: bad revision')

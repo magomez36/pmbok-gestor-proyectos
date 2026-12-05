@@ -61,7 +61,7 @@ Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen l
 
 - Todo lo que **no se ejecutó ni se comprobó** (un test que no se corrió, un comando que falló, un comportamiento que se supone pero no se probó) se marca con `[NO VERIFICADO]` en el lugar donde se afirma: `tasks.md`, la descripción del PR o un comentario en el código.
 - Un agente **nunca** afirma que algo funciona si no lo ha ejecutado. Si no puede comprobarlo, lo marca.
-- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla).
+- **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/`, `docs/` y `specs/001-base-y-ci/`). Lo comprueba `php artisan calidad:verificar-marcas`, que puedes ejecutar en local antes de cada push.
 
 ## Límites entre specs
 
