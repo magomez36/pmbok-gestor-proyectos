@@ -12,7 +12,7 @@ Cada spec sigue este ciclo, sin saltarse pasos. Este orden es el que exigen las 
 
 | # | Comando | Resultado | Regla |
 |---|---|---|---|
-| 0 | `git switch -c NNN-nombre` | Rama de la spec, creada desde `main` actualizado | El número y el nombre se toman de la tabla §3.3; nunca se calculan. |
+| 0 | `git switch -c NNN-nombre` | Rama de la spec, creada desde `main` actualizado | El número y el nombre se toman de la tabla §3.4; nunca se calculan. |
 | 1 | `/speckit-specify` | `specs/NNN-nombre/spec.md` | Solo el **qué** y el **por qué** (usuarios, historias, criterios). Sin tecnología. Indicar siempre `SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre` (ver nota). |
 | 2 | `/speckit-clarify` | Preguntas resueltas dentro de `spec.md` | Antes de `/speckit-plan`. Ninguna marca `[NEEDS CLARIFICATION]` puede quedar abierta. |
 | 3 | `/speckit-plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md`, `quickstart.md` | Aquí entra el **cómo**: Laravel, MongoDB, etc. Debe respetar la constitución. |
@@ -61,7 +61,9 @@ La constitución fija los principios que **todas** las specs y los planes deben 
 
 ## 3. Roadmap
 
-### 3.1 Iteraciones
+### 3.1 Iteraciones (hitos de entrega)
+
+Las iteraciones son los **hitos de entrega**: lo que se puede demostrar al terminar cada una. Se mantienen porque `prompt.md` §10 pide un plan por iteraciones con el MVP primero.
 
 | Iteración | Specs | Resultado demostrable |
 |---|---|---|
@@ -70,44 +72,69 @@ La constitución fija los principios que **todas** las specs y los planes deben 
 | **3. Controlar y cerrar** | 008, 009 | Valor ganado, control de cambios sobre las líneas base y cierre formal del proyecto. |
 | **4. Gestión y operación** | 010 a 012 | CMI completo con las 4 perspectivas y exportación, observabilidad en cada PR y en producción, y auditoría final de UX y accesibilidad. |
 
-### 3.2 Dependencias
+### 3.2 Olas de trabajo (organización en paralelo)
+
+Las olas indican **cómo se organiza el trabajo** del equipo. Gracias a los contratos del dominio de la spec 003 (ver [ADR 0001](docs/adr/0001-trabajo-paralelo-contract-first.md)), las specs 004 a 011 no dependen unas de otras y se desarrollan a la vez.
+
+| Ola | Specs | Forma de trabajo | Iteraciones que completa |
+|---|---|---|---|
+| **Ola 1. Cimientos** | 001 → 002 → 003 | Secuencial, Manuel. Cada spec en su propia rama y su PR, en ese orden; la siguiente empieza cuando la anterior está en `main`. | Parte de la iteración 1 (base, roles, portafolio y contratos). |
+| **Ola 2. Funcionalidad en paralelo** | 004, 005, 006, 007, 008, 009, 010, 011 | En paralelo, cada persona con sus specs. Se priorizan **004 y 005** para cerrar antes el MVP. | Iteración 1 (con 004 y 005), iteración 2 (006, 007), iteración 3 (008, 009) y parte de la 4 (010, 011). |
+| **Ola 3. Cierre** | 012 | Cuando 004-011 están en `main`. | Iteración 4. |
+
+Mientras se hace la Ola 1, Valentina y Davide pueden adelantar `/speckit-specify` y `/speckit-clarify` de sus specs, que no dependen de la tecnología. Cuando la 003 está en `main`, hacen rebase y siguen con `/speckit-plan` (ver `CONTRIBUTING.md`).
+
+### 3.3 Dependencias
 
 ```mermaid
 flowchart LR
   C[Constitución] --> S001[001 Base y CI]
   S001 --> S002[002 Usuarios y roles]
-  S002 --> S003[003 Portafolio y motor de fases]
+  S002 --> S003[003 Portafolio, fases y contratos del dominio]
   S003 --> S004[004 Fase Inicio]
-  S004 --> S005[005 CMI básico]
-  S004 --> S006[006 Planificación]
-  S006 --> S007[007 Ejecución]
-  S007 --> S008[008 Seguimiento y control]
-  S008 --> S009[009 Cierre]
-  S005 --> S010[010 CMI completo]
-  S008 --> S010
-  S001 --> S011[011 Observabilidad]
-  S003 --> S011
-  S009 --> S012[012 UX, accesibilidad y entrega]
+  S003 --> S005[005 CMI básico]
+  S003 --> S006[006 Planificación]
+  S003 --> S007[007 Ejecución]
+  S003 --> S008[008 Seguimiento y control]
+  S003 --> S009[009 Cierre]
+  S003 --> S010[010 CMI completo]
+  S003 --> S011[011 Observabilidad]
+  S004 --> S012[012 UX, accesibilidad y entrega]
+  S005 --> S012
+  S006 --> S012
+  S007 --> S012
+  S008 --> S012
+  S009 --> S012
   S010 --> S012
   S011 --> S012
 ```
 
-### 3.3 Resumen de specs
+### 3.4 Resumen de specs, ramas y responsables
 
-| ID | Rama | Spec | Iteración | Depende de |
-|---|---|---|---|---|
-| 001 | `001-base-y-ci` | Base técnica y pipeline de calidad | 1 | Constitución |
-| 002 | `002-usuarios-roles` | Usuarios, roles, aislamiento y auditoría | 1 | 001 |
-| 003 | `003-portafolio-fases` | Portafolio de proyectos y motor de fases | 1 | 002 |
-| 004 | `004-fase-inicio` | Fase de Inicio | 1 | 003 |
-| 005 | `005-cmi-basico` | CMI básico de proyecto y de portafolio | 1 | 004 |
-| 006 | `006-fase-planificacion` | Fase de Planificación y líneas base | 2 | 004 |
-| 007 | `007-fase-ejecucion` | Fase de Ejecución | 2 | 006 |
-| 008 | `008-seguimiento-control` | Seguimiento, control y cambios | 3 | 007 |
-| 009 | `009-fase-cierre` | Fase de Cierre | 3 | 008 |
-| 010 | `010-cmi-completo` | CMI completo (Balanced Scorecard) | 4 | 005, 008 |
-| 011 | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD | 4 | 001, 003 |
-| 012 | `012-ux-accesibilidad-entrega` | Auditoría de UX y accesibilidad, demo y documentación | 4 | 009, 010, 011 |
+Esta tabla es la **única fuente de verdad** para el número y el nombre de rama de cada spec. Nadie calcula números: la rama es `NNN-nombre` y el directorio es `specs/NNN-nombre`, exactamente como aparecen aquí.
+
+| ID | Rama y directorio | Spec | Iteración | Ola | Depende de | Responsable |
+|---|---|---|---|---|---|---|
+| 001 | `001-base-y-ci` | Base técnica y pipeline de calidad | 1 | 1 | Constitución | Manuel |
+| 002 | `002-usuarios-roles` | Usuarios, roles, aislamiento y auditoría | 1 | 1 | 001 | Manuel |
+| 003 | `003-portafolio-fases` | Portafolio, motor de fases y contratos del dominio | 1 | 1 | 002 | Manuel |
+| 004 | `004-fase-inicio` | Fase de Inicio | 1 | 2 | 003 | Valentina |
+| 005 | `005-cmi-basico` | CMI básico de proyecto y de portafolio | 1 | 2 | 003 | Davide |
+| 006 | `006-fase-planificacion` | Fase de Planificación y líneas base | 2 | 2 | 003 | Valentina |
+| 007 | `007-fase-ejecucion` | Fase de Ejecución | 2 | 2 | 003 | Valentina |
+| 008 | `008-seguimiento-control` | Seguimiento, control y cambios | 3 | 2 | 003 | Davide |
+| 009 | `009-fase-cierre` | Fase de Cierre | 3 | 2 | 003 | Valentina |
+| 010 | `010-cmi-completo` | CMI completo (Balanced Scorecard) | 4 | 2 | 003 | Davide |
+| 011 | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD | 4 | 2 | 003 | Manuel |
+| 012 | `012-ux-accesibilidad-entrega` | Auditoría de UX y accesibilidad, demo y documentación | 4 | 3 | 004 a 011 | Davide |
+
+Reparto de carga: Manuel 001, 002, 003 y 011; Valentina 004, 006, 007 y 009; Davide 005, 008, 010 y 012.
+
+**Reglas de la arquitectura de trabajo** (detalle en el ADR 0001):
+
+- Las specs 001, 002 y 003 se mantienen separadas, cada una en su propia rama y su PR, y se hacen en ese orden.
+- Las specs 004 a 011 dependen **solo** de la 003. Usan los modelos, factories y seeders de los contratos del dominio en lugar de esperar a la spec que, en el flujo del producto, crearía esos datos.
+- Si una spec de la Ola 2 necesita cambiar un contrato, lo hace en un PR propio, pequeño, que revisan los responsables de las specs afectadas.
 
 ---
 
@@ -115,15 +142,17 @@ flowchart LR
 
 Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit, **los prompts describen el qué y el por qué, no la tecnología**; el stack se indica en `/speckit-plan` (sección 5).
 
+Las specs 004 a 011 trabajan sobre los **contratos del dominio** de la spec 003: usan sus modelos, factories y seeders, y no dependen de que otra spec de la Ola 2 esté terminada.
+
 ### 001 · Base técnica y pipeline de calidad
 
 - **Objetivo:** tener desde el primer PR un esqueleto ejecutable y la retroalimentación automática de calidad exigida en `prompt.md` §7.
-- **Incluye:** esqueleto de la aplicación con una página de estado, entorno local reproducible, pipeline de PR (análisis estático, tests con cobertura, SonarQube con Quality Gate bloqueante) y comentario automático en el PR con los resultados.
+- **Incluye:** esqueleto de la aplicación con una página de estado, entorno local reproducible, pipeline de PR (análisis estático, tests con cobertura, SonarQube con Quality Gate bloqueante) y comentario automático en el PR con los resultados. También un check de CI que **falla si el diff del PR contiene la marca `[NO VERIFICADO]`** (ver `AGENTS.md`); el check excluye los documentos que definen la regla (`AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `.github/` y `docs/`). Al crear la estructura de carpetas, la 001 completa la tabla "Propiedad de archivos" de `AGENTS.md`.
 - **No incluye:** Prometheus y Grafana (spec 011).
-- **Criterios clave:** un PR de prueba muestra el comentario con tests, cobertura y el estado del Quality Gate con su enlace; si el Quality Gate falla, el merge queda bloqueado.
+- **Criterios clave:** un PR de prueba muestra el comentario con tests, cobertura y el estado del Quality Gate con su enlace; si el Quality Gate falla, el merge queda bloqueado; un PR con `[NO VERIFICADO]` en su diff no pasa el pipeline.
 
 ```text
-/speckit-specify Como equipo de desarrollo necesitamos una base del sistema y un flujo de integración continua para que cada Pull Request reciba de forma automática retroalimentación de calidad antes de integrarse. Cada PR debe ejecutar el análisis estático del código, la suite de tests con informe de cobertura y un análisis de calidad con un umbral (quality gate) que bloquee la integración si no se cumple. Al terminar, el PR debe recibir un comentario automático con el resumen de los tests, el porcentaje de cobertura y el estado del quality gate con un enlace al detalle. El sistema debe poder levantarse en local con un solo comando y mostrar una página de estado.
+/speckit-specify Como equipo de desarrollo necesitamos una base del sistema y un flujo de integración continua para que cada Pull Request reciba de forma automática retroalimentación de calidad antes de integrarse. Cada PR debe ejecutar el análisis estático del código, la suite de tests con informe de cobertura y un análisis de calidad con un umbral (quality gate) que bloquee la integración si no se cumple. Al terminar, el PR debe recibir un comentario automático con el resumen de los tests, el porcentaje de cobertura y el estado del quality gate con un enlace al detalle. El sistema debe poder levantarse en local con un solo comando y mostrar una página de estado. Además, el flujo de integración debe rechazar cualquier PR cuyos cambios contengan la marca [NO VERIFICADO], que el equipo usa para señalar lo que aún no se ha comprobado.
 ```
 
 ### 002 · Usuarios, roles, aislamiento y auditoría
@@ -136,14 +165,15 @@ Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit,
 /speckit-specify Necesitamos gestionar el acceso al sistema con dos roles. El Superadmin (líder de la PMO) administra usuarios: los crea, desactiva y asigna el rol de Administrador (gerente de proyecto). Los usuarios inician sesión con correo y contraseña y pueden recuperar la contraseña. Un gerente solo puede ver y gestionar los proyectos que tiene asignados y nunca los de otros gerentes; el Superadmin puede consultar todos. Toda acción relevante del sistema (inicios de sesión, cambios de usuarios y roles y, en el futuro, cambios en proyectos) debe quedar en una bitácora de auditoría con quién, qué, cuándo y los valores anterior y nuevo, consultable y filtrable por el Superadmin.
 ```
 
-### 003 · Portafolio de proyectos y motor de fases
+### 003 · Portafolio, motor de fases y contratos del dominio
 
-- **Objetivo:** dar de alta los proyectos y crear el mecanismo genérico de fases con aprobación de paso, que reutilizarán las specs 004 a 009.
+- **Objetivo:** dar de alta los proyectos y crear el mecanismo genérico de fases con aprobación de paso, que reutilizarán las specs 004 a 009. Además, publicar los **contratos del dominio** que permiten desarrollar en paralelo las specs 004 a 011 ([ADR 0001](docs/adr/0001-trabajo-paralelo-contract-first.md)).
 - **Incluye:** alta y edición de proyectos por el Superadmin, asignación de gerente, listado del portafolio con filtros, las 5 fases en orden, una lista configurable de entregables obligatorios por fase, la solicitud y el registro de la aprobación de paso de fase, y un indicador de progreso del ciclo de vida.
-- **Criterios clave:** no se puede avanzar de fase con entregables obligatorios pendientes; la aprobación guarda la fecha, el responsable y un comentario; no se puede saltar ni retroceder de fase sin un registro.
+- **Contratos del dominio:** modelos de MongoDB, factories y seeders de **todas** las entidades que usarán las specs 004 a 011: acta de constitución, interesados, líneas base (alcance, cronograma y costo, con versiones), WBS/backlog, cronograma, presupuesto, RACI, riesgos, comunicaciones, tareas, horas, costos, incidentes, solicitudes de cambio, lecciones aprendidas y KPIs. Incluye también la **interfaz** del servicio de valor ganado y KPIs (firma de los métodos, sin implementar): la 008 la implementa y la 010 la usa con un doble de prueba. Solo estructura y datos de prueba: **sin pantallas ni lógica de negocio**.
+- **Criterios clave:** no se puede avanzar de fase con entregables obligatorios pendientes; la aprobación guarda la fecha, el responsable y un comentario; no se puede saltar ni retroceder de fase sin un registro; los seeders generan datos coherentes de todas las entidades de los contratos para proyectos en cada fase; el modelo de documentos (qué se embebe y qué se referencia) y los índices de cada entidad están documentados.
 
 ```text
-/speckit-specify El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar.
+/speckit-specify El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar. Para que el resto de funcionalidades se pueda construir en paralelo, esta especificación también define la estructura de toda la información de un proyecto (acta de constitución, interesados, líneas base, desglose del trabajo o backlog, cronograma, presupuesto, matriz RACI, riesgos, comunicaciones, tareas, horas, costos, incidentes, solicitudes de cambio, lecciones aprendidas e indicadores) y datos de prueba realistas de cada una, sin pantallas ni reglas de negocio para ellas.
 ```
 
 ### 004 · Fase de Inicio
@@ -160,6 +190,7 @@ Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit,
 
 - **Objetivo:** mostrar desde el MVP un cuadro de mando por proyecto y uno del portafolio con los datos disponibles hasta ese momento.
 - **Incluye:** CMI de proyecto (fase actual, días en la fase, entregables completos o pendientes, salud general) y CMI de portafolio (proyectos por fase y por gerente, proyectos con alertas, acceso al detalle de cada proyecto).
+- **Contratos que usa:** proyectos, fases y entregables de la 003 y sus seeders; no espera a la 004.
 - **Criterios clave:** cada rol ve solo su CMI; los datos coinciden con los registros; el semáforo usa umbrales por defecto.
 
 ```text
@@ -191,6 +222,7 @@ Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit,
 - **Objetivo:** medir el desempeño frente a las líneas base (dominios **Medición** e **Incertidumbre**) y gobernar los cambios.
 - **Incluye:** valor ganado (PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC) con fecha de corte; semáforos con umbrales; solicitudes de cambio con análisis de impacto y aprobación, que generan una nueva versión de la línea base; seguimiento de riesgos (estado, disparadores, riesgos materializados); lecciones aprendidas en curso.
 - **Criterios clave:** el cálculo de EVM se valida con tests sobre casos numéricos conocidos; una solicitud de cambio aprobada crea una nueva versión de la línea base y conserva el historial.
+- **Contratos que usa:** implementa la interfaz del servicio de valor ganado y KPIs definida en la 003, sobre las líneas base, tareas, horas y costos de los seeders.
 
 ```text
 /speckit-specify Durante el seguimiento y control el gerente necesita medir el desempeño del proyecto frente a sus líneas base con la técnica de valor ganado (valor planificado, valor ganado, costo real, variaciones, índices de desempeño de costo y cronograma y estimaciones a la conclusión) en una fecha de corte, con semáforos según umbrales. Cualquier cambio en alcance, cronograma o costo debe tramitarse como una solicitud de cambio con descripción, justificación y análisis de impacto; al aprobarse genera una nueva versión de la línea base y se conserva el historial de versiones. El gerente también actualiza el estado de los riesgos y registra lecciones aprendidas a medida que surgen.
@@ -210,7 +242,8 @@ Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit,
 
 - **Objetivo:** completar los cuadros de mando de `prompt.md` §4.
 - **Incluye:** las 4 perspectivas (financiera, cliente e interesados, procesos internos, aprendizaje y crecimiento) con KPIs, metas y umbrales configurables por el Superadmin; tendencias en el tiempo; ranking de salud del portafolio; presupuesto total frente al ejecutado; exportación a PDF y Excel.
-- **Criterios clave:** los KPIs coinciden con los cálculos de la spec 008; un cambio de umbral se refleja en los semáforos; los archivos exportados contienen los mismos datos que se ven en pantalla.
+- **Contratos que usa:** la interfaz del servicio de valor ganado y KPIs de la 003, con un doble de prueba mientras la 008 no esté en `main`. Cuando la 008 se integre, un test de integración confirma que el CMI usa la implementación real.
+- **Criterios clave:** los KPIs coinciden con los cálculos del servicio de valor ganado (spec 008); un cambio de umbral se refleja en los semáforos; los archivos exportados contienen los mismos datos que se ven en pantalla.
 
 ```text
 /speckit-specify Los cuadros de mando deben organizarse en las cuatro perspectivas del cuadro de mando integral: financiera (índice de desempeño de costo, desviación del presupuesto, estimación a la conclusión frente al presupuesto), cliente e interesados (entregables aceptados, satisfacción del sponsor, incidentes del cliente), procesos internos (índice de desempeño del cronograma, hitos cumplidos, cambios aprobados y rechazados, riesgos altos abiertos) y aprendizaje y crecimiento (lecciones aprendidas, capacitación, rotación del equipo). Cada indicador tiene una meta y umbrales de semáforo configurables por el Superadmin y muestra su tendencia en el tiempo. El cuadro del portafolio incluye un ranking de salud de los proyectos y el presupuesto total frente al ejecutado. Ambos cuadros se pueden exportar a PDF y a Excel.
