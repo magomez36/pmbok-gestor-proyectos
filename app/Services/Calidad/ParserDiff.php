@@ -78,12 +78,25 @@ final class ParserDiff
 
     private function rutaNueva(string $ruta): ?string
     {
-        $ruta = trim($ruta);
+        $ruta = $this->sinComillas(trim($ruta));
 
         if ($ruta === '/dev/null') {
             return null;
         }
 
         return str_starts_with($ruta, 'b/') ? substr($ruta, 2) : $ruta;
+    }
+
+    /**
+     * Git entrecomilla las rutas con caracteres especiales y escapa los bytes no ASCII
+     * en octal (core.quotePath). Se deshace para comparar con las exclusiones.
+     */
+    private function sinComillas(string $ruta): string
+    {
+        if (strlen($ruta) < 2 || ! str_starts_with($ruta, '"') || ! str_ends_with($ruta, '"')) {
+            return $ruta;
+        }
+
+        return stripcslashes(substr($ruta, 1, -1));
     }
 }

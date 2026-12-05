@@ -76,7 +76,7 @@ class VerificarMarcasCommand extends Command
         }
 
         $base = (string) $this->option('base');
-        $resultado = Process::run(['git', 'diff', '--unified=0', '--no-color', '--no-ext-diff', "{$base}...HEAD"]);
+        $resultado = Process::run(['git', '-c', 'core.quotePath=false', 'diff', '--unified=0', '--no-color', '--no-ext-diff', "{$base}...HEAD"]);
 
         if ($resultado->failed()) {
             $this->error("git diff contra {$base} falló: ".trim($resultado->errorOutput()));

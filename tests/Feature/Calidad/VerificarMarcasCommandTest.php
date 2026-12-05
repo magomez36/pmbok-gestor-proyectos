@@ -61,7 +61,7 @@ it('usa git diff contra la base indicada si no se pasa --diff', function () {
 
     $this->artisan('calidad:verificar-marcas', ['--base' => 'origin/main'])->assertExitCode(1);
 
-    Process::assertRan(fn ($proceso) => $proceso->command === ['git', 'diff', '--unified=0', '--no-color', '--no-ext-diff', 'origin/main...HEAD']);
+    Process::assertRan(fn ($proceso) => $proceso->command === ['git', '-c', 'core.quotePath=false', 'diff', '--unified=0', '--no-color', '--no-ext-diff', 'origin/main...HEAD']);
 });
 
 it('termina con 2 si git falla', function () {

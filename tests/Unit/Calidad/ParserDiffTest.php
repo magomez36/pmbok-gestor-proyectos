@@ -54,6 +54,18 @@ it('usa la ruta nueva en un renombrado y no devuelve nada de un archivo borrado'
     expect(anadidas($diff))->toBe([['app/Nuevo.php', 4, 'linea']]);
 });
 
+it('quita las comillas y decodifica los escapes de git en rutas no ASCII', function () {
+    $diff = implode("\n", [
+        'diff --git "a/docs/dise\\303\\261o.md" "b/docs/dise\\303\\261o.md"',
+        '--- "a/docs/dise\\303\\261o.md"',
+        '+++ "b/docs/dise\\303\\261o.md"',
+        '@@ -1,0 +1 @@',
+        '+hola',
+    ])."\n";
+
+    expect(anadidas($diff))->toBe([['docs/diseño.md', 1, 'hola']]);
+});
+
 it('acepta un diff vacío', function () {
     expect(anadidas(''))->toBe([]);
 });

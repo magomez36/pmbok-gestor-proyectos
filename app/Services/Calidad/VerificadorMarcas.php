@@ -9,16 +9,19 @@ namespace App\Services\Calidad;
 final class VerificadorMarcas
 {
     /**
-     * Rutas excluidas: los documentos que definen la regla. Las que acaban en "/" son
-     * directorios (prefijo); el resto, archivos exactos en la raíz.
+     * Rutas excluidas: los documentos que definen o explican la regla (D-17 y D-25).
+     * Las que acaban en "/" son directorios (prefijo); el resto, archivos exactos en la raíz.
      */
     public const EXCLUSIONES = [
         'AGENTS.md',
         'CONTRIBUTING.md',
         'plan.md',
+        'CLAUDE.md',
         '.github/',
         'docs/',
         'specs/001-base-y-ci/',
+        '.claude/',
+        '.specify/memory/',
     ];
 
     /** Patrón escapado: no coincide con su propio texto en el código fuente. */

@@ -36,12 +36,14 @@ it('excluye las rutas de los documentos que definen la regla', function (string 
 })->with([
     'AGENTS.md', 'CONTRIBUTING.md', 'plan.md', '.github/pull_request_template.md',
     'docs/trazabilidad.md', 'specs/001-base-y-ci/tasks.md',
+    'CLAUDE.md', '.claude/agents/revisor-spec.md', '.specify/memory/constitution.md',
 ]);
 
 it('no excluye rutas que solo se parecen a las exclusiones', function (string $ruta) {
     expect(apariciones(DiffsDePrueba::archivoNuevo($ruta, DiffsDePrueba::MARCA)))->toBe([[$ruta, 1]]);
 })->with([
     'specs/002-usuarios-roles/tasks.md', 'app/docs/Nota.php', 'otro/plan.md', 'README.md', 'docsx/a.md',
+    '.specify/templates/plan-template.md',
 ]);
 
 it('no coincide con su propio patrón escrito en el código', function () {
@@ -60,6 +62,7 @@ it('recorta el texto de la aparición a 200 caracteres', function () {
 
 it('expone las exclusiones como única fuente', function () {
     expect(VerificadorMarcas::EXCLUSIONES)->toBe([
-        'AGENTS.md', 'CONTRIBUTING.md', 'plan.md', '.github/', 'docs/', 'specs/001-base-y-ci/',
+        'AGENTS.md', 'CONTRIBUTING.md', 'plan.md', 'CLAUDE.md', '.github/', 'docs/', 'specs/001-base-y-ci/',
+        '.claude/', '.specify/memory/',
     ]);
 });
