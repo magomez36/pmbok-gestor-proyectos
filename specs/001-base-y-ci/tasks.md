@@ -101,12 +101,12 @@ description: "Tareas de la spec 001: base técnica y pipeline de calidad"
 
 ### Implementación
 
-- [ ] T034 [P] [US2] Implementar `LectorJunit` (`data-model.md` `ResultadoPipeline.tests`) en app/Services/Calidad/LectorJunit.php
-- [ ] T035 [P] [US2] Implementar `LectorClover` (`data-model.md` `ResultadoPipeline.coberturaGlobal`) en app/Services/Calidad/LectorClover.php
-- [ ] T036 [P] [US2] Implementar `LectorSonar` (`data-model.md` `ResultadoPipeline.qualityGate`, `ResultadoPipeline.coberturaCodigoNuevo`) en app/Services/Calidad/LectorSonar.php
-- [ ] T037 [US2] Implementar `ResumenPr` (compone `ResultadoPipeline` y genera el Markdown; `data-model.md` `ResultadoPipeline.pasos`, `ResultadoPipeline.enlaceSonar`, `ResultadoPipeline.marcas`) en app/Services/Calidad/ResumenPr.php
-- [ ] T038 [US2] Implementar el comando `calidad:resumen-pr` en app/Console/Commands/Calidad/ResumenPrCommand.php
-- [ ] T039 [P] [US2] Crear sonar-project.properties (organización, clave, fuentes `app`, tests `tests`, rutas de Clover y JUnit, exclusiones de cobertura para `app/Providers`) (D-15)
+- [X] T034 [P] [US2] Implementar `LectorJunit` (`data-model.md` `ResultadoPipeline.tests`) en app/Services/Calidad/LectorJunit.php
+- [X] T035 [P] [US2] Implementar `LectorClover` (`data-model.md` `ResultadoPipeline.coberturaGlobal`) en app/Services/Calidad/LectorClover.php
+- [X] T036 [P] [US2] Implementar `LectorSonar` (`data-model.md` `ResultadoPipeline.qualityGate`, `ResultadoPipeline.coberturaCodigoNuevo`) en app/Services/Calidad/LectorSonar.php
+- [X] T037 [US2] Implementar `ResumenPr` (compone `ResultadoPipeline` y genera el Markdown; `data-model.md` `ResultadoPipeline.pasos`, `ResultadoPipeline.enlaceSonar`, `ResultadoPipeline.marcas`) en app/Services/Calidad/ResumenPr.php
+- [X] T038 [US2] Implementar el comando `calidad:resumen-pr` en app/Console/Commands/Calidad/ResumenPrCommand.php
+- [X] T039 [P] [US2] Crear sonar-project.properties (organización, clave, fuentes `app`, tests `tests`, rutas de Clover y JUnit, exclusiones de cobertura para `app/Providers`) (D-15)
 - [ ] T040 [US2] Crear .github/workflows/ci.yml (disparadores `pull_request` y `push` a `main`, D-24) con los pasos 1-7b y 9-11 de [contracts/pipeline-ci.md](contracts/pipeline-ci.md) (`continue-on-error` en 4-7, servicio `mongo:8`, `concurrency`, `permissions`, acción sticky con `header: pmbok-ci-resumen`)
 - [ ] T041 [US2] Validar la sintaxis del workflow (`actionlint` en contenedor) y comprobar que los comandos de los pasos 4-6 coinciden con los scripts `composer lint`, `analyse` y `test` (FR-015)
 
