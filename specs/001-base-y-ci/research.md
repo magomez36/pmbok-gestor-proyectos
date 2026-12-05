@@ -151,3 +151,11 @@ Versiones consultadas en Packagist el 2026-12-05.
 - **Ruta `/`:** la 001 la redirige a `/estado` de forma provisional. La spec 002 se queda con `/` (inicio de sesión o panel) y elimina la redirección de `routes/web/estado.php` (anotado en `AGENTS.md`).
 - **Dependencias del skeleton:** se mantienen las que trae `laravel/laravel` 13 (`laravel/tinker`, `laravel/pail`, `laravel/pao`, `concurrently`, `@laravel/multiplex`): son herramientas de desarrollo del propio framework, no añaden lógica a la aplicación y quitarlas obligaría a mantener un skeleton modificado.
 - **Paso del comentario en un PR desde un fork:** GitHub no da permiso de escritura, el paso falla y el job queda en rojo. Es coherente con el caso límite de `spec.md` (se prefiere bloquear a aprobar sin análisis).
+
+### D-27. Issues de SonarQube Cloud en el PR #4
+- **Decisión:** se corrigen los 4 issues; ninguno es un falso positivo.
+  - `php:S1142` (dos en `VerificarMarcasCommand`): los errores de lectura del diff se lanzan como `InvalidArgumentException` y se tratan en un solo punto (código 2); el informe se separa en `informarSinMarcas` e `informarMarcas`.
+  - `php:S3776` (`ParserDiff::lineasAnadidas`, complejidad 22): el bucle delega en `procesar`, `abrirHunk` y `procesarLineaDeHunk`, con el estado del recorrido en propiedades que se reinician en cada llamada.
+  - `php:S125` (`app/Models/User.php`): se quita el `use` comentado del skeleton. El archivo pertenece a la spec 002 y D-09 dice que no se modifica su modelo; esto es solo una línea de comentario sin efecto, así que no contradice D-09.
+- **Justificación:** son reglas del Quality Gate "Sonar way" que conviene tener limpias desde la base; los 85 tests existentes cubren el comportamiento y no cambian.
+- **Alternativas descartadas:** marcar los issues como aceptados en SonarQube Cloud (no hay motivo técnico para aceptarlos).

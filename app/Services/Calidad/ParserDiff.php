@@ -12,6 +12,16 @@ final class ParserDiff
 {
     private const CABECERA_HUNK = '/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/';
 
+    /** Ruta nueva del archivo actual; null si se borra. */
+    private ?string $archivo = null;
+
+    private bool $enHunk = false;
+
+    private int $numero = 0;
+
+    /** @var list<LineaAnadida> */
+    private array $lineas = [];
+
     /**
      * @return list<LineaAnadida>
      *
@@ -23,57 +33,55 @@ final class ParserDiff
             return [];
         }
 
-        $lineas = [];
-        $archivo = null;
-        $enHunk = false;
-        $numero = 0;
-        $vioArchivo = false;
-
-        foreach (preg_split('/\r?\n/', $diff) ?: [] as $linea) {
-            if (str_starts_with($linea, 'diff --git ')) {
-                $archivo = null;
-                $enHunk = false;
-                $vioArchivo = true;
-
-                continue;
-            }
-
-            if (! $enHunk && str_starts_with($linea, '+++ ')) {
-                $archivo = $this->rutaNueva(substr($linea, 4));
-                $vioArchivo = true;
-
-                continue;
-            }
-
-            if (str_starts_with($linea, '@@')) {
-                if (preg_match(self::CABECERA_HUNK, $linea, $coincidencia) !== 1) {
-                    throw new InvalidArgumentException("Cabecera de hunk ilegible: {$linea}");
-                }
-                $enHunk = true;
-                $numero = (int) $coincidencia[1];
-
-                continue;
-            }
-
-            if (! $enHunk) {
-                continue;
-            }
-
-            if (str_starts_with($linea, '+')) {
-                if ($archivo !== null) {
-                    $lineas[] = new LineaAnadida($archivo, $numero, substr($linea, 1));
-                }
-                $numero++;
-            } elseif (str_starts_with($linea, ' ')) {
-                $numero++;
-            }
-        }
-
-        if (! $vioArchivo) {
+        if (preg_match('/^(diff --git |\+\+\+ )/m', $diff) !== 1) {
             throw new InvalidArgumentException('El texto no es un diff unificado de git.');
         }
 
-        return $lineas;
+        $this->archivo = null;
+        $this->enHunk = false;
+        $this->numero = 0;
+        $this->lineas = [];
+
+        foreach (preg_split('/\r?\n/', $diff) ?: [] as $linea) {
+            $this->procesar($linea);
+        }
+
+        return $this->lineas;
+    }
+
+    private function procesar(string $linea): void
+    {
+        if (str_starts_with($linea, 'diff --git ')) {
+            $this->archivo = null;
+            $this->enHunk = false;
+        } elseif (! $this->enHunk && str_starts_with($linea, '+++ ')) {
+            $this->archivo = $this->rutaNueva(substr($linea, 4));
+        } elseif (str_starts_with($linea, '@@')) {
+            $this->abrirHunk($linea);
+        } elseif ($this->enHunk) {
+            $this->procesarLineaDeHunk($linea);
+        }
+    }
+
+    private function abrirHunk(string $cabecera): void
+    {
+        if (preg_match(self::CABECERA_HUNK, $cabecera, $coincidencia) !== 1) {
+            throw new InvalidArgumentException("Cabecera de hunk ilegible: {$cabecera}");
+        }
+
+        $this->enHunk = true;
+        $this->numero = (int) $coincidencia[1];
+    }
+
+    private function procesarLineaDeHunk(string $linea): void
+    {
+        if (str_starts_with($linea, '+') && $this->archivo !== null) {
+            $this->lineas[] = new LineaAnadida($this->archivo, $this->numero, substr($linea, 1));
+        }
+
+        if (str_starts_with($linea, '+') || str_starts_with($linea, ' ')) {
+            $this->numero++;
+        }
     }
 
     private function rutaNueva(string $ruta): ?string

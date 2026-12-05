@@ -23,28 +23,31 @@ class VerificarMarcasCommand extends Command
 
     public function handle(VerificadorMarcas $verificador): int
     {
-        $diff = $this->leerDiff();
-
-        if ($diff === null) {
-            return 2;
-        }
-
         try {
-            $apariciones = $verificador->buscar($diff);
+            $apariciones = $verificador->buscar($this->leerDiff());
         } catch (InvalidArgumentException $error) {
-            $this->error('No se pudo interpretar el diff: '.$error->getMessage());
+            $this->error($error->getMessage());
 
             return 2;
         }
 
         $this->escribirJson($apariciones);
 
-        if ($apariciones === []) {
-            $this->info('✔ No hay marcas de no verificado en las líneas añadidas.');
+        return $apariciones === [] ? $this->informarSinMarcas() : $this->informarMarcas($apariciones);
+    }
 
-            return 0;
-        }
+    private function informarSinMarcas(): int
+    {
+        $this->info('✔ No hay marcas de no verificado en las líneas añadidas.');
 
+        return 0;
+    }
+
+    /**
+     * @param  non-empty-list<AparicionMarca>  $apariciones
+     */
+    private function informarMarcas(array $apariciones): int
+    {
         $enGithub = getenv('GITHUB_ACTIONS') === 'true';
 
         foreach ($apariciones as $aparicion) {
@@ -61,27 +64,31 @@ class VerificarMarcasCommand extends Command
         return 1;
     }
 
-    private function leerDiff(): ?string
+    /**
+     * @throws InvalidArgumentException si el diff no se puede leer (código de salida 2)
+     */
+    private function leerDiff(): string
     {
         $ruta = $this->option('diff');
 
-        if (is_string($ruta) && $ruta !== '') {
-            if (! is_file($ruta) || ! is_readable($ruta)) {
-                $this->error("No se puede leer el diff {$ruta}.");
+        return is_string($ruta) && $ruta !== '' ? $this->leerArchivo($ruta) : $this->leerDeGit((string) $this->option('base'));
+    }
 
-                return null;
-            }
-
-            return (string) file_get_contents($ruta);
+    private function leerArchivo(string $ruta): string
+    {
+        if (! is_file($ruta) || ! is_readable($ruta)) {
+            throw new InvalidArgumentException("No se puede leer el diff {$ruta}.");
         }
 
-        $base = (string) $this->option('base');
+        return (string) file_get_contents($ruta);
+    }
+
+    private function leerDeGit(string $base): string
+    {
         $resultado = Process::run(['git', '-c', 'core.quotePath=false', 'diff', '--unified=0', '--no-color', '--no-ext-diff', "{$base}...HEAD"]);
 
         if ($resultado->failed()) {
-            $this->error("git diff contra {$base} falló: ".trim($resultado->errorOutput()));
-
-            return null;
+            throw new InvalidArgumentException("git diff contra {$base} falló: ".trim($resultado->errorOutput()));
         }
 
         return $resultado->output();
