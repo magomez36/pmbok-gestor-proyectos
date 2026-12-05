@@ -40,11 +40,15 @@ Hay dos orígenes de skills en `.claude/skills/`. No edites a mano sus carpetas.
 ```bash
 # Instalar una skill para Claude Code en este proyecto
 npx skills add <url-del-repo> --skill <nombre> -a claude-code -y
+
+# Quitar una skill (borra su carpeta y su entrada en skills-lock.json)
+npx skills remove <nombre> -a claude-code -y
 ```
+
+En WSL, `npx` debe ser el de Node instalado en Linux (por ejemplo con nvm), no el de Windows (`/mnt/c/...`): el de Windows no puede trabajar sobre rutas de WSL. Compruébalo con `which npx`.
 
 | Skill | Origen | Uso |
 |---|---|---|
 | `pmbok-project-management` | zzafergok/skills | Inicio, planificación, riesgos, cambios, seguimiento y cierre de proyectos |
 | `senior-architect` | alirezarezvani/claude-skills | Decisiones de arquitectura, ADRs, diagramas Mermaid (incluye scripts Python en `scripts/`) |
 | `modern-web-guidance` | GoogleChrome/modern-web-guidance | Buenas prácticas actuales de HTML/CSS/JS del lado del cliente |
-| `chrome-extensions` | GoogleChrome/modern-web-guidance | Extensiones de Chrome con Manifest V3 |
