@@ -173,7 +173,7 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
   - De la 002: `app/Http/Controllers/Acceso/InicioController.php` y `resources/views/acceso/panel/{superadmin,gerente}.blade.php` (portada, D-19); `tests/Feature/Acceso/InicioTest.php` (los avisos de "próximamente" del portafolio cambian).
   - Compartidos permitidos a la 003: `app/Providers/AppServiceProvider.php` (Policies), `resources/views/layouts/app.blade.php` (menú), `database/seeders/DatabaseSeeder.php`.
   - De la 001 (configuración): `config/database.php` (`rename_embedded_id_field`, D-07) y `phpunit.xml` (`memory_limit` de 512 MB: con unos 850 tests, el informe de cobertura superaba los 128 MB del contenedor).
-  - De la 001 (área `Calidad` y CI, D-24): `.github/workflows/ci.yml`, `app/Services/Calidad/{LectorSonar,ResultadoPipeline,ResumenPr}.php`, `app/Console/Commands/Calidad/ResumenPrCommand.php`, un comando nuevo `VerificarIssuesSonarCommand.php` y sus tests y fixtures. `composer.json` no cambia.
+  - De la 001 (área `Calidad` y CI, D-24): `.github/workflows/ci.yml`, `app/Services/Calidad/{LectorSonar,ResultadoPipeline,ResumenPr}.php`, `app/Console/Commands/Calidad/ResumenPrCommand.php`, un comando nuevo `VerificarIssuesSonarCommand.php` y sus tests y fixtures; `.github/pull_request_template.md` (casilla "0 issues nuevos de SonarQube"). `composer.json` no cambia.
   - Documentación: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md` (§1, DoD), `CLAUDE.md`, `README.md` (datos de demostración), `docs/trazabilidad.md`, `docs/contratos.md` (nuevo).
   - Nuevo en `app/Support/`: `Dinero.php` (D-08), que se añade a la fila de la 003.
 - **Justificación:** `AGENTS.md` exige declarar en el PR los archivos ajenos; todos son de Manuel.

@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-06
 
-**Estado**: Borrador
+**Estado**: Implementada (en revisión)
 
 **Entrada**: descripción de `plan.md` §4 (spec 003): "El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar. Para que el resto de funcionalidades se pueda construir en paralelo, esta especificación también define la estructura de toda la información de un proyecto (acta de constitución, interesados, líneas base, desglose del trabajo o backlog, cronograma, presupuesto, matriz RACI, riesgos, comunicaciones, tareas, horas, costos, incidentes, solicitudes de cambio, lecciones aprendidas e indicadores) y datos de prueba realistas de cada una, sin pantallas ni reglas de negocio para ellas."
 
@@ -276,4 +276,4 @@ El equipo necesita que toda la información de un proyecto tenga una estructura 
 - La moneda del portafolio es el dólar estadounidense (USD), la de Ecuador.
 - El modo de solo lectura del contenido de un proyecto cerrado lo aplica la spec 009; esta spec impide los pasos de fase y la edición de sus datos generales.
 - No se borran proyectos: un proyecto se cierra o se pone en pausa, para que la bitácora y el portafolio conserven su historia.
-- Quedan fuera de esta spec la pantalla para editar los umbrales de los indicadores (spec 010) y la de los catálogos de valores, como los tipos de riesgo (todavía sin spec asignada; riesgo anotado en `plan.md`). Aquí solo se definen su estructura y sus valores iniciales.
+- Quedan fuera de esta spec la pantalla para editar los umbrales de los indicadores (spec 010) y la de los catálogos de valores, como los tipos de riesgo (asignada también a la spec 010 en el punto de control 1; research D-22). Aquí solo se definen su estructura y sus valores iniciales.
