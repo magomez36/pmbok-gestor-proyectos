@@ -25,7 +25,7 @@ Cada spec sigue este ciclo, sin saltarse pasos. Este orden es el que exigen las 
 
 > **Nota sobre la numeración.** Con `feature_numbering: sequential`, `/speckit-specify` toma el siguiente número libre en `specs/`. Como las specs 004-011 salen de `main` a la vez, todas calcularían el mismo número. Por eso se indica siempre el directorio de forma explícita; por ejemplo: `/speckit-specify SPECIFY_FEATURE_DIRECTORY=specs/006-fase-planificacion <descripción>`.
 
-**Definición de terminado (DoD) de cada spec:** criterios de aceptación cubiertos por tests, cobertura ≥ 80 % en la lógica nueva, Quality Gate de SonarQube en verde, comentario del pipeline publicado en el PR, sin regresiones de accesibilidad y `CLAUDE.md` o el README actualizados si cambió algo relevante.
+**Definición de terminado (DoD) de cada spec:** criterios de aceptación cubiertos por tests, cobertura ≥ 80 % en la lógica nueva, Quality Gate de SonarQube en verde, comentario del pipeline publicado en el PR, sin regresiones de accesibilidad, vistas construidas solo con los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`) y `CLAUDE.md` o el README actualizados si cambió algo relevante.
 
 ---
 

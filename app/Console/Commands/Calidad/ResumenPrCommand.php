@@ -25,6 +25,7 @@ class ResumenPrCommand extends Command
         {--marcas=build/marcas.json : Resultado de calidad:verificar-marcas}
         {--paso-pint= : Resultado del paso de Pint}
         {--paso-larastan= : Resultado del paso de Larastan}
+        {--paso-estilos= : Resultado del paso de colores del sistema de diseño}
         {--paso-tests= : Resultado del paso de tests}
         {--paso-sonar= : Resultado del paso de SonarQube}
         {--paso-marcas= : Resultado del paso de marcas}

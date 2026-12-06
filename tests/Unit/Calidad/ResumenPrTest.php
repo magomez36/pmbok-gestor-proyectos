@@ -10,7 +10,7 @@ use App\Services\Calidad\ResumenPr;
 function resultado(array $cambios = []): ResultadoPipeline
 {
     $base = [
-        'pasos' => ['pint' => 'success', 'larastan' => 'success', 'tests' => 'success', 'sonar' => 'success', 'marcas' => 'success'],
+        'pasos' => ['pint' => 'success', 'larastan' => 'success', 'estilos' => 'success', 'tests' => 'success', 'sonar' => 'success', 'marcas' => 'success'],
         'tests' => ['total' => 42, 'superados' => 41, 'fallidos' => 1, 'omitidos' => 0],
         'coberturaGlobal' => 86.4,
         'coberturaCodigoNuevo' => 91.3,
@@ -30,13 +30,14 @@ it('empieza por el marcador y el título', function () {
 
 it('muestra la tabla de pasos con sus iconos', function () {
     $markdown = (new ResumenPr)->generar(resultado([
-        'pasos' => ['pint' => 'success', 'larastan' => 'failure', 'tests' => 'skipped', 'sonar' => 'cancelled'],
+        'pasos' => ['pint' => 'success', 'larastan' => 'failure', 'estilos' => 'failure', 'tests' => 'skipped', 'sonar' => 'cancelled'],
     ]));
 
     expect($markdown)
         ->toContain("| Paso | Resultado |\n|---|---|\n")
         ->toContain('| Formato (Pint) | ✅ Correcto |')
         ->toContain('| Análisis estático (Larastan) | ❌ Falló |')
+        ->toContain('| Colores del sistema de diseño | ❌ Falló |')
         ->toContain('| Tests (Pest) | ⏭️ No ejecutado |')
         ->toContain('| SonarQube Cloud | ⏭️ No ejecutado |')
         ->toContain('| Marca de no verificado | ⚪ No disponible |');

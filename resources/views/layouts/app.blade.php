@@ -1,53 +1,72 @@
-{{-- Layout base compartido (spec 001; la 002 añade usuario, menú por rol y avisos). Accesible: idioma, landmarks y foco visible. --}}
+{{--
+    Layout base (spec 001; la 002 añade usuario, menú por rol y avisos; el sistema de diseño lo reorganiza).
+    Guía: docs/sistema-de-diseno.md → "Layout". Secciones que rellena cada vista:
+    - @section('titulo'): <title> de la pestaña.
+    - @section('contenido'): el contenido de la página (con x-ui.encabezado-pagina al principio).
+    - @section('progreso-ciclo'): opcional, el indicador de fases de un proyecto (spec 003, x-ui.progreso-fases).
+    - @push('menu'): enlaces del menú principal de cada spec (x-ui.menu-enlace dentro de un <li>, con @can).
+    Accesible: idioma, landmarks, enlace para saltar al contenido, foco visible y avisos anunciados sin mover el foco.
+--}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partes.esquema-color')
     <title>@yield('titulo') · {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+<body class="flex min-h-screen flex-col bg-fondo font-sans text-cuerpo text-texto antialiased">
     <a href="#contenido"
-       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:outline focus:outline-2 focus:outline-blue-700">
+       class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-control focus:bg-superficie focus:px-4 focus:py-2 focus:font-semibold focus:text-enlace focus:shadow-dialogo">
         Saltar al contenido
     </a>
 
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <p class="text-lg font-semibold text-slate-900">
+    <header class="border-b border-borde bg-superficie">
+        <div class="mx-auto flex w-full max-w-contenido flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <p class="text-titulo-tarjeta font-bold text-texto">
                 @auth
-                    <a href="{{ url('/') }}" class="focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">{{ config('app.name') }}</a>
+                    <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center gap-2 no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco">
+                        <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-control bg-primario text-pequeno text-texto-invertido">GP</span>
+                        {{ config('app.name') }}
+                    </a>
                 @else
-                    {{ config('app.name') }}
+                    <span class="inline-flex min-h-11 items-center gap-2">
+                        <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-control bg-primario text-pequeno text-texto-invertido">GP</span>
+                        {{ config('app.name') }}
+                    </span>
                 @endauth
             </p>
 
-            @auth
-                {{-- Spec 002: persona con sesión, su rol y cierre de sesión (FR-005, FR-032). --}}
-                <div class="flex flex-wrap items-center gap-3">
-                    <p class="text-sm text-slate-800">
-                        <span class="font-medium">{{ auth()->user()->name }}</span>
-                        <span class="text-slate-700">· {{ auth()->user()->rol->etiqueta() }}</span>
-                    </p>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-formulario.boton variante="secundario">Cerrar sesión</x-formulario.boton>
-                    </form>
-                </div>
-            @endauth
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                @auth
+                    {{-- Spec 002: persona con sesión, su rol y cierre de sesión (FR-005, FR-032). --}}
+                    <div class="flex flex-wrap items-center gap-4">
+                        <p class="flex flex-col text-end leading-tight">
+                            <span class="font-semibold text-texto">{{ auth()->user()->name }}</span>
+                            <span class="text-pequeno text-texto-secundario"><span class="sr-only">Rol: </span>{{ auth()->user()->rol->etiqueta() }}</span>
+                        </p>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <x-formulario.boton variante="secundario">Cerrar sesión</x-formulario.boton>
+                        </form>
+                    </div>
+                @endauth
+
+                <x-ui.boton-tema />
+            </div>
         </div>
 
         @auth
-            {{-- Spec 002: menú según el rol (FR-032). Cada spec añade sus enlaces con @can. --}}
-            <nav aria-label="Principal" class="border-t border-slate-200">
-                <ul class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
-                    <li><a href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Inicio</a></li>
+            {{-- Spec 002: menú según el rol (FR-032). Cada spec añade sus enlaces con @push('menu') y @can. --}}
+            <nav aria-label="Principal" class="border-t border-borde">
+                <ul class="mx-auto flex w-full max-w-contenido flex-wrap gap-x-6 px-4 sm:px-6 lg:px-8">
+                    <li><x-ui.menu-enlace :href="url('/')" :activo="request()->is('/')">Inicio</x-ui.menu-enlace></li>
                     @can('viewAny', App\Models\User::class)
-                        <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Usuarios</a></li>
+                        <li><x-ui.menu-enlace :href="route('usuarios.index')" :activo="request()->routeIs('usuarios.*')">Usuarios</x-ui.menu-enlace></li>
                     @endcan
                     @can('viewAny', App\Models\RegistroAuditoria::class)
-                        <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Bitácora</a></li>
+                        <li><x-ui.menu-enlace :href="route('auditoria.index')" :activo="request()->routeIs('auditoria.*')">Bitácora</x-ui.menu-enlace></li>
                     @endcan
                     @stack('menu')
                 </ul>
@@ -55,9 +74,18 @@
         @endauth
     </header>
 
-    <main id="contenido" class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    @hasSection('progreso-ciclo')
+        {{-- Hueco del indicador de progreso del ciclo de vida (spec 003): x-ui.progreso-fases. --}}
+        <div class="border-b border-borde bg-superficie">
+            <div class="mx-auto w-full max-w-contenido px-4 py-4 sm:px-6 lg:px-8">
+                @yield('progreso-ciclo')
+            </div>
+        </div>
+    @endif
+
+    <main id="contenido" class="mx-auto flex w-full max-w-contenido flex-1 flex-col gap-bloque px-4 py-8 sm:px-6 lg:px-8">
         {{-- Zona de avisos (spec 002): los lectores de pantalla la anuncian sin mover el foco. --}}
-        <div role="status" class="empty:hidden">@if (session('status'))<p class="mb-6 rounded-md border border-green-800 bg-green-50 p-4 font-medium text-green-900">{{ session('status') }}</p>@endif</div>
+        <div role="status" class="empty:hidden">@if (session('status'))<x-ui.alerta tipo="exito">{{ session('status') }}</x-ui.alerta>@endif</div>
 
         @yield('contenido')
     </main>

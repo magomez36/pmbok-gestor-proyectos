@@ -88,11 +88,11 @@ mongodb://localhost:27017/pmbok?directConnection=true
 Antes de cada push ejecuta lo mismo que el CI:
 
 ```bash
-docker compose exec app composer calidad    # Pint --test + Larastan + Pest con cobertura ≥ 80 %
+docker compose exec app composer calidad    # Pint --test + Larastan + colores del sistema de diseño + Pest con cobertura ≥ 80 %
 docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
 ```
 
-Por separado: `composer lint`, `composer analyse` y `composer test`. Para corregir el formato: `docker compose exec app vendor/bin/pint`.
+Por separado: `composer lint`, `composer analyse`, `composer estilos` y `composer test`. Para corregir el formato: `docker compose exec app vendor/bin/pint`.
 
 SonarQube local (opcional, perfil `calidad`):
 
@@ -102,7 +102,11 @@ docker compose --profile calidad up -d sonarqube   # http://localhost:9000 (admi
 
 ## Integración continua
 
-Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas y el estado del Quality Gate. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas y el estado del Quality Gate. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+
+## Sistema de diseño
+
+Las pantallas se construyen con los tokens y componentes Blade descritos en [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md) (WCAG 2.2 AA, escritorio y tableta). Hay modo claro y oscuro: por defecto sigue al sistema operativo y se puede cambiar con el botón del sol y la luna del encabezado. Con la aplicación levantada y sesión iniciada, el catálogo vivo, con cada componente en los dos modos, está en <http://localhost:8080/sistema-de-diseno>. **El diseño visual está congelado** hasta la entrega: las specs usan los componentes tal como están.
 
 ## Estructura
 

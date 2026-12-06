@@ -20,6 +20,7 @@ it('escribe el comentario con los datos de todos los informes', function () use 
         '--marcas' => $marcas,
         '--paso-pint' => 'success',
         '--paso-larastan' => 'success',
+        '--paso-estilos' => 'success',
         '--paso-tests' => 'success',
         '--paso-sonar' => 'success',
         '--paso-marcas' => 'failure',
@@ -28,6 +29,7 @@ it('escribe el comentario con los datos de todos los informes', function () use 
     ])->assertExitCode(0);
 
     expect(file_get_contents($this->salida))
+        ->toContain('| Colores del sistema de diseño | ✅ Correcto |')
         ->toContain('**Tests:** 10 en total · 10 superados · 0 fallidos · 0 omitidos')
         ->toContain('**Cobertura global:** 86,4 %')
         ->toContain('**Cobertura del código nuevo:** 91,3 %')

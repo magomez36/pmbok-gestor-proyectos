@@ -11,6 +11,7 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
 - **Preparación SDD terminada:** Spec Kit 1.4.9 (`.specify/`), roadmap en `plan.md`, reglas en `AGENTS.md` y `CONTRIBUTING.md`, ADR 0001 y constitución (`.specify/memory/constitution.md`; borrador del líder hasta su ratificación por el equipo tras la spec 003).
 - **Spec 001 (base técnica y CI):** Laravel 13 con MongoDB, Pest, Larastan (nivel 6) y Pint; Docker Compose con FrankenPHP y `mongo:8`; página de estado en `/estado` y `/estado.json`; workflow `.github/workflows/ci.yml` con SonarQube Cloud y comentario en el PR; matriz `docs/trazabilidad.md`.
 - **Spec 002 (usuarios, roles, aislamiento y auditoría):** inicio y cierre de sesión, recuperación de contraseña con Mailpit, gestión de usuarios por el Superadmin, regla de acceso por proyecto (`AccesoProyectos`, `PoliticaDeProyecto`, Gates `proyecto.*`) y bitácora de auditoría inmutable y transaccional (MongoDB como réplica de un nodo). Usuarios de prueba con `php artisan db:seed` (credenciales en el README).
+- **Sistema de diseño** (rama `chore/sistema-de-diseno`): tokens semánticos en `resources/css/app.css` (la paleta por defecto de Tailwind está eliminada), componentes `x-formulario.*` y `x-ui.*`, layout con el hueco `@section('progreso-ciclo')`, modo oscuro (tokens con valor claro y oscuro y botón de tema sol / luna en el encabezado, que por defecto sigue al sistema), pantalla de inicio con bienvenida y accesos rápidos, fechas visibles con `x-ui.fecha` / `App\Support\Fechas`, catálogo vivo en `/sistema-de-diseno` (cada componente en los dos modos) y pulido final "Degradado contenido" (degradados con AA en todo su recorrido, microinteracciones de 300 ms como mucho con movimiento reducido, botón cargando con `aria-busy` y cambio de tema en círculo con View Transitions). **El diseño visual queda congelado** hasta la entrega. Guía en `docs/sistema-de-diseno.md`; reglas en `AGENTS.md` → "Sistema de diseño"; check `composer estilos` en el CI.
 - **Siguiente:** spec 003 (portafolio, fases y contratos del dominio), que aplica la regla de acceso de la 002 al modelo `Proyecto`. Actualiza esta sección cuando cambie el estado.
 
 ## Comandos habituales
@@ -20,7 +21,9 @@ No hace falta PHP ni Node en la máquina: todo corre en el contenedor `app`.
 ```bash
 docker compose up -d                                   # levanta app + MongoDB + Mailpit (http://localhost:8080, correo en :8025)
 docker compose exec app php artisan db:seed            # usuarios de prueba (solo local/testing)
-docker compose exec app composer calidad               # Pint + Larastan + Pest con cobertura (lo mismo que el CI)
+docker compose exec app composer calidad               # Pint + Larastan + colores del sistema de diseño + Pest con cobertura (lo mismo que el CI)
+docker compose exec app composer estilos               # solo el check de colores de las vistas (docs/sistema-de-diseno.md)
+docker compose exec app npm run build                  # recompila CSS y JS tras cambiar clases o tokens
 docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
 docker compose exec app vendor/bin/pint                # corrige el formato
 docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
@@ -30,6 +33,10 @@ docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
 
 - `.claude/settings.json`: permisos del equipo. Permite sin preguntar los comandos de git de uso diario y la lectura con `gh`; pregunta antes de `git push`, `gh pr create` y `gh pr merge`; prohíbe el push a `main`, `git push --force`, `git reset --hard` y los comandos que borran la base de datos (`migrate:fresh`, `migrate:reset`, `migrate:refresh`, `migrate:rollback` y `db:wipe`, también dentro de `docker compose exec`). Los tests no los necesitan: usan la base `pmbok_testing` y `TruncaMongo` la limpia desde PHP. Esas reglas bloquean cualquier comando que contenga el texto, incluidos un `grep` o un mensaje de commit que lo mencionen. Las preferencias personales van en `.claude/settings.local.json` (ignorado por git).
 - `.claude/agents/revisor-spec.md`: subagente de solo lectura que revisa la rama actual contra su `spec.md`, `tasks.md`, la constitución y la Definición de Terminado. Úsalo antes de pedir revisión de un PR.
+
+## Interfaz
+
+Antes de crear o cambiar una vista, lee `docs/sistema-de-diseno.md` y usa la skill `modern-web-guidance` para el HTML, CSS o JS del cliente. Ninguna vista escribe colores ni estilos propios ni hace nada especial para el modo oscuro (los tokens ya cambian solos); las fechas se muestran con `x-ui.fecha`. Si falta un componente o un token, se propone en un PR propio.
 
 ## Skills del proyecto
 

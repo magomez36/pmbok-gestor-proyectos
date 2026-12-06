@@ -4,19 +4,20 @@
 @section('titulo', 'Recuperar la contraseña')
 
 @section('contenido')
-    <div class="mx-auto max-w-md">
-        <h1 id="titulo-formulario" class="mb-2 text-2xl font-bold text-slate-900">Recuperar la contraseña</h1>
-        <p class="mb-6 text-slate-700">Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
+    <div class="mx-auto flex max-w-acceso flex-col gap-bloque">
+        <x-ui.encabezado-pagina titulo="Recuperar la contraseña" id="titulo-formulario"
+            descripcion="Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva." />
 
         <x-formulario.resumen-errores />
 
-        <form method="POST" action="{{ route('password.email') }}" aria-labelledby="titulo-formulario">
-            @csrf
-            <x-formulario.campo name="email" type="email" label="Correo electrónico" autocomplete="username" enterkeyhint="send" requerido />
-            <div class="flex flex-wrap items-center gap-4">
-                <x-formulario.boton>Enviar el enlace</x-formulario.boton>
-                <a href="{{ route('login') }}" class="font-medium text-blue-800 underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Volver a iniciar sesión</a>
-            </div>
-        </form>
+        <x-ui.tarjeta>
+            <x-formulario.formulario :action="route('password.email')" titulo="titulo-formulario">
+                <x-formulario.campo name="email" type="email" label="Correo electrónico" autocomplete="username" enterkeyhint="send" requerido />
+                <x-formulario.acciones>
+                    <x-formulario.boton>Enviar el enlace</x-formulario.boton>
+                    <x-ui.enlace :href="route('login')">Volver a iniciar sesión</x-ui.enlace>
+                </x-formulario.acciones>
+            </x-formulario.formulario>
+        </x-ui.tarjeta>
     </div>
 @endsection

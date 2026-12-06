@@ -4,22 +4,23 @@
 @section('titulo', 'Iniciar sesión')
 
 @section('contenido')
-    <div class="mx-auto max-w-md">
-        <h1 id="titulo-formulario" class="mb-6 text-2xl font-bold text-slate-900">Iniciar sesión</h1>
+    <div class="mx-auto flex max-w-acceso flex-col gap-bloque">
+        <x-ui.encabezado-pagina titulo="Iniciar sesión" id="titulo-formulario" descripcion="Entra con el correo y la contraseña de tu cuenta." />
 
         <x-formulario.resumen-errores />
 
-        <form method="POST" action="{{ route('login.store') }}" aria-labelledby="titulo-formulario">
-            @csrf
-            <x-formulario.campo name="email" type="email" label="Correo electrónico" autocomplete="username" enterkeyhint="next" requerido />
-            <x-formulario.campo name="password" type="password" label="Contraseña" autocomplete="current-password" enterkeyhint="done" requerido />
+        <x-ui.tarjeta>
+            <x-formulario.formulario :action="route('login.store')" titulo="titulo-formulario">
+                <x-formulario.campo name="email" type="email" label="Correo electrónico" autocomplete="username" enterkeyhint="next" requerido />
+                <x-formulario.campo name="password" type="password" label="Contraseña" autocomplete="current-password" enterkeyhint="done" requerido />
 
-            <div class="flex flex-wrap items-center gap-4">
-                <x-formulario.boton>Iniciar sesión</x-formulario.boton>
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="font-medium text-blue-800 underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">¿Olvidaste tu contraseña?</a>
-                @endif
-            </div>
-        </form>
+                <x-formulario.acciones>
+                    <x-formulario.boton>Iniciar sesión</x-formulario.boton>
+                    @if (Route::has('password.request'))
+                        <x-ui.enlace :href="route('password.request')">¿Olvidaste tu contraseña?</x-ui.enlace>
+                    @endif
+                </x-formulario.acciones>
+            </x-formulario.formulario>
+        </x-ui.tarjeta>
     </div>
 @endsection

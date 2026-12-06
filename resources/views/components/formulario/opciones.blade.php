@@ -1,7 +1,8 @@
 {{--
-    Grupo de opciones exclusivas (2-5) como radios en un fieldset con leyenda (spec 002, research D-23).
+    Grupo de opciones exclusivas (2-5) como radios en un fieldset con leyenda (docs/sistema-de-diseno.md → "Opciones";
+    spec 002, research D-23). Para 6 opciones o más, x-formulario.seleccion.
     $opciones: valor => [etiqueta, descripción].
-    El id del grupo (campo-{name}) apunta al primer radio, para que el resumen de errores pueda enlazarlo.
+    El id del grupo (campo-{name}, o id si se indica) apunta al primer radio, para que el resumen de errores pueda enlazarlo.
 --}}
 @props([
     'name',
@@ -9,19 +10,20 @@
     'opciones' => [],
     'value' => null,
     'requerido' => false,
+    'id' => null,
 ])
 
 @php
     $error = $errors->first($name);
     $seleccionado = (string) old($name, $value instanceof \BackedEnum ? $value->value : $value);
-    $idGrupo = 'campo-'.$name;
+    $idGrupo = $id ?? 'campo-'.$name;
 @endphp
 
-<fieldset class="mb-5" @if ($error) aria-describedby="{{ $idGrupo }}-error" @endif>
-    <legend class="font-medium text-slate-900">
+<fieldset @if ($error) aria-describedby="{{ $idGrupo }}-error" @endif>
+    <legend class="font-medium text-texto">
         {{ $legend }}
         @if ($requerido)
-            <span class="text-red-800" aria-hidden="true">*</span>
+            <span class="text-error" aria-hidden="true">*</span>
             <span class="sr-only">(obligatorio)</span>
         @endif
     </legend>
@@ -39,20 +41,15 @@
                     @if ($requerido) required @endif
                     @if ($error) aria-invalid="true" @endif
                     aria-describedby="{{ $idOpcion }}-descripcion"
-                    class="mt-1 size-5 accent-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    class="mt-0.5 size-5 shrink-0 accent-primario focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco"
                 >
                 <div>
-                    <label for="{{ $idOpcion }}" class="font-medium text-slate-900">{{ $etiqueta }}</label>
-                    <p id="{{ $idOpcion }}-descripcion" class="text-sm text-slate-700">{{ $descripcion }}</p>
+                    <label for="{{ $idOpcion }}" class="font-medium text-texto">{{ $etiqueta }}</label>
+                    <p id="{{ $idOpcion }}-descripcion" class="text-pequeno text-texto-secundario">{{ $descripcion }}</p>
                 </div>
             </div>
         @endforeach
     </div>
 
-    @if ($error)
-        <p id="{{ $idGrupo }}-error" class="mt-2 flex items-start gap-1 text-sm font-medium text-red-800">
-            <span aria-hidden="true">▲</span>
-            <span><span class="sr-only">Error: </span>{{ $error }}</span>
-        </p>
-    @endif
+    <x-formulario.error :id="$idGrupo.'-error'" :mensaje="$error" class="mt-2" />
 </fieldset>

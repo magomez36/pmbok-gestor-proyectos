@@ -1,10 +1,498 @@
+/*
+ * Sistema de diseño (docs/sistema-de-diseno.md).
+ *
+ * Los tokens tienen nombres semánticos (primario, error, texto-secundario…) y son la ÚNICA paleta disponible:
+ * `--color-*: initial` elimina la paleta por defecto de Tailwind, así que una clase como `bg-blue-700` no genera
+ * ningún estilo. El check `php artisan calidad:verificar-estilos` (job calidad del CI) avisa además de los colores
+ * literales y de las clases de la paleta por defecto en las vistas.
+ *
+ * Cada token tiene un valor claro y otro oscuro (light-dark()); el modo sigue al sistema operativo salvo que la persona
+ * elija otro con el botón de tema (sol / luna) del encabezado. Las vistas no hacen nada especial para el modo oscuro: basta con usar los tokens.
+ *
+ * Contraste comprobado en los dos modos (WCAG 2.2 AA): texto ≥ 4,5:1 sobre fondo, superficie, superficie-alterna y su
+ * fondo suave; bordes de control, foco y colores de semáforo ≥ 3:1 sobre las superficies. Las parejas están en la guía.
+ * Un token nuevo o un cambio de valor va en un PR propio (AGENTS.md, "Sistema de diseño").
+ */
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Tipografía del sistema: sin fuentes externas (privacidad y rendimiento). */
+/*
+ * Valores de cada modo. No se usan directamente: las vistas usan los tokens --color-* (bg-fondo, text-texto…),
+ * que eligen el valor del modo activo. Contrastes de cada pareja en docs/sistema-de-diseno.md → "Color".
+ */
+:root {
+    --claro-fondo: #f8fafc;
+    --oscuro-fondo: #0b1120;
+    --claro-superficie: #ffffff;
+    --oscuro-superficie: #151e2f;
+    --claro-superficie-alterna: #f1f5f9;
+    --oscuro-superficie-alterna: #1e293b;
+    --claro-borde: #cbd5e1;
+    --oscuro-borde: #334155;
+    --claro-borde-control: #64748b;
+    --oscuro-borde-control: #8291a7;
+    --claro-texto: #0f172a;
+    --oscuro-texto: #f1f5f9;
+    --claro-texto-secundario: #334155;
+    --oscuro-texto-secundario: #cbd5e1;
+    --claro-texto-invertido: #ffffff;
+    --oscuro-texto-invertido: #0b1120;
+    --claro-primario: #1d4ed8;
+    --oscuro-primario: #8ab4f8;
+    --claro-primario-hover: #1e40af;
+    --oscuro-primario-hover: #aecbfa;
+    --claro-primario-suave: #eff6ff;
+    --oscuro-primario-suave: #172a4d;
+    --claro-enlace: #1e40af;
+    --oscuro-enlace: #93c5fd;
+    --claro-foco: #1d4ed8;
+    --oscuro-foco: #93c5fd;
+    --claro-exito: #166534;
+    --oscuro-exito: #4ade80;
+    --claro-exito-suave: #f0fdf4;
+    --oscuro-exito-suave: #0d2818;
+    --claro-advertencia: #92400e;
+    --oscuro-advertencia: #fbbf24;
+    --claro-advertencia-suave: #fffbeb;
+    --oscuro-advertencia-suave: #2a1f08;
+    --claro-error: #b91c1c;
+    --oscuro-error: #f87171;
+    --claro-error-hover: #991b1b;
+    --oscuro-error-hover: #fca5a5;
+    --claro-error-suave: #fef2f2;
+    --oscuro-error-suave: #2f1417;
+    --claro-informacion: #075985;
+    --oscuro-informacion: #38bdf8;
+    --claro-informacion-suave: #f0f9ff;
+    --oscuro-informacion-suave: #0b2638;
+    --claro-semaforo-verde: #15803d;
+    --oscuro-semaforo-verde: #22c55e;
+    --claro-semaforo-verde-suave: #dcfce7;
+    --oscuro-semaforo-verde-suave: #0f2e1c;
+    --claro-semaforo-verde-texto: #14532d;
+    --oscuro-semaforo-verde-texto: #86efac;
+    --claro-semaforo-amarillo: #a16207;
+    --oscuro-semaforo-amarillo: #eab308;
+    --claro-semaforo-amarillo-suave: #fef9c3;
+    --oscuro-semaforo-amarillo-suave: #2e2506;
+    --claro-semaforo-amarillo-texto: #713f12;
+    --oscuro-semaforo-amarillo-texto: #fde047;
+    --claro-semaforo-rojo: #b91c1c;
+    --oscuro-semaforo-rojo: #f87171;
+    --claro-semaforo-rojo-suave: #fee2e2;
+    --oscuro-semaforo-rojo-suave: #3a1619;
+    --claro-semaforo-rojo-texto: #7f1d1d;
+    --oscuro-semaforo-rojo-texto: #fca5a5;
+}
+
+@theme static {
+    /* ---------- Color ---------- */
+    /* static: todos los tokens existen como variables CSS aunque ninguna clase los use (gráficos de los CMI). */
+    --color-*: initial;
+
+    /* Neutros */
+    --color-fondo: light-dark(var(--claro-fondo), var(--oscuro-fondo)); /* fondo de la página */
+    --color-superficie: light-dark(var(--claro-superficie), var(--oscuro-superficie)); /* tarjetas, tablas, campos, diálogos */
+    --color-superficie-alterna: light-dark(var(--claro-superficie-alterna), var(--oscuro-superficie-alterna)); /* cabecera de tabla, zonas secundarias */
+    --color-borde: light-dark(var(--claro-borde), var(--oscuro-borde)); /* separadores y bordes decorativos (no delimitan controles) */
+    --color-borde-control: light-dark(var(--claro-borde-control), var(--oscuro-borde-control)); /* borde de campos y botones secundarios: ≥ 3:1 */
+    --color-texto: light-dark(var(--claro-texto), var(--oscuro-texto)); /* texto principal */
+    --color-texto-secundario: light-dark(var(--claro-texto-secundario), var(--oscuro-texto-secundario)); /* ayudas, descripciones, metadatos */
+    --color-texto-invertido: light-dark(var(--claro-texto-invertido), var(--oscuro-texto-invertido)); /* texto sobre primario y error */
+
+    /* Marca e interacción */
+    --color-primario: light-dark(var(--claro-primario), var(--oscuro-primario)); /* botón primario, elemento activo */
+    --color-primario-hover: light-dark(var(--claro-primario-hover), var(--oscuro-primario-hover));
+    --color-primario-suave: light-dark(var(--claro-primario-suave), var(--oscuro-primario-suave)); /* fondo del elemento activo o seleccionado */
+    --color-enlace: light-dark(var(--claro-enlace), var(--oscuro-enlace));
+    --color-foco: light-dark(var(--claro-foco), var(--oscuro-foco)); /* anillo de foco: ≥ 3:1 sobre fondo y superficies */
+
+    /* Semánticos: el color fuerte sirve para texto, borde e icono; el suave, de fondo */
+    --color-exito: light-dark(var(--claro-exito), var(--oscuro-exito));
+    --color-exito-suave: light-dark(var(--claro-exito-suave), var(--oscuro-exito-suave));
+    --color-advertencia: light-dark(var(--claro-advertencia), var(--oscuro-advertencia));
+    --color-advertencia-suave: light-dark(var(--claro-advertencia-suave), var(--oscuro-advertencia-suave));
+    --color-error: light-dark(var(--claro-error), var(--oscuro-error)); /* también el botón de peligro, con texto-invertido */
+    --color-error-hover: light-dark(var(--claro-error-hover), var(--oscuro-error-hover));
+    --color-error-suave: light-dark(var(--claro-error-suave), var(--oscuro-error-suave));
+    --color-informacion: light-dark(var(--claro-informacion), var(--oscuro-informacion));
+    --color-informacion-suave: light-dark(var(--claro-informacion-suave), var(--oscuro-informacion-suave));
+
+    /* Semáforo de los CMI (specs 005, 008 y 010): relleno ≥ 3:1 sobre las superficies; texto ≥ 4,5:1 sobre el fondo suave */
+    --color-semaforo-verde: light-dark(var(--claro-semaforo-verde), var(--oscuro-semaforo-verde));
+    --color-semaforo-verde-suave: light-dark(var(--claro-semaforo-verde-suave), var(--oscuro-semaforo-verde-suave));
+    --color-semaforo-verde-texto: light-dark(var(--claro-semaforo-verde-texto), var(--oscuro-semaforo-verde-texto));
+    --color-semaforo-amarillo: light-dark(var(--claro-semaforo-amarillo), var(--oscuro-semaforo-amarillo));
+    --color-semaforo-amarillo-suave: light-dark(var(--claro-semaforo-amarillo-suave), var(--oscuro-semaforo-amarillo-suave));
+    --color-semaforo-amarillo-texto: light-dark(var(--claro-semaforo-amarillo-texto), var(--oscuro-semaforo-amarillo-texto));
+    --color-semaforo-rojo: light-dark(var(--claro-semaforo-rojo), var(--oscuro-semaforo-rojo));
+    --color-semaforo-rojo-suave: light-dark(var(--claro-semaforo-rojo-suave), var(--oscuro-semaforo-rojo-suave));
+    --color-semaforo-rojo-texto: light-dark(var(--claro-semaforo-rojo-texto), var(--oscuro-semaforo-rojo-texto));
+}
+
 @theme {
+    /* ---------- Tipografía ---------- */
+    /* Fuentes del sistema: sin fuentes externas (privacidad y rendimiento). */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* Escala semántica (rem: respeta el tamaño de letra del usuario). Úsala con text-titulo-pagina, etc. */
+    --text-titulo-pagina: 1.75rem;
+    --text-titulo-pagina--line-height: 1.25;
+    --text-titulo-seccion: 1.25rem;
+    --text-titulo-seccion--line-height: 1.4;
+    --text-titulo-tarjeta: 1.125rem;
+    --text-titulo-tarjeta--line-height: 1.4;
+    --text-cuerpo: 1rem;
+    --text-cuerpo--line-height: 1.5;
+    --text-pequeno: 0.875rem;
+    --text-pequeno--line-height: 1.45;
+    --text-cifra: 2rem; /* cifras destacadas de un panel o un KPI */
+    --text-cifra--line-height: 1.2;
+
+    /* ---------- Espaciado ---------- */
+    /* La escala numérica de Tailwind (gap-2, p-4…) sigue disponible; estos nombres fijan los ritmos del diseño. */
+    --spacing-campo: 1.25rem; /* entre campos de un formulario */
+    --spacing-bloque: 1.5rem; /* entre bloques de una sección (encabezado, filtros, tabla) */
+    --spacing-seccion: 2.5rem; /* entre secciones de una página */
+
+    /* ---------- Anchos máximos ---------- */
+    --container-contenido: 80rem; /* contenido de la página (1280 px) */
+    --container-lectura: 45rem; /* textos largos y paneles de confirmación */
+    --container-formulario: 36rem; /* formularios de una columna */
+    --container-acceso: 28rem; /* inicio de sesión y recuperación */
+
+    /* ---------- Radios ---------- */
+    --radius-*: initial;
+    --radius-control: 0.375rem; /* botones y campos */
+    --radius-tarjeta: 0.5rem; /* tarjetas, tablas, alertas, diálogos */
+    --radius-insignia: 9999px; /* insignias y semáforos */
+
+    /* ---------- Sombras ---------- */
+    --shadow-*: initial;
+    /* Con valor claro y oscuro: en modo oscuro la sombra necesita más opacidad para verse. */
+    --shadow-tarjeta: 0 1px 2px 0 light-dark(rgb(15 23 42 / 0.06), rgb(0 0 0 / 0.4)),
+        0 8px 24px -12px light-dark(rgb(15 23 42 / 0.14), rgb(0 0 0 / 0.6));
+    --shadow-dialogo: 0 10px 25px -5px rgb(15 23 42 / 0.25), 0 8px 10px -6px rgb(15 23 42 / 0.15);
+    /* Tarjeta enlazada al pasar el ratón: borde primario y un resplandor del mismo color. */
+    --shadow-realce: 0 0 0 1px var(--color-primario), 0 12px 28px -12px color-mix(in srgb, var(--color-primario) 45%, transparent);
+    /* Halo del foco, por fuera del anillo (outline) de 3 px: lo acompaña, nunca lo sustituye. */
+    --shadow-halo: 0 0 0 6px color-mix(in srgb, var(--color-foco) 22%, transparent);
+
+    /* ---------- Movimiento ---------- (docs/sistema-de-diseno.md → "Movimiento") */
+    --ease-salida: cubic-bezier(0.2, 0, 0, 1); /* rápida al empezar y suave al llegar */
+}
+
+/*
+ * Transición de los componentes interactivos (color, borde, sombra y escala, 180 ms). Solo sin movimiento
+ * reducido: con prefers-reduced-motion: reduce los cambios son inmediatos.
+ */
+@utility transicion-suave {
+    @media (prefers-reduced-motion: no-preference) {
+        transition-property: color, background-color, border-color, box-shadow, scale, translate, rotate, outline-offset;
+        transition-duration: var(--duracion-base);
+        transition-timing-function: var(--ease-salida);
+    }
+}
+
+@layer base {
+    /*
+     * Duraciones del movimiento (docs/sistema-de-diseno.md → "Movimiento"). Ninguna animación pasa de 300 ms
+     * (aparición + retraso incluidos) ni bloquea la interacción; la única que se repite es el indicador de carga.
+     */
+    :root {
+        --duracion-pulsado: 60ms;
+        --duracion-base: 180ms;
+        --duracion-aparicion: 240ms;
+        --duracion-tema: 300ms;
+    }
+
+    /*
+     * Modo claro u oscuro (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"): por defecto sigue al sistema
+     * operativo. El botón de tema del encabezado cambia <meta name="color-scheme"> (light dark | light | dark)
+     * y estas reglas lo trasladan a la propiedad color-scheme, de la que dependen light-dark() y los controles nativos.
+     */
+    :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            color-scheme: dark;
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            color-scheme: light;
+        }
+    }
+
+    /*
+     * Un subárbol con un modo fijo (el catálogo enseña cada componente en los dos). Lleva su propio fondo y color.
+     * Tailwind compila light-dark() con Lightning CSS en variables que funcionan en cualquier navegador, pero que se
+     * resuelven donde se declara el token: por eso el subárbol vuelve a declarar los tokens.
+     */
+    [data-modo='claro'],
+    [data-modo='oscuro'] {
+        --color-fondo: light-dark(var(--claro-fondo), var(--oscuro-fondo));
+        --color-superficie: light-dark(var(--claro-superficie), var(--oscuro-superficie));
+        --color-superficie-alterna: light-dark(var(--claro-superficie-alterna), var(--oscuro-superficie-alterna));
+        --color-borde: light-dark(var(--claro-borde), var(--oscuro-borde));
+        --color-borde-control: light-dark(var(--claro-borde-control), var(--oscuro-borde-control));
+        --color-texto: light-dark(var(--claro-texto), var(--oscuro-texto));
+        --color-texto-secundario: light-dark(var(--claro-texto-secundario), var(--oscuro-texto-secundario));
+        --color-texto-invertido: light-dark(var(--claro-texto-invertido), var(--oscuro-texto-invertido));
+        --color-primario: light-dark(var(--claro-primario), var(--oscuro-primario));
+        --color-primario-hover: light-dark(var(--claro-primario-hover), var(--oscuro-primario-hover));
+        --color-primario-suave: light-dark(var(--claro-primario-suave), var(--oscuro-primario-suave));
+        --color-enlace: light-dark(var(--claro-enlace), var(--oscuro-enlace));
+        --color-foco: light-dark(var(--claro-foco), var(--oscuro-foco));
+        --color-exito: light-dark(var(--claro-exito), var(--oscuro-exito));
+        --color-exito-suave: light-dark(var(--claro-exito-suave), var(--oscuro-exito-suave));
+        --color-advertencia: light-dark(var(--claro-advertencia), var(--oscuro-advertencia));
+        --color-advertencia-suave: light-dark(var(--claro-advertencia-suave), var(--oscuro-advertencia-suave));
+        --color-error: light-dark(var(--claro-error), var(--oscuro-error));
+        --color-error-hover: light-dark(var(--claro-error-hover), var(--oscuro-error-hover));
+        --color-error-suave: light-dark(var(--claro-error-suave), var(--oscuro-error-suave));
+        --color-informacion: light-dark(var(--claro-informacion), var(--oscuro-informacion));
+        --color-informacion-suave: light-dark(var(--claro-informacion-suave), var(--oscuro-informacion-suave));
+        --color-semaforo-verde: light-dark(var(--claro-semaforo-verde), var(--oscuro-semaforo-verde));
+        --color-semaforo-verde-suave: light-dark(var(--claro-semaforo-verde-suave), var(--oscuro-semaforo-verde-suave));
+        --color-semaforo-verde-texto: light-dark(var(--claro-semaforo-verde-texto), var(--oscuro-semaforo-verde-texto));
+        --color-semaforo-amarillo: light-dark(var(--claro-semaforo-amarillo), var(--oscuro-semaforo-amarillo));
+        --color-semaforo-amarillo-suave: light-dark(var(--claro-semaforo-amarillo-suave), var(--oscuro-semaforo-amarillo-suave));
+        --color-semaforo-amarillo-texto: light-dark(var(--claro-semaforo-amarillo-texto), var(--oscuro-semaforo-amarillo-texto));
+        --color-semaforo-rojo: light-dark(var(--claro-semaforo-rojo), var(--oscuro-semaforo-rojo));
+        --color-semaforo-rojo-suave: light-dark(var(--claro-semaforo-rojo-suave), var(--oscuro-semaforo-rojo-suave));
+        --color-semaforo-rojo-texto: light-dark(var(--claro-semaforo-rojo-texto), var(--oscuro-semaforo-rojo-texto));
+
+        background-color: var(--color-fondo);
+        color: var(--color-texto);
+    }
+
+    [data-modo='claro'] {
+        color-scheme: light;
+    }
+
+    [data-modo='oscuro'] {
+        color-scheme: dark;
+    }
+
+    /* Foco visible en todo elemento interactivo aunque una vista olvide las clases (WCAG 2.4.7 y 2.4.13). */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--color-foco);
+        outline-offset: 2px;
+    }
+
+    /* Chromium no aplica :focus-visible al campo de fecha cuando el foco está en sus subcampos (día, mes, año). */
+    :where(input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'], input[type='week']):focus {
+        outline: 3px solid var(--color-foco);
+        outline-offset: 2px;
+    }
+
+    /* Los controles heredan la tipografía y nunca bajan de 16 px (evita el zoom de iOS). */
+    :where(input, select, textarea, button) {
+        font: inherit;
+    }
+
+    :where(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        font-size: max(1rem, 1em);
+    }
+
+    :where(input[type='checkbox'], input[type='radio']) {
+        accent-color: var(--color-primario);
+    }
+
+    /* Diálogo modal nativo (Modern Web Guidance, "dialog"): sin desplazamiento de la página de fondo. */
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: rgb(2 6 23 / 0.6); /* velo oscuro en los dos modos */
+    }
+}
+
+@layer components {
+    /*
+     * Botón de tema (x-ui.boton-tema). Solo funciona con JavaScript: sin él no se muestra (el inline del <head> pone
+     * data-js; !important porque la clase inline-flex del botón está en la capa de utilidades, que gana a esta).
+     * El icono es la acción: luna en modo claro y sol en modo oscuro. Lo decide el CSS, sin esperar al JavaScript:
+     * combina el modo fijado en <meta name="color-scheme"> con la preferencia del sistema (Modern Web Guidance,
+     * "selector-atrule-combinations"; sin consultas de estilo, que aún no son Baseline amplio). :where() deja esas
+     * reglas con la especificidad de un atributo, para que un panel con data-modo (catálogo) imponga su modo.
+     */
+    :root:not([data-js]) [data-boton-tema] {
+        display: none !important;
+    }
+
+    [data-tema-visible] {
+        display: contents;
+    }
+
+    [data-tema-visible='oscuro'] {
+        display: none;
+    }
+
+    :where(:root:has(> head > meta[name='color-scheme'][content='dark'])) [data-tema-visible='claro'] {
+        display: none;
+    }
+
+    :where(:root:has(> head > meta[name='color-scheme'][content='dark'])) [data-tema-visible='oscuro'] {
+        display: contents;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :where(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) [data-tema-visible='claro'] {
+            display: none;
+        }
+
+        :where(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) [data-tema-visible='oscuro'] {
+            display: contents;
+        }
+    }
+
+    [data-modo='claro'] [data-tema-visible='claro'],
+    [data-modo='oscuro'] [data-tema-visible='oscuro'] {
+        display: contents;
+    }
+
+    [data-modo='claro'] [data-tema-visible='oscuro'],
+    [data-modo='oscuro'] [data-tema-visible='claro'] {
+        display: none;
+    }
+
+    /*
+     * Aparición del contenido al cargar: los bloques de <main> suben 6 px y aparecen, escalonados 15 ms (60 ms como
+     * máximo, 300 ms en total). fill-mode backwards: al terminar no queda ningún transform aplicado. Con movimiento
+     * reducido, solo un fundido de opacidad de 150 ms.
+     */
+    @media (prefers-reduced-motion: no-preference) {
+        #contenido > * {
+            animation: aparecer var(--duracion-aparicion) var(--ease-salida) backwards;
+        }
+
+        #contenido > :nth-child(2) {
+            animation-delay: 15ms;
+        }
+
+        #contenido > :nth-child(3) {
+            animation-delay: 30ms;
+        }
+
+        #contenido > :nth-child(4) {
+            animation-delay: 45ms;
+        }
+
+        #contenido > :nth-child(n + 5) {
+            animation-delay: 60ms;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #contenido > * {
+            animation: fundido 150ms ease-out backwards;
+        }
+    }
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            translate: 0 6px;
+        }
+    }
+
+    @keyframes fundido {
+        from {
+            opacity: 0;
+        }
+    }
+
+    /*
+     * Botón cargando (x-formulario.boton con aria-busy="true"): un aro gira mientras dura la carga, que es la única
+     * animación continua. Con movimiento reducido, el aro se queda fijo.
+     */
+    [data-boton][aria-busy='true']::before {
+        content: '';
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 9999px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        [data-boton][aria-busy='true']::before {
+            animation: girar 700ms linear infinite;
+        }
+    }
+
+    @keyframes girar {
+        to {
+            rotate: 1turn;
+        }
+    }
+
+    /* Botón de tema: el icono nuevo entra con un fundido y un giro (solo sin movimiento reducido). */
+    @media (prefers-reduced-motion: no-preference) {
+        [data-tema-visible] svg {
+            transition:
+                opacity var(--duracion-base) var(--ease-salida),
+                rotate var(--duracion-base) var(--ease-salida);
+        }
+
+        @starting-style {
+            [data-tema-visible] svg {
+                opacity: 0;
+                rotate: -60deg;
+            }
+        }
+    }
+
+    /* Migas de pan: el separador es decorativo y no lo leen los lectores de pantalla. */
+    .migas > ol > li + li::before {
+        content: '/' / '';
+        margin-inline-end: 0.5rem;
+        color: var(--color-texto-secundario);
+    }
+}
+
+/*
+ * Cambio de tema con View Transitions (resources/js/tema.js): el modo nuevo se abre en un círculo desde el botón
+ * (300 ms). Con movimiento reducido, fundido cruzado simple; sin soporte del navegador, cambio inmediato. La capa de la
+ * transición no captura el puntero, y tema.js termina la transición y reenvía el clic si llega uno mientras dura.
+ */
+::view-transition {
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 200ms;
+    }
+}
+
+/* Modo de colores forzados (Windows): los fondos desaparecen, así que el estado se marca con bordes y subrayado. */
+@media (forced-colors: active) {
+    [aria-current='page'],
+    [aria-current='step'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+    }
+
+    .insignia {
+        border: 1px solid CanvasText;
+    }
 }
