@@ -111,17 +111,17 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Tests de la historia 2 (primero; deben fallar)
 
-- [ ] T037 [P] [US2] Crear el doble tests/Feature/Acceso/Dobles/ProyectoDePrueba.php (modelo de MongoDB, colección `proyectos_prueba`, campos `nombre` y `gerente_id`, implementa `AsignadoAGerente`; data-model.md → "Doble de prueba")
-- [ ] T038 [P] [US2] Tests de la regla en tests/Feature/Acceso/Proyectos/AccesoProyectosTest.php: matriz completa de contracts/autorizacion-proyectos.md con un dataset (Superadmin, gerente asignado, gerente ajeno, proyecto sin gerente, Superadmin desactivado, gerente desactivado) × (`ver`, `gestionar`, `administrar`), comprobando `allowed()`, el código 403/404 y el mensaje en español (FR-019, FR-023, SC-004)
-- [ ] T039 [P] [US2] Tests de listados en tests/Feature/Acceso/Proyectos/LimitarConsultaTest.php: el Superadmin recibe todos, un gerente solo los suyos, un usuario desactivado ninguno; con `campoGerente` personalizado (FR-020)
-- [ ] T040 [P] [US2] Tests de Gates, Policy base y HTTP en tests/Feature/Acceso/Proyectos/PoliticaDeProyectoTest.php: una Policy de prueba que extiende `PoliticaDeProyecto` y los Gates `proyecto.ver`/`proyecto.gestionar`/`proyecto.administrar` dan los mismos resultados que el servicio; rutas de prueba en el grupo `interno` devuelven 200/403/404 según la matriz y crean `acceso.denegado`; un visitante es redirigido al inicio de sesión (FR-021, FR-023)
+- [X] T037 [P] [US2] Crear el doble tests/Feature/Acceso/Dobles/ProyectoDePrueba.php (modelo de MongoDB, colección `proyectos_prueba`, campos `nombre` y `gerente_id`, implementa `AsignadoAGerente`; data-model.md → "Doble de prueba")
+- [X] T038 [P] [US2] Tests de la regla en tests/Feature/Acceso/Proyectos/AccesoProyectosTest.php: matriz completa de contracts/autorizacion-proyectos.md con un dataset (Superadmin, gerente asignado, gerente ajeno, proyecto sin gerente, Superadmin desactivado, gerente desactivado) × (`ver`, `gestionar`, `administrar`), comprobando `allowed()`, el código 403/404 y el mensaje en español (FR-019, FR-023, SC-004)
+- [X] T039 [P] [US2] Tests de listados en tests/Feature/Acceso/Proyectos/LimitarConsultaTest.php: el Superadmin recibe todos, un gerente solo los suyos, un usuario desactivado ninguno; con `campoGerente` personalizado (FR-020)
+- [X] T040 [P] [US2] Tests de Gates, Policy base y HTTP en tests/Feature/Acceso/Proyectos/PoliticaDeProyectoTest.php: una Policy de prueba que extiende `PoliticaDeProyecto` y los Gates `proyecto.ver`/`proyecto.gestionar`/`proyecto.administrar` dan los mismos resultados que el servicio; rutas de prueba en el grupo `interno` devuelven 200/403/404 según la matriz y crean `acceso.denegado`; un visitante es redirigido al inicio de sesión (FR-021, FR-023)
 
 ### Implementación de la historia 2
 
-- [ ] T041 [P] [US2] Crear la interfaz app/Services/Acceso/Proyectos/AsignadoAGerente.php (contracts/autorizacion-proyectos.md)
-- [ ] T042 [US2] Implementar app/Services/Acceso/Proyectos/AccesoProyectos.php (`ver`, `gestionar`, `administrar` con `Response` y mensajes de contracts/autorizacion-proyectos.md; `limitarConsulta`) (research D-01, D-15)
-- [ ] T043 [US2] Crear la Policy base app/Policies/Acceso/PoliticaDeProyecto.php (`view`, `update`, `delete`, `administrar`)
-- [ ] T044 [US2] Registrar los Gates `proyecto.ver`, `proyecto.gestionar` y `proyecto.administrar` en app/Providers/AppServiceProvider.php y ejecutar T038-T040: deben pasar
+- [X] T041 [P] [US2] Crear la interfaz app/Services/Acceso/Proyectos/AsignadoAGerente.php (contracts/autorizacion-proyectos.md)
+- [X] T042 [US2] Implementar app/Services/Acceso/Proyectos/AccesoProyectos.php (`ver`, `gestionar`, `administrar` con `Response` y mensajes de contracts/autorizacion-proyectos.md; `limitarConsulta`) (research D-01, D-15)
+- [X] T043 [US2] Crear la Policy base app/Policies/Acceso/PoliticaDeProyecto.php (`view`, `update`, `delete`, `administrar`)
+- [X] T044 [US2] Registrar los Gates `proyecto.ver`, `proyecto.gestionar` y `proyecto.administrar` en app/Providers/AppServiceProvider.php y ejecutar T038-T040: deben pasar
 
 **Punto de control**: la 003 puede aplicar la regla a `Proyecto` siguiendo contracts/autorizacion-proyectos.md.
 

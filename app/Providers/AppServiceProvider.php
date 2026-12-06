@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
 use App\Models\User;
+use App\Services\Acceso\Proyectos\AccesoProyectos;
+use App\Services\Acceso\Proyectos\AsignadoAGerente;
 use App\Services\Acceso\RegistroDenegaciones;
 use App\Services\Estado\VerificadorBaseDatos;
 use App\Services\Estado\VerificadorMongoDb;
@@ -40,6 +42,11 @@ class AppServiceProvider extends ServiceProvider
     private function configurarAcceso(): void
     {
         Route::middlewareGroup('interno', ['auth', 'auth.session', AsegurarCuentaActiva::class]);
+
+        // Regla de acceso por proyecto para recursos sin Policy propia (contracts/autorizacion-proyectos.md).
+        Gate::define('proyecto.ver', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->ver($usuario, $recurso));
+        Gate::define('proyecto.gestionar', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->gestionar($usuario, $recurso));
+        Gate::define('proyecto.administrar', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->administrar($usuario, $recurso));
 
         Gate::after(function (?User $usuario, string $habilidad, mixed $resultado, array $argumentos): void {
             $this->app->make(RegistroDenegaciones::class)->anotar($usuario, $habilidad, $resultado, $argumentos);
