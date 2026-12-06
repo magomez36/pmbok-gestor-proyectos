@@ -48,12 +48,12 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
-| R-5.1 | 10 heurísticas de Nielsen y WCAG 2.2 AA (contraste, teclado, etiquetas, foco visible) | todas, 012 | en curso | |
-| R-5.2 | Diseño responsive (escritorio y tableta como mínimo) | todas, 012 | en curso | |
-| R-5.3 | Interfaz completamente en español | todas, 012 | en curso | |
-| R-5.4 | Navegación guiada por fases con indicador de progreso | 003 | pendiente | |
-| R-5.5 | Validaciones en línea, errores claros y confirmación de acciones destructivas | todas, 012 | pendiente | |
-| R-5.6 | Sistema de diseño consistente y estados vacíos que expliquen qué hacer | 001, 012 | en curso | |
+| R-5.1 | 10 heurísticas de Nielsen y WCAG 2.2 AA (contraste, teclado, etiquetas, foco visible) | todas, 012 | en curso | Sistema de diseño: paleta con contraste AA comprobado, foco visible global, etiquetas y errores en línea en los componentes ([`ComponentesTest`](../tests/Feature/Diseno/ComponentesTest.php)); pantallas de la 001 y la 002 sin problemas de axe ni de teclado en 1440 y 768 px (PR del sistema de diseño). Cada spec lo mantiene en sus pantallas |
+| R-5.2 | Diseño responsive (escritorio y tableta como mínimo) | todas, 012 | en curso | Sistema de diseño: layout, filtros, tablas y menú adaptables, sin desbordamiento horizontal en 1440 y 768 px en las pantallas de la 001 y la 002 (PR del sistema de diseño) |
+| R-5.3 | Interfaz completamente en español | todas, 012 | en curso | Sistema de diseño: todos los componentes y textos para lectores de pantalla en español ([`docs/sistema-de-diseno.md`](sistema-de-diseno.md)) |
+| R-5.4 | Navegación guiada por fases con indicador de progreso | 003 | en curso | Sistema de diseño: componente `x-ui.progreso-fases` y hueco `progreso-ciclo` del layout ([`ComponentesTest`](../tests/Feature/Diseno/ComponentesTest.php)); la 003 lo conecta con las fases reales |
+| R-5.5 | Validaciones en línea, errores claros y confirmación de acciones destructivas | todas, 012 | en curso | Sistema de diseño: errores en línea y resumen de errores en los campos, `x-ui.confirmacion` en página o diálogo ([`ComponentesTest`](../tests/Feature/Diseno/ComponentesTest.php), [`CatalogoTest`](../tests/Feature/Diseno/CatalogoTest.php)) |
+| R-5.6 | Sistema de diseño consistente y estados vacíos que expliquen qué hacer | 001, 012 | en curso | Tokens, componentes y [`docs/sistema-de-diseno.md`](sistema-de-diseno.md), con `x-ui.estado-vacio`; el CI rechaza los colores escritos a mano en las vistas ([`VerificarEstilosCommandTest`](../tests/Feature/Calidad/VerificarEstilosCommandTest.php)). La 012 lo completa |
 
 ## §6. Tecnología
 
