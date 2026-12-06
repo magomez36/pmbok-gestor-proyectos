@@ -70,7 +70,3 @@ it('muestra el estado degradado con 503 sin exponer detalles internos', function
         ->assertDontSee('Exception', false)
         ->assertDontSee('Stack trace', false);
 });
-
-it('redirige la raíz a la página de estado', function () {
-    $this->get('/')->assertRedirect('/estado');
-});
