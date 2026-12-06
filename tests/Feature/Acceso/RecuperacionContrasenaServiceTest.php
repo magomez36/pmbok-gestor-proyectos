@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
@@ -121,4 +122,14 @@ it('no cambia la contraseña ni inicia sesión si la auditoría falla', function
 
     expect(Hash::check('Antigua-123', $this->usuario->fresh()->password))->toBeTrue()
         ->and(Auth::check())->toBeFalse();
+});
+
+it('envía el enlace aunque la auditoría falle, y deja el error en el log (FR-030)', function () {
+    Log::spy();
+    RegistroAuditoria::creating(fn () => throw new RuntimeException('MongoDB no responde'));
+
+    expect($this->servicio->solicitarEnlace('ana@pmbok.local'))->toBe(RecuperacionContrasenaService::ENVIADO);
+
+    Notification::assertSentTo($this->usuario, RestablecerContrasena::class);
+    Log::shouldHaveReceived('error')->once();
 });
