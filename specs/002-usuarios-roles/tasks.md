@@ -297,7 +297,7 @@ T065 · T066 · T067 · T068 (tests)
 
 ## Phase 10: Convergence
 
-- [ ] T090 Hacer que la petición del enlace de recuperación de una cuenta activa se complete siempre (token y correo) y que el fallo de su auditoría vaya al log, con test de regresión en tests/Feature/Acceso/RecuperacionContrasenaServiceTest.php, per FR-030 (contradicts)
-- [ ] T091 Crear la página de error resources/views/errors/500.blade.php en español (no se guardó nada y se puede reintentar) y su test en tests/Feature/Acceso/RegistroDenegacionesTest.php, per spec: caso límite "La bitácora no puede escribirse" (missing)
-- [ ] T092 Añadir a tests/Feature/Acceso/UsuariosHttpTest.php el test de que un usuario reactivado vuelve a iniciar sesión con su contraseña, per US3/AC7 (partial)
-- [ ] T093 Añadir a tests/Feature/Acceso/RecuperacionHttpTest.php el test de que restablecer la contraseña cierra las otras sesiones abiertas de la cuenta, per US4/AC3 (partial)
+- [X] T090 Hacer que la petición del enlace de recuperación de una cuenta activa se complete siempre (token y correo) y que el fallo de su auditoría vaya al log, con test de regresión en tests/Feature/Acceso/RecuperacionContrasenaServiceTest.php, per FR-030 (contradicts)
+- [X] T091 Crear la página de error resources/views/errors/500.blade.php en español (no se guardó nada y se puede reintentar) y su test en tests/Feature/Acceso/RegistroDenegacionesTest.php, per spec: caso límite "La bitácora no puede escribirse" (missing)
+- [X] T092 Añadir a tests/Feature/Acceso/UsuariosHttpTest.php el test de que un usuario reactivado vuelve a iniciar sesión con su contraseña, per US3/AC7 (partial)
+- [X] T093 Añadir a tests/Feature/Acceso/RecuperacionHttpTest.php el test de que restablecer la contraseña cierra las otras sesiones abiertas de la cuenta, per US4/AC3 (partial)
