@@ -62,6 +62,13 @@
             <nav aria-label="Principal" class="border-t border-borde">
                 <ul class="mx-auto flex w-full max-w-contenido flex-wrap gap-x-6 px-4 sm:px-6 lg:px-8">
                     <li><x-ui.menu-enlace :href="url('/')" :activo="request()->is('/')">Inicio</x-ui.menu-enlace></li>
+                    {{-- Spec 003: portafolio y entregables por fase (research D-19). --}}
+                    @can('viewAny', App\Models\Proyecto::class)
+                        <li><x-ui.menu-enlace :href="route('proyectos.index')" :activo="request()->routeIs('proyectos.*')">{{ auth()->user()->esSuperadmin() ? 'Portafolio' : 'Mis proyectos' }}</x-ui.menu-enlace></li>
+                    @endcan
+                    @can('viewAny', App\Models\DefinicionEntregable::class)
+                        <li><x-ui.menu-enlace :href="route('entregables.index')" :activo="request()->routeIs('entregables.*')">Entregables por fase</x-ui.menu-enlace></li>
+                    @endcan
                     @can('viewAny', App\Models\User::class)
                         <li><x-ui.menu-enlace :href="route('usuarios.index')" :activo="request()->routeIs('usuarios.*')">Usuarios</x-ui.menu-enlace></li>
                     @endcan

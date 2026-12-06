@@ -221,16 +221,16 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 
 ### Tests de la historia 6 (primero; deben fallar)
 
-- [ ] T072 [P] [US6] Tests del listado en tests/Feature/Portafolio/ListadoProyectosTest.php (ampliar): filtros por fase, gerente, estado y texto (código o nombre, literal) combinables y conservados al paginar; validación de valores; columnas "días en la fase" y "Entregables obligatorios: N de M" con dos consultas para la página (research D-27); estados vacíos (sin proyectos con "Nuevo proyecto" para el Superadmin; sin resultados con "Quitar filtros") (FR-005)
-- [ ] T073 [P] [US6] Test de índices del listado en tests/Feature/Portafolio/RendimientoPortafolioTest.php: con 1 000 proyectos, `explain` de cada filtro del listado muestra `IXSCAN` (research D-23, SC-004)
-- [ ] T074 [P] [US6] Tests de la portada en tests/Feature/Acceso/InicioTest.php (ampliar) y tests/Feature/Portafolio/ResumenPortafolioTest.php: Superadmin ve proyectos por fase y los 5 cambios de fase más recientes con enlace (data-model.md → `proyectos.fase_iniciada_en`, índice `proyectos_recientes`), y el cuadro de mando sigue como estado vacío; gerente ve solo sus proyectos (no los de otros gerentes) con fase y qué falta, o el estado vacío; el menú tiene "Portafolio"/"Mis proyectos" y "Entregables por fase" según el rol (FR-025, FR-026)
+- [X] T072 [P] [US6] Tests del listado en tests/Feature/Portafolio/ListadoProyectosTest.php (ampliar): filtros por fase, gerente, estado y texto (código o nombre, literal) combinables y conservados al paginar; validación de valores; columnas "días en la fase" y "Entregables obligatorios: N de M" con dos consultas para la página (research D-27); estados vacíos (sin proyectos con "Nuevo proyecto" para el Superadmin; sin resultados con "Quitar filtros") (FR-005)
+- [X] T073 [P] [US6] Test de índices del listado en tests/Feature/Portafolio/RendimientoPortafolioTest.php: con 1 000 proyectos, `explain` de cada filtro del listado muestra `IXSCAN` (research D-23, SC-004)
+- [X] T074 [P] [US6] Tests de la portada en tests/Feature/Acceso/InicioTest.php (ampliar) y tests/Feature/Portafolio/ResumenPortafolioTest.php: Superadmin ve proyectos por fase y los 5 cambios de fase más recientes con enlace (data-model.md → `proyectos.fase_iniciada_en`, índice `proyectos_recientes`), y el cuadro de mando sigue como estado vacío; gerente ve solo sus proyectos (no los de otros gerentes) con fase y qué falta, o el estado vacío; el menú tiene "Portafolio"/"Mis proyectos" y "Entregables por fase" según el rol (FR-025, FR-026)
 
 ### Implementación de la historia 6
 
-- [ ] T075 [US6] Añadir `listar()` con filtros a app/Services/Portafolio/GestionProyectosService.php y crear app/Http/Requests/Portafolio/FiltrarProyectosRequest.php; completar `ProyectoController@index` y la vista index con `x-ui.barra-filtros`
-- [ ] T076 [US6] Crear app/Services/Portafolio/ResumenPortafolio.php y usarlo en app/Http/Controllers/Acceso/InicioController.php; actualizar resources/views/acceso/panel/superadmin.blade.php y gerente.blade.php (research D-19)
-- [ ] T077 [US6] Añadir al menú de resources/views/layouts/app.blade.php "Portafolio"/"Mis proyectos" y "Entregables por fase" (research D-19)
-- [ ] T078 [US6] Punto de control: T072-T074 en verde
+- [X] T075 [US6] Añadir `listar()` con filtros a app/Services/Portafolio/GestionProyectosService.php y crear app/Http/Requests/Portafolio/FiltrarProyectosRequest.php; completar `ProyectoController@index` y la vista index con `x-ui.barra-filtros`
+- [X] T076 [US6] Crear app/Services/Portafolio/ResumenPortafolio.php y usarlo en app/Http/Controllers/Acceso/InicioController.php; actualizar resources/views/acceso/panel/superadmin.blade.php y gerente.blade.php (research D-19)
+- [X] T077 [US6] Añadir al menú de resources/views/layouts/app.blade.php "Portafolio"/"Mis proyectos" y "Entregables por fase" (research D-19)
+- [X] T078 [US6] Punto de control: T072-T074 en verde
 
 **Commit sugerido**: `feat(spec-003): portafolio con filtros y portada con datos reales`
 

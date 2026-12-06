@@ -5,13 +5,15 @@ namespace App\Http\Controllers\Portafolio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portafolio\ActualizarProyectoRequest;
 use App\Http\Requests\Portafolio\CrearProyectoRequest;
+use App\Http\Requests\Portafolio\FiltrarProyectosRequest;
 use App\Models\Enums\EstadoProyecto;
+use App\Models\Enums\Fase;
 use App\Models\Proyecto;
 use App\Models\User;
 use App\Services\Portafolio\Fases\MotorFases;
 use App\Services\Portafolio\GestionProyectosService;
+use App\Services\Portafolio\ResumenPortafolio;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -21,15 +23,25 @@ class ProyectoController extends Controller
     public function __construct(
         private readonly GestionProyectosService $gestion,
         private readonly MotorFases $motor,
+        private readonly ResumenPortafolio $resumen,
     ) {}
 
-    public function index(Request $request): View
+    public function index(FiltrarProyectosRequest $request): View
     {
-        Gate::authorize('viewAny', Proyecto::class);
         $usuario = $request->user();
         assert($usuario instanceof User);
+        $filtros = $request->filtros();
+        $proyectos = $this->gestion->listar($usuario, $filtros);
 
-        return view('portafolio.proyectos.index', ['proyectos' => $this->gestion->listar($usuario)]);
+        return view('portafolio.proyectos.index', [
+            'proyectos' => $proyectos,
+            'filtros' => $filtros,
+            'hayFiltros' => $filtros !== [],
+            'obligatorios' => $this->resumen->obligatoriosDe($proyectos->items()),
+            'fases' => collect(Fase::enOrden())->mapWithKeys(fn (Fase $f) => [$f->value => $f->etiqueta()])->all(),
+            'estados' => collect(EstadoProyecto::cases())->mapWithKeys(fn (EstadoProyecto $e) => [$e->value => $e->etiqueta()])->all(),
+            'gerentes' => $usuario->esSuperadmin() ? $this->gestion->gerentesParaFiltrar() : [],
+        ]);
     }
 
     public function create(): View

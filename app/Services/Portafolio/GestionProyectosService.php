@@ -15,8 +15,10 @@ use App\Services\Acceso\Auditoria\ElementoAuditado;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use MongoDB\BSON\Regex;
 use MongoDB\Driver\Exception\BulkWriteException;
 
 /**
@@ -137,15 +139,57 @@ class GestionProyectosService
     }
 
     /**
-     * Proyectos que el usuario puede ver (regla de acceso de la 002), por nombre y paginados (FR-005, FR-008).
+     * Página del portafolio con los filtros aplicados (FR-005; research D-27). El gerente ve solo sus
+     * proyectos y no puede filtrar por otro gerente.
      *
+     * @param  array{buscar?: string|null, fase?: string|null, estado?: string|null, gerente?: string|null}  $filtros
      * @return LengthAwarePaginator<int, Proyecto>
      */
-    public function listar(User $usuario): LengthAwarePaginator
+    public function listar(User $usuario, array $filtros = []): LengthAwarePaginator
     {
-        $consulta = $this->acceso->limitarConsulta(Proyecto::query(), $usuario)->with('gerente')->orderBy('nombre');
+        return $this->consulta($usuario, $filtros)->with('gerente')->paginate(self::POR_PAGINA)->withQueryString();
+    }
 
-        return $consulta->paginate(self::POR_PAGINA)->withQueryString();
+    /**
+     * Consulta del listado, ordenada por nombre; cada filtro tiene su índice (research D-23).
+     *
+     * @param  array{buscar?: string|null, fase?: string|null, estado?: string|null, gerente?: string|null}  $filtros
+     * @return Builder<Proyecto>
+     */
+    public function consulta(User $usuario, array $filtros = []): Builder
+    {
+        /** @var Builder<Proyecto> $consulta */
+        $consulta = $this->acceso->limitarConsulta(Proyecto::query(), $usuario)->orderBy('nombre');
+        $buscar = trim((string) ($filtros['buscar'] ?? ''));
+
+        if ($buscar !== '') {
+            // Búsqueda literal: se escapan los metacaracteres de la expresión regular.
+            $patron = new Regex(preg_quote($buscar), 'i');
+            $consulta->where(fn ($q) => $q->where('codigo', 'regex', $patron)->orWhere('nombre', 'regex', $patron));
+        }
+
+        foreach (['fase', 'estado'] as $campo) {
+            if (filled($filtros[$campo] ?? null)) {
+                $consulta->where($campo, $filtros[$campo]);
+            }
+        }
+
+        if ($usuario->esSuperadmin() && filled($filtros['gerente'] ?? null)) {
+            $consulta->where('gerente_id', $filtros['gerente']);
+        }
+
+        return $consulta;
+    }
+
+    /**
+     * Gerentes (activos o no) para el filtro del listado.
+     *
+     * @return array<string, string>
+     */
+    public function gerentesParaFiltrar(): array
+    {
+        return User::query()->where('rol', Rol::Administrador->value)->orderBy('name')->get()
+            ->mapWithKeys(fn (User $u) => [(string) $u->getKey() => $u->activo ? $u->name : "{$u->name} (desactivado)"])->all();
     }
 
     /**
