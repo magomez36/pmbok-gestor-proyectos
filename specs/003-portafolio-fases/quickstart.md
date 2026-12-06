@@ -34,7 +34,7 @@ docker compose exec app php artisan db:seed     # segunda vez: no duplica nada
 4. Como Carlos Ruiz (`gerente1@pmbok.local`), abrir `PRY-001`: falta "Acta de constitución aprobada por el sponsor"; no se puede avanzar.
 5. Como Superadmin, **Entregables por fase** → crear en Inicio un entregable manual obligatorio "Reunión de arranque". Como Carlos, en `PRY-001` aparece; marcarlo completo con un comentario y reabrirlo con un motivo.
 6. Como Superadmin, marcar "Acta de constitución…" como opcional. Como Carlos, en `PRY-001`, completar de nuevo "Reunión de arranque" → "Pasar a Planificación" con los datos de la aprobación.
-7. Como Carlos, en `PRY-001` (ahora en Planificación): "Volver a Inicio" → página de confirmación con el foco en "Cancelar"; confirmar con un motivo → retroceso en el historial y en la bitácora.
+7. Como Carlos, en `PRY-001` (ahora en Planificación): "Volver a Inicio" → escribir el motivo y "Revisar el retroceso" → página de confirmación con el foco en "Cancelar" y el motivo escrito; "Sí, volver a Inicio" → retroceso en el historial y en la bitácora (research D-28).
 8. Como Carlos, abrir `PRY-004` (en pausa): sin acciones de fase y con el aviso de pausa.
 
 ## 4. Aislamiento entre gerentes

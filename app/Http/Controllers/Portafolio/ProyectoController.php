@@ -8,6 +8,7 @@ use App\Http\Requests\Portafolio\CrearProyectoRequest;
 use App\Models\Enums\EstadoProyecto;
 use App\Models\Proyecto;
 use App\Models\User;
+use App\Services\Portafolio\Fases\MotorFases;
 use App\Services\Portafolio\GestionProyectosService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,10 @@ use Illuminate\View\View;
 /** Alta, detalle y edición de proyectos (spec 003, historia 1; contracts/rutas-http.md → "Portafolio"). */
 class ProyectoController extends Controller
 {
-    public function __construct(private readonly GestionProyectosService $gestion) {}
+    public function __construct(
+        private readonly GestionProyectosService $gestion,
+        private readonly MotorFases $motor,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -47,7 +51,10 @@ class ProyectoController extends Controller
     {
         Gate::authorize('view', $proyecto);
 
-        return view('portafolio.proyectos.detalle', ['proyecto' => $proyecto->load('gerente')]);
+        return view('portafolio.proyectos.detalle', [
+            'proyecto' => $proyecto->load('gerente'),
+            'estado' => $this->motor->estado($proyecto),
+        ]);
     }
 
     public function edit(Proyecto $proyecto): View

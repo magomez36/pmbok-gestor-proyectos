@@ -3,6 +3,10 @@
 
 @section('titulo', 'Editar '.$proyecto->codigo)
 
+@section('progreso-ciclo')
+    @include('portafolio.partes.progreso-ciclo', ['proyecto' => $proyecto])
+@endsection
+
 @section('contenido')
     <x-ui.encabezado-pagina :titulo="'Editar '.$proyecto->descripcionCorta()" id="titulo-formulario"
         descripcion="Datos generales, gerente asignado y estado del proyecto. La fase la cambia su gerente."

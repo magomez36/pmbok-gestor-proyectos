@@ -1,7 +1,11 @@
-{{-- Detalle de un proyecto (spec 003; contracts/rutas-http.md → "Portafolio"): datos generales. --}}
+{{-- Detalle de un proyecto (spec 003; contracts/rutas-http.md → "Portafolio"): fase actual y sus acciones, y datos generales. --}}
 @extends('layouts.app')
 
 @section('titulo', $proyecto->descripcionCorta())
+
+@section('progreso-ciclo')
+    @include('portafolio.partes.progreso-ciclo', ['proyecto' => $proyecto])
+@endsection
 
 @section('contenido')
     <x-ui.encabezado-pagina :titulo="$proyecto->nombre" :descripcion="'Proyecto '.$proyecto->codigo"
@@ -12,6 +16,10 @@
             </x-slot:acciones>
         @endcan
     </x-ui.encabezado-pagina>
+
+    <x-formulario.resumen-errores />
+
+    @include('portafolio.proyectos._fase-actual')
 
     <x-ui.tarjeta titulo="Datos generales" id="titulo-datos">
         <x-ui.datos>

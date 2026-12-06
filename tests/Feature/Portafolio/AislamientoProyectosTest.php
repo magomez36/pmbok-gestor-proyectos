@@ -36,6 +36,10 @@ function rutasDeProyecto(): array
         'ver el detalle' => ['GET', 'proyectos.show', [], 'view'],
         'formulario de edición' => ['GET', 'proyectos.edit', [], 'administrar'],
         'guardar la edición' => ['PUT', 'proyectos.update', $edicion, 'administrar'],
+        'formulario del paso de fase' => ['GET', 'proyectos.fase.avanzar.formulario', [], 'cambiarFase'],
+        'pasar de fase' => ['POST', 'proyectos.fase.avanzar', ['fase' => 'inicio', 'fecha_aprobacion' => '2026-01-01', 'aprobado_por' => 'X', 'rol_aprobador' => 'Y', 'comentario' => 'Z'], 'cambiarFase'],
+        'confirmar el retroceso' => ['GET', 'proyectos.fase.retroceder.confirmar', [], 'cambiarFase'],
+        'retroceder de fase' => ['POST', 'proyectos.fase.retroceder', ['fase' => 'inicio', 'motivo' => 'X'], 'cambiarFase'],
     ];
 }
 
@@ -52,10 +56,15 @@ it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo regist
         ->and($this->ajeno->fresh()->getAttributes())->toEqual($antes);
 })->with(rutasDeProyecto());
 
-it('deja al gerente ver su proyecto pero no administrarlo', function (string $metodo, string $ruta, array $datos, string $habilidad) {
+it('deja al gerente ver y gestionar su proyecto pero no administrarlo', function (string $metodo, string $ruta, array $datos, string $habilidad) {
     $respuesta = $this->actingAs($this->gerente1)->call($metodo, route($ruta, $this->propio), $datos);
 
-    $habilidad === 'administrar' ? $respuesta->assertForbidden() : $respuesta->assertOk();
+    // Gestionar no da 403 ni 404: la respuesta es la de las reglas del ciclo de vida (PRY-001 no puede avanzar ni retroceder).
+    match (true) {
+        $habilidad === 'administrar' => $respuesta->assertForbidden(),
+        $habilidad === 'cambiarFase' => $respuesta->assertRedirect(),
+        default => $respuesta->assertOk(),
+    };
 })->with(rutasDeProyecto());
 
 it('deja al Superadmin ver y administrar cualquier proyecto, y le responde 403 al gestionar su contenido', function (string $metodo, string $ruta, array $datos, string $habilidad) {
