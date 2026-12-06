@@ -5,12 +5,13 @@ Guía de uso de los tokens y componentes con los que se construyen **todas** las
 - **Catálogo vivo:** `/sistema-de-diseno` (con sesión iniciada), con cada componente y sus estados (errores, vacío, paginación, diálogo de confirmación y progreso de fases) **en modo claro y en modo oscuro a la vez**.
 - **Código:** tokens en [`resources/css/app.css`](../resources/css/app.css), componentes en [`resources/views/components/`](../resources/views/components/) (`formulario/` y `ui/`) y layout en [`resources/views/layouts/app.blade.php`](../resources/views/layouts/app.blade.php).
 - **Reglas obligatorias:** en [`AGENTS.md`](../AGENTS.md) → "Sistema de diseño".
+- **El diseño visual está congelado** hasta la entrega ([detalle](#diseño-congelado)).
 
 ## Índice
 
 1. [Reglas en una línea](#reglas-en-una-línea)
 2. [Tokens](#tokens): color, tipografía, espaciado, anchos, radios y sombras
-3. [Modo oscuro](#modo-oscuro), con la nota para los gráficos de los CMI
+3. [Modo oscuro](#modo-oscuro), con la nota para los gráficos de los CMI, y [movimiento](#movimiento)
 4. [Estructura de una pantalla](#estructura-de-una-pantalla), [layout](#layout) y [pantalla de inicio](#pantalla-de-inicio-bienvenida-y-accesos-rápidos)
 5. Formularios: [botón](#botón), [formulario y acciones](#formulario-y-acciones), [campo](#campo), [selección](#selección), [opciones](#opciones), [fecha](#fecha), [área de texto](#área-de-texto), [resumen de errores](#resumen-de-errores), [error en línea](#error-en-línea)
 6. Contenido: [encabezado de página](#encabezado-de-página), [migas de pan](#migas-de-pan), [tarjeta](#tarjeta), [datos](#datos), [indicadores](#indicadores), [fechas visibles](#fechas-visibles), [enlace](#enlace), [icono](#icono)
@@ -20,7 +21,7 @@ Guía de uso de los tokens y componentes con los que se construyen **todas** las
 10. [Progreso de fases](#progreso-de-fases)
 11. [Check del CI](#check-del-ci)
 12. [Cómo verificar la accesibilidad](#cómo-verificar-la-accesibilidad)
-13. [Cambiar o añadir un componente](#cambiar-o-añadir-un-componente)
+13. [Diseño congelado](#diseño-congelado) y [cambiar o añadir un componente](#cambiar-o-añadir-un-componente)
 
 ## Reglas en una línea
 
@@ -33,6 +34,7 @@ Guía de uso de los tokens y componentes con los que se construyen **todas** las
 - Todo control tiene una etiqueta visible; todo error se muestra en línea, junto al campo, y en el resumen del principio.
 - El estado nunca se expresa solo con color: siempre hay texto, forma o icono.
 - Las acciones destructivas siempre pasan por `x-ui.confirmacion`.
+- **El aspecto no se toca:** el diseño visual está congelado; las vistas no añaden animaciones, degradados ni sombras propias.
 
 ## Tokens
 
@@ -100,7 +102,8 @@ Pesos: `font-bold` para el `<h1>`, `font-semibold` para títulos y `font-medium`
 | Espaciado | `gap-campo` (1,25 rem), `gap-bloque` (1,5 rem), `gap-seccion` (2,5 rem); también `mt-`, `p-`, etc. | Entre campos, entre bloques y entre secciones. La escala numérica (`gap-2`, `p-4`) sigue disponible para los detalles. |
 | Anchos máximos | `max-w-contenido` (80 rem), `max-w-lectura` (45 rem), `max-w-formulario` (36 rem), `max-w-acceso` (28 rem) | Página, textos largos, formularios de una columna, pantallas de acceso. |
 | Radios | `rounded-control`, `rounded-tarjeta`, `rounded-insignia` | Botones y campos; tarjetas, tablas y alertas; insignias. Los radios por defecto de Tailwind (`rounded-md`…) no existen. |
-| Sombras | `shadow-tarjeta`, `shadow-dialogo` | Tarjetas y tablas; diálogos. Las sombras por defecto no existen. |
+| Sombras | `shadow-tarjeta`, `shadow-dialogo`, `shadow-realce`, `shadow-halo` | Tarjetas y tablas; diálogos; realce de la tarjeta de un acceso rápido al pasar el ratón; halo suave alrededor del anillo de foco de botones y campos. Tienen valor claro y oscuro. Las sombras por defecto no existen. |
+| Movimiento | `transicion-suave`; variables `--duracion-pulsado` (60 ms), `--duracion-base` (180 ms), `--duracion-aparicion` (240 ms), `--duracion-tema` (300 ms) y `--ease-salida` | Solo dentro de los componentes ([movimiento](#movimiento)). |
 
 ## Modo oscuro
 
@@ -117,6 +120,7 @@ Cómo funciona (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"):
   - **El icono lo elige el CSS** (`app.css` → "Botón de tema") a partir del `<meta>` y de `prefers-color-scheme`, así que es el correcto desde el primer pintado, sin esperar al JavaScript. Dentro de un panel con `data-modo` muestra el de ese modo (así aparece en el catálogo).
 - **Sin parpadeo:** el parcial `layouts/partes/esquema-color` (en el `<head>` del layout y de la página 500, antes del CSS) aplica la elección guardada antes de pintar. Sin JavaScript el botón no aparece y la página sigue al sistema operativo.
 - **Navegadores antiguos:** Tailwind compila `light-dark()` con Lightning CSS en variables que funcionan aunque el navegador no lo soporte (siguen `prefers-color-scheme` y el botón de tema).
+- **Cambio de tema en círculo** (View Transitions): al pulsar el botón, el modo nuevo se abre en un círculo que sale del botón y tarda 300 ms. Con movimiento reducido es un fundido simple de 200 ms; en un navegador sin View Transitions el cambio es inmediato y sin errores. La transición no bloquea la página: si la persona hace clic mientras dura, la transición termina en el acto y el clic llega a su destino.
 - **Un trozo de página en un modo fijo:** `data-modo="claro"` o `data-modo="oscuro"` en un contenedor (lo usa el catálogo para enseñar los dos modos). No lo necesitan las pantallas normales.
 
 ### Gráficos de los CMI (specs 005 y 010)
@@ -141,6 +145,23 @@ function opciones(contenedor) {
 
 document.addEventListener('tema:cambio', () => grafica.actualizar(opciones(contenedor)));
 ```
+
+## Movimiento
+
+Las animaciones son sutiles y **están todas dentro de los componentes y de `app.css`**: las vistas no hacen nada. Reglas (las comprueba `tests/Feature/Diseno/MovimientoTest.php`):
+
+- **Nada pasa de 300 ms** ni bloquea la interacción. La única animación continua es el aro de carga del botón, que gira mientras dura el envío.
+- **Movimiento reducido** (`prefers-reduced-motion: reduce`): sin desplazamientos, escalas ni giros; como mucho un fundido de opacidad.
+
+| Qué | Normal | Con movimiento reducido |
+|---|---|---|
+| Hover y foco de botones, campos, enlaces del menú, filas de tabla y tarjetas de acceso | Transición de color, sombra y borde de 180 ms (`transicion-suave`) | Cambio inmediato |
+| Pulsar un botón | Se encoge al 97 % durante 60 ms | Sin escala |
+| Aparición del contenido al cargar (`#contenido`) | Los bloques suben 6 px y aparecen, escalonados 15 ms (240 ms + 60 ms como mucho) | Fundido de 150 ms |
+| Botón cargando | Aro que gira | Aro fijo |
+| Icono del botón de tema | Entra girando y con fundido | Cambio inmediato |
+| Cambio de tema | Círculo desde el botón, 300 ms | Fundido de 200 ms |
+| Navegador sin View Transitions | Cambio de tema inmediato | Cambio de tema inmediato |
 
 ## Estructura de una pantalla
 
@@ -264,7 +285,7 @@ Los mensajes de validación salen de `lang/es/` (propiedad de la 002). Pon nombr
 
 ### Botón
 
-`x-formulario.boton` · variantes `primario` (por defecto, una por pantalla), `secundario` y `peligro`. Área de pulsación de 44 px y foco visible.
+`x-formulario.boton` · variantes `primario` (por defecto, una por pantalla), `secundario` y `peligro`. Área de pulsación de 44 px y foco visible (anillo `foco` y halo).
 
 ```blade
 <x-formulario.boton>Guardar cambios</x-formulario.boton>                          {{-- submit --}}
@@ -276,6 +297,25 @@ Los mensajes de validación salen de `lang/es/` (propiedad de la 002). Pon nombr
 - Con `href` se pinta un enlace: úsalo para **navegar**; para enviar datos, siempre un botón dentro de un formulario.
 - Texto con verbo y objeto ("Guardar el riesgo", no "Aceptar").
 - No desactives el botón para impedir el envío: deja enviar y muestra los errores.
+
+Estados (todos en el catálogo, en los dos modos):
+
+| Estado | Aspecto |
+|---|---|
+| Normal | `primario` y `peligro` llevan un degradado vertical contenido de su color a su tono de hover (`bg-linear-to-b/srgb`), con borde del tono oscuro; `secundario` es liso. |
+| Hover | Color liso del tono de hover. |
+| Foco (teclado) | Anillo `foco` de 3 px separado 2 px y halo suave (`shadow-halo`). |
+| Pulsado | Se encoge al 97 % (sin movimiento reducido). |
+| Deshabilitado (`disabled`) | Fondo `superficie-alterna`, texto `texto-secundario`, sin degradado y cursor de prohibido. Úsalo solo cuando la acción no esté disponible, no para validar. |
+| Cargando | `aria-busy="true"`: aro delante del texto (gira; fijo con movimiento reducido) y cursor de progreso. |
+
+**Cargando automático:** al enviar un formulario POST, el botón que lo envía pasa solo a cargando (`resources/js/botones.js`) y un segundo envío se ignora, así que no hay dobles envíos; al volver atrás el botón vuelve a estar libre. Los formularios GET (filtros) no cambian. Para pintar un botón ya cargando desde el servidor, usa `cargando`:
+
+```blade
+<x-formulario.boton cargando>Generando el informe…</x-formulario.boton>
+```
+
+**Contraste AA en todo el degradado:** el texto `texto-invertido` cumple 4,5:1 en los 101 puntos del recorrido de cada degradado (de `primario` a `primario-hover` y de `error` a `error-hover`), en claro y en oscuro; lo mismo los demás degradados de los componentes (bienvenida, cabecera de tabla, fase completada e icono de los accesos rápidos, este con 3:1). Lo comprueba `ModoOscuroTest`, que mide en sRGB, el mismo espacio en el que se pinta el degradado.
 
 ### Formulario y acciones
 
@@ -631,12 +671,19 @@ La salida dice `archivo:línea: motivo → fragmento`. Además, como la paleta p
 
 Antes de pedir revisión de una pantalla nueva o cambiada (Definición de Terminado: "sin regresiones de accesibilidad"):
 
-1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas. **En los dos modos**: pulsa el botón del sol y la luna del encabezado (o emula `prefers-color-scheme` en las herramientas de desarrollo, pestaña *Rendering*).
+1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas. **En los dos modos**: pulsa el botón del sol y la luna del encabezado (o emula `prefers-color-scheme` en las herramientas de desarrollo, pestaña *Rendering*). Espera a que termine la aparición del contenido (menos de 300 ms) antes de analizar.
 2. **Teclado**, sin ratón: `Tab` y `Mayús+Tab` recorren todo en orden lógico y el foco se ve siempre; los formularios se completan y envían con el teclado; los radios cambian con las flechas; Esc cierra el diálogo y el foco vuelve al botón que lo abrió.
 3. **Tamaños**: escritorio (1440 px) y tableta (768 px) con las herramientas de desarrollo; nada se sale de la pantalla en horizontal (las tablas se desplazan dentro de su región).
 4. **Zoom al 200 %** y tamaño de letra grande del navegador: el contenido se reordena sin cortarse.
+5. **Movimiento reducido** (emula `prefers-reduced-motion: reduce` en *Rendering*): nada se desplaza, escala ni gira; el aro de carga queda fijo y el cambio de tema es un fundido.
+
+## Diseño congelado
+
+**El diseño visual está congelado hasta la entrega.** Las specs 004 a 012 usan los componentes **tal como están** y **no proponen cambios visuales** (colores, degradados, sombras, radios, tipografía, animaciones ni disposición de un componente). Solo se admite un cambio de componente si es **necesario para la funcionalidad o la accesibilidad**, en un **PR propio** que aprueba Manuel. Un cambio de aspecto "para que quede mejor" no se acepta, tampoco en la spec 012.
 
 ## Cambiar o añadir un componente
+
+- Solo por funcionalidad o accesibilidad mientras dure el [diseño congelado](#diseño-congelado).
 
 - Un componente o token **nuevo o modificado** va en un **PR propio** (rama `chore/sistema-de-diseno-…`), no dentro de una spec, y lo revisa el responsable del sistema de diseño (Manuel).
 - El PR incluye: el componente con su comentario de uso, tests en `tests/Feature/Diseno/ComponentesTest.php`, el ejemplo en el catálogo en los dos modos (`resources/views/diseno/catalogo.blade.php`), su sección en esta guía y, si es un color, su valor claro y oscuro con las parejas añadidas a `ModoOscuroTest`.

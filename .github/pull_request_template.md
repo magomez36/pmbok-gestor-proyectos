@@ -49,7 +49,7 @@ Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no 
 - [ ] Quality Gate de SonarQube en verde.
 - [ ] Comentario automático del pipeline publicado en este PR.
 - [ ] Sin regresiones de accesibilidad: axe DevTools y teclado en escritorio (1440 px) y tableta (768 px), en modo claro y oscuro, en cada pantalla nueva o cambiada.
-- [ ] Las vistas usan solo los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`); un componente nuevo o modificado va en un PR propio.
+- [ ] Las vistas usan solo los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`); no hay cambios visuales (el diseño está congelado); un componente nuevo o modificado solo por funcionalidad o accesibilidad, en un PR propio.
 - [ ] `CLAUDE.md`, `AGENTS.md` o el README actualizados si cambió algo relevante.
 - [ ] Verificación manual hecha y evidenciada arriba.
 - [ ] Sin marcas `[NO VERIFICADO]` en el diff, en `tasks.md` ni en este PR.
