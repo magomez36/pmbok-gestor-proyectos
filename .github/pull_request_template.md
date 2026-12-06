@@ -48,7 +48,7 @@ Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no 
 - [ ] Cobertura ≥ 80 % en la lógica nueva (Services y Policies).
 - [ ] Quality Gate de SonarQube en verde.
 - [ ] Comentario automático del pipeline publicado en este PR.
-- [ ] Sin regresiones de accesibilidad: axe DevTools y teclado en escritorio (1440 px) y tableta (768 px) en cada pantalla nueva o cambiada.
+- [ ] Sin regresiones de accesibilidad: axe DevTools y teclado en escritorio (1440 px) y tableta (768 px), en modo claro y oscuro, en cada pantalla nueva o cambiada.
 - [ ] Las vistas usan solo los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`); un componente nuevo o modificado va en un PR propio.
 - [ ] `CLAUDE.md`, `AGENTS.md` o el README actualizados si cambió algo relevante.
 - [ ] Verificación manual hecha y evidenciada arriba.
