@@ -40,8 +40,8 @@ Todas las rutas están en `routes/web/acceso.php`. Respuestas HTML (Blade) en es
 | POST | `/usuarios` | `usuarios.store` | `create` | `302` a `/usuarios` con aviso "Usuario creado. Le hemos enviado un correo para que establezca su contraseña." Errores → en línea, datos conservados. |
 | GET | `/usuarios/{usuario}/editar` | `usuarios.edit` | `update` | Formulario: nombre, correo y rol; zona de estado (desactivar/reactivar) y "Reenviar enlace". |
 | PUT | `/usuarios/{usuario}` | `usuarios.update` | `update` (+ `cambiarRol` si cambia el rol) | `302` a `/usuarios` con aviso. Último Superadmin → error en `rol`: "No puedes quitar el rol de Superadmin al último Superadmin activo." |
-| POST | `/usuarios/{usuario}/desactivar` | `usuarios.desactivar` | `desactivar` | Requiere confirmación (diálogo o página de confirmación sin JS). `302` con aviso. Errores: "No puedes desactivar tu propia cuenta." / "No puedes desactivar al último Superadmin activo." |
-| GET | `/usuarios/{usuario}/desactivar` | `usuarios.desactivar.confirmar` | `desactivar` | Página de confirmación (alternativa sin JavaScript al diálogo). |
+| POST | `/usuarios/{usuario}/desactivar` | `usuarios.desactivar` | `desactivar` | Requiere confirmación previa en la página `usuarios.desactivar.confirmar` (research D-18). `302` con aviso. Errores: "No puedes desactivar tu propia cuenta." / "No puedes desactivar al último Superadmin activo." |
+| GET | `/usuarios/{usuario}/desactivar` | `usuarios.desactivar.confirmar` | `desactivar` | Página de confirmación: explica los efectos, enfoca "Cancelar" y funciona sin JavaScript. |
 | POST | `/usuarios/{usuario}/reactivar` | `usuarios.reactivar` | `reactivar` | `302` con aviso "Usuario reactivado." |
 | POST | `/usuarios/{usuario}/reenviar-enlace` | `usuarios.reenviar-enlace` | `reenviarEnlace` | Solo usuarios activos. `302` con aviso "Enlace enviado a …". |
 

@@ -44,7 +44,7 @@ Como `pmo@pmbok.local`:
 3. **Primera contraseña**: abrir el enlace, poner `Prueba2026` dos veces → entra como gerente y ve "Mis proyectos" con el estado vacío.
 4. **Duplicado**: crear otro usuario con `PRUEBA@pmbok.local` → error junto al campo correo y datos conservados.
 5. **Cambio de rol**: editar "Prueba Gerente" y ponerle Superadmin → aviso; en la siguiente petición de esa persona su menú muestra Usuarios y Bitácora.
-6. **Desactivar**: "Desactivar" → diálogo de confirmación → confirmar. Intentar entrar como `prueba@pmbok.local` → mensaje genérico. Si tenía la sesión abierta en otro navegador, la siguiente petición la lleva al inicio de sesión con el aviso de cuenta desactivada.
+6. **Desactivar**: "Desactivar cuenta…" → página de confirmación → "Sí, desactivar la cuenta". Intentar entrar como `prueba@pmbok.local` → mensaje genérico. Si tenía la sesión abierta en otro navegador, la siguiente petición la lleva al inicio de sesión con el aviso de cuenta desactivada.
 7. **Reactivar**: "Reactivar" → puede volver a entrar con `Prueba2026`.
 8. **Protecciones**: intentar desactivar la propia cuenta y, con un solo Superadmin activo, quitarle el rol → mensajes que explican por qué no se puede.
 9. **Gerente sin acceso**: como `gerente1@pmbok.local`, abrir `/usuarios` y `/auditoria` → página "Acceso denegado" (403).
