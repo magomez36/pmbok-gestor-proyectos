@@ -251,6 +251,7 @@ El equipo necesita que toda la información de un proyecto tenga una estructura 
 - **Entregable de fase (definición)**: elemento del catálogo de una fase. Clave estable, fase, nombre, descripción, dominios de desempeño, obligatorio, activo, orden y quién lo cumple (la spec dueña o el gerente).
 - **Estado de un entregable en un proyecto**: si un entregable de la fase está completo en un proyecto, cuándo, quién lo completó y con qué comentario o referencia.
 - **Transición de fase**: avance (solicitado por el gerente y aprobado o rechazado por la PMO), retroceso (registrado por la PMO) o cierre del proyecto. Tipo, fases de origen y destino, quién la pide y cuándo, quién la resuelve y cuándo, comentarios, resultado y los entregables obligatorios completos en el momento de la aprobación.
+- **Catálogo de valores**: listas que el Superadmin podrá ajustar (tipos de riesgo, categorías de presupuesto, tipos de costo y categorías de lecciones aprendidas), con sus valores iniciales.
 - **Información del proyecto** (contratos para las specs 004 a 011): acta de constitución, interesado, plan del proyecto, elemento del desglose del trabajo o del backlog, actividad del cronograma, partida de presupuesto, miembro del equipo, asignación RACI, riesgo, comunicación, línea base (con versiones), tarea, registro de horas, costo, incidente, entregable al cliente, solicitud de cambio, lección aprendida, informe de cierre, indicador (catálogo) y medición de un indicador.
 
 ## Criterios de éxito *(obligatorio)*
@@ -277,4 +278,4 @@ El equipo necesita que toda la información de un proyecto tenga una estructura 
 - La moneda del portafolio es el dólar estadounidense (USD), la de Ecuador.
 - El modo de solo lectura del contenido de un proyecto cerrado lo aplica la spec 009; esta spec impide los pasos de fase y la edición de sus datos generales.
 - No se borran proyectos: un proyecto se cierra o se pone en pausa, para que la bitácora y el portafolio conserven su historia.
-- La pantalla para editar los catálogos (por ejemplo, tipos de riesgo) y los umbrales de los indicadores quedan fuera de esta spec (spec 010); aquí solo se define su estructura y sus valores iniciales.
+- Quedan fuera de esta spec la pantalla para editar los umbrales de los indicadores (spec 010) y la de los catálogos de valores, como los tipos de riesgo (todavía sin spec asignada; riesgo anotado en `plan.md`). Aquí solo se definen su estructura y sus valores iniciales.

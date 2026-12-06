@@ -26,7 +26,7 @@ Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y
 
 **Restricciones**: diseño visual congelado (solo componentes y tokens existentes); sin transacciones anidadas (`EntregablesDeFase::completar/reabrir` participan en la transacción de quien llama); sin pantallas ni reglas de negocio para la información de los contratos; ninguna spec escribe el estado del ciclo de vida del proyecto salvo el motor; no se registra implementación de `ServicioIndicadores` (la 008).
 
-**Alcance**: 15 rutas, 4 controladores, 8 Form Requests, 2 Policies, 6 Services (+ objetos de valor), 25 modelos, ~23 enums, 1 trait, 25 factories, 2 seeders, 3 migraciones, 1 interfaz con 3 objetos de valor, 1 doble de prueba, ~9 vistas, 1 comando de calidad.
+**Alcance**: 18 rutas, 4 controladores, 8 Form Requests, 2 Policies, 6 Services (+ objetos de valor), 25 modelos, ~23 enums, 1 trait, 25 factories, 2 seeders, 3 migraciones, 1 interfaz con 3 objetos de valor, 1 doble de prueba, ~9 vistas, 1 comando de calidad.
 
 ## Constitution Check
 
