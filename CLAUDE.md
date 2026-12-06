@@ -28,7 +28,7 @@ docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
 
 ## Configuración compartida de Claude Code
 
-- `.claude/settings.json`: permisos del equipo. Permite sin preguntar los comandos de git de uso diario y la lectura con `gh`; pregunta antes de `git push`, `gh pr create` y `gh pr merge`; prohíbe el push a `main`, `git push --force` y `git reset --hard`. Las preferencias personales van en `.claude/settings.local.json` (ignorado por git).
+- `.claude/settings.json`: permisos del equipo. Permite sin preguntar los comandos de git de uso diario y la lectura con `gh`; pregunta antes de `git push`, `gh pr create` y `gh pr merge`; prohíbe el push a `main`, `git push --force`, `git reset --hard` y los comandos que borran la base de datos (`migrate:fresh`, `migrate:reset` y `db:wipe`, también dentro de `docker compose exec`). Los tests no los necesitan: usan la base `pmbok_testing` y `TruncaMongo` la limpia desde PHP. Esas reglas bloquean cualquier comando que contenga el texto, incluidos un `grep` o un mensaje de commit que lo mencionen. Las preferencias personales van en `.claude/settings.local.json` (ignorado por git).
 - `.claude/agents/revisor-spec.md`: subagente de solo lectura que revisa la rama actual contra su `spec.md`, `tasks.md`, la constitución y la Definición de Terminado. Úsalo antes de pedir revisión de un PR.
 
 ## Skills del proyecto

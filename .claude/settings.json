@@ -36,7 +36,10 @@
       "Bash(git push -f*)",
       "Bash(git push * -f*)",
       "Bash(git reset --hard*)",
-      "Bash(git reset * --hard*)"
+      "Bash(git reset * --hard*)",
+      "Bash(*migrate:fresh*)",
+      "Bash(*migrate:reset*)",
+      "Bash(*db:wipe*)"
     ]
   }
 }
