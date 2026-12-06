@@ -259,8 +259,8 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 - [X] T088 [P] Completar la tabla "Propiedad de archivos" de AGENTS.md con las carpetas concretas de las specs 004-012 y añadir a la fila de la 003 `app/Models/Enums/`, `app/Models/Concerns/`, `app/Contracts/`, `app/Support/Dinero.php`, `database/seeders/Portafolio/` y `tests/Dobles/`
 - [X] T089 [P] Actualizar CLAUDE.md (estado del proyecto), README.md (proyectos de demostración y cómo cargarlos) y docs/trazabilidad.md (filas de la 003: R-2.1, R-2.3, R-2.5, R-2.6, R-2.7, R-3.1, R-3.2, R-5.4, R-6.1, R-6.3, R-8.1, R-8.2, R-9.2) con su evidencia
 - [ ] T090 Revisar accesibilidad de las pantallas nuevas: axe DevTools y recorrido con teclado en 1440 y 768 px, modo claro y oscuro y movimiento reducido (guía del sistema de diseño); anotar el resultado en el PR (FR-035)
-- [ ] T091 Ejecutar la validación de quickstart.md completa en Docker y anotar la evidencia (pasos y resultado) para el PR
-- [ ] T092 Cobertura ≥ 80 % en `app/Services/Portafolio` y `app/Policies/Portafolio` (informe de `composer test`); `composer calidad` y `calidad:verificar-marcas --base=origin/main` en verde
+- [X] T091 Ejecutar la validación de quickstart.md completa en Docker y anotar la evidencia (pasos y resultado) para el PR
+- [X] T092 Cobertura ≥ 80 % en `app/Services/Portafolio` y `app/Policies/Portafolio` (informe de `composer test`); `composer calidad` y `calidad:verificar-marcas --base=origin/main` en verde
 
 ---
 
