@@ -197,7 +197,7 @@
                     <th scope="row">{{ $fila['codigo'] }}</th>
                     <td>{{ $fila['nombre'] }}</td>
                     <td><x-ui.semaforo :estado="$fila['estado']">{{ ucfirst($fila['estado']) }}</x-ui.semaforo></td>
-                    <td><x-ui.enlace href="#tabla" class="inline-flex min-h-11 items-center">Ver<span class="sr-only"> {{ $fila['codigo'] }}</span></x-ui.enlace></td>
+                    <td><x-ui.enlace href="#tabla">Ver<span class="sr-only"> {{ $fila['codigo'] }}</span></x-ui.enlace></td>
                 </tr>
             @endforeach
         </x-ui.tabla>

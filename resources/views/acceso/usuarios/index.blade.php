@@ -43,7 +43,7 @@
                 <td>{{ $usuario->created_at?->timezone(config('app.display_timezone'))->format('d/m/Y') }}</td>
                 <td>{{ $usuario->ultimo_acceso_en?->timezone(config('app.display_timezone'))->format('d/m/Y H:i') ?? 'Nunca' }}</td>
                 <td>
-                    <x-ui.enlace :href="route('usuarios.edit', $usuario)" class="inline-flex min-h-11 items-center">Editar<span class="sr-only"> a {{ $usuario->name }}</span></x-ui.enlace>
+                    <x-ui.enlace :href="route('usuarios.edit', $usuario)">Editar<span class="sr-only"> a {{ $usuario->name }}</span></x-ui.enlace>
                 </td>
             </tr>
         @endforeach

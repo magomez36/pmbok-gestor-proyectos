@@ -40,7 +40,7 @@
                 <th scope="row">{{ $registro->descripcion_accion }}</th>
                 <td>@if ($registro->elemento_tipo){{ $registro->elemento_tipo }}: {{ $registro->elemento_descripcion ?? $registro->elemento_id }}@else<span class="text-texto-secundario">—</span>@endif</td>
                 <td>{{ $registro->ip ?? '—' }}</td>
-                <td><x-ui.enlace :href="route('auditoria.show', $registro)" class="inline-flex min-h-11 items-center whitespace-nowrap">Ver detalle<span class="sr-only"> de {{ $registro->descripcion_accion }} del {{ $registro->ocurrido_en->timezone($zona)->format('d/m/Y H:i:s') }}</span></x-ui.enlace></td>
+                <td><x-ui.enlace :href="route('auditoria.show', $registro)">Ver detalle<span class="sr-only"> de {{ $registro->descripcion_accion }} del {{ $registro->ocurrido_en->timezone($zona)->format('d/m/Y H:i:s') }}</span></x-ui.enlace></td>
             </tr>
         @endforeach
 

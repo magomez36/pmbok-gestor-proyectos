@@ -113,6 +113,12 @@
         outline-offset: 2px;
     }
 
+    /* Chromium no aplica :focus-visible al campo de fecha cuando el foco está en sus subcampos (día, mes, año). */
+    :where(input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'], input[type='week']):focus {
+        outline: 3px solid var(--color-foco);
+        outline-offset: 2px;
+    }
+
     /* Los controles heredan la tipografía y nunca bajan de 16 px (evita el zoom de iOS). */
     :where(input, select, textarea, button) {
         font: inherit;
