@@ -9,6 +9,7 @@ use App\Services\Acceso\Auditoria\Cambios;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use MongoDB\Laravel\Connection;
 
 /**
  * Usuarios de prueba (spec 002, FR-035; research D-26): 1 Superadmin y 3 gerentes con la contraseña
@@ -39,6 +40,8 @@ class UsuariosDePruebaSeeder extends Seeder
             return;
         }
 
+        $this->asegurarConexion();
+
         foreach (self::USUARIOS as [$correo, $nombre, $rol]) {
             if (User::query()->where('email', $correo)->exists()) {
                 continue;
@@ -61,6 +64,19 @@ class UsuariosDePruebaSeeder extends Seeder
                     ['origen' => 'seeder de usuarios de prueba'],
                 );
             });
+        }
+    }
+
+    /**
+     * `migrate:fresh --seed` desconecta MongoDB en `db:wipe` y laravel-mongodb 5.12 no reconecta al
+     * abrir una transacción ("startSession() on null"): se pide una conexión nueva (research D-14).
+     */
+    private function asegurarConexion(): void
+    {
+        $conexion = DB::connection('mongodb');
+
+        if ($conexion instanceof Connection && $conexion->getClient() === null) {
+            DB::purge('mongodb');
         }
     }
 }
