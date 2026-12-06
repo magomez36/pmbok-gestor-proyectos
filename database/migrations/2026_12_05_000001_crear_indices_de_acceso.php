@@ -23,6 +23,8 @@ return new class extends Migration
             $coleccion->index(['ocurrido_en' => -1], 'auditoria_ocurrido');
             $coleccion->index(['actor_id' => 1, 'ocurrido_en' => -1], 'auditoria_actor');
             $coleccion->index(['accion' => 1, 'ocurrido_en' => -1], 'auditoria_accion');
+            // Filtro por tipo ordenado por fecha: con elemento_id en medio habría que ordenar en memoria.
+            $coleccion->index(['elemento_tipo' => 1, 'ocurrido_en' => -1], 'auditoria_tipo');
             $coleccion->index(['elemento_tipo' => 1, 'elemento_id' => 1, 'ocurrido_en' => -1], 'auditoria_elemento');
             $coleccion->index(['proyecto_id' => 1, 'ocurrido_en' => -1], 'auditoria_proyecto');
         });
@@ -42,7 +44,7 @@ return new class extends Migration
         });
 
         Schema::connection('mongodb')->table('auditoria', function (Blueprint $coleccion) {
-            foreach (['auditoria_ocurrido', 'auditoria_actor', 'auditoria_accion', 'auditoria_elemento', 'auditoria_proyecto'] as $indice) {
+            foreach (['auditoria_ocurrido', 'auditoria_actor', 'auditoria_accion', 'auditoria_tipo', 'auditoria_elemento', 'auditoria_proyecto'] as $indice) {
                 $coleccion->dropIndexIfExists($indice);
             }
         });

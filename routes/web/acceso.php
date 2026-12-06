@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Acceso\AuditoriaController;
 use App\Http\Controllers\Acceso\EnlaceUsuarioController;
 use App\Http\Controllers\Acceso\EstadoUsuarioController;
 use App\Http\Controllers\Acceso\RecuperacionController;
@@ -35,4 +36,10 @@ Route::middleware('interno')->group(function () {
     Route::post('/usuarios/{usuario}/desactivar', [EstadoUsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
     Route::post('/usuarios/{usuario}/reactivar', [EstadoUsuarioController::class, 'reactivar'])->name('usuarios.reactivar');
     Route::post('/usuarios/{usuario}/reenviar-enlace', EnlaceUsuarioController::class)->name('usuarios.reenviar-enlace');
+});
+
+Route::middleware('interno')->group(function () {
+    // Bitácora de solo lectura: no existen rutas para modificar ni borrar entradas (FR-026).
+    Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
+    Route::get('/auditoria/{registro}', [AuditoriaController::class, 'show'])->name('auditoria.show');
 });

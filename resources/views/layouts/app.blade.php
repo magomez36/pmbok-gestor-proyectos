@@ -46,6 +46,9 @@
                     @can('viewAny', App\Models\User::class)
                         <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Usuarios</a></li>
                     @endcan
+                    @can('viewAny', App\Models\RegistroAuditoria::class)
+                        <li><a href="{{ route('auditoria.index') }}" @if (request()->routeIs('auditoria.*')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Bitácora</a></li>
+                    @endcan
                     @stack('menu')
                 </ul>
             </nav>

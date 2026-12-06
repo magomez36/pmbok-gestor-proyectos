@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\RegistroAuditoria;
 use App\Models\User;
+use App\Policies\Acceso\RegistroAuditoriaPolicy;
 use App\Policies\Acceso\UsuarioPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
@@ -46,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Las Policies del área están en un subespacio de nombres: se registran a mano (research D-18).
         Gate::policy(User::class, UsuarioPolicy::class);
+        Gate::policy(RegistroAuditoria::class, RegistroAuditoriaPolicy::class);
 
         // Regla de acceso por proyecto para recursos sin Policy propia (contracts/autorizacion-proyectos.md).
         Gate::define('proyecto.ver', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->ver($usuario, $recurso));
