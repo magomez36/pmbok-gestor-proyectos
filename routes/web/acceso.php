@@ -3,6 +3,7 @@
 use App\Http\Controllers\Acceso\AuditoriaController;
 use App\Http\Controllers\Acceso\EnlaceUsuarioController;
 use App\Http\Controllers\Acceso\EstadoUsuarioController;
+use App\Http\Controllers\Acceso\InicioController;
 use App\Http\Controllers\Acceso\RecuperacionController;
 use App\Http\Controllers\Acceso\RestablecimientoController;
 use App\Http\Controllers\Acceso\SesionController;
@@ -23,6 +24,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('interno')->group(function () {
+    Route::get('/', InicioController::class)->name('inicio');
     Route::post('/cerrar-sesion', [SesionController::class, 'destroy'])->name('logout');
 });
 
