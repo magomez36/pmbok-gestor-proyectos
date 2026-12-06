@@ -43,7 +43,7 @@ Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y
 | VII. MVC simple | Controllers delgados, Policies, Form Requests y Services. Sin dependencias. Las capas nuevas son las que pide el ADR 0001 (`app/Contracts/`) y un trait de modelo; justificadas en D-06 y D-15. Modelo de documentos documentado (data-model). | ✅ |
 | VIII. Specs pequeñas | Es la spec más grande de la Ola 1 (aceptado en el ADR 0001 como cuello de botella). Valor demostrable con los seeders: portafolio, paso de fase y aislamiento. Ciclo completo de Spec Kit. | ✅ con justificación (Complexity Tracking) |
 | IX. Trabajo paralelo por contratos | Publica los contratos; la tabla de propiedad de archivos se completa para 004-012; archivos de otras specs declarados (D-26), todos de Manuel. | ✅ |
-| X. Verificación obligatoria | Fase B: verificación en Docker (portafolio, paso de fase, aislamiento, seeders) y `[NO VERIFICADO]` para lo que no se pueda comprobar. | ✅ |
+| X. Verificación obligatoria | Fase B: verificación en Docker (portafolio, paso de fase, aislamiento, seeders) y la marca de no verificado (`AGENTS.md`) para lo que no se pueda comprobar. | ✅ |
 | XI. Uso responsable de IA | El PR declara el uso de IA. | ✅ |
 
 **Resultado antes de la fase 0**: la puerta se supera; el tamaño de la spec se justifica abajo.
