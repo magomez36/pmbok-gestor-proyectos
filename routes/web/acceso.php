@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Acceso\EnlaceUsuarioController;
 use App\Http\Controllers\Acceso\EstadoUsuarioController;
+use App\Http\Controllers\Acceso\RecuperacionController;
+use App\Http\Controllers\Acceso\RestablecimientoController;
 use App\Http\Controllers\Acceso\SesionController;
 use App\Http\Controllers\Acceso\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +14,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/iniciar-sesion', [SesionController::class, 'create'])->name('login');
     Route::post('/iniciar-sesion', [SesionController::class, 'store'])->name('login.store');
+
+    Route::get('/recuperar-contrasena', [RecuperacionController::class, 'create'])->name('password.request');
+    Route::post('/recuperar-contrasena', [RecuperacionController::class, 'store'])->name('password.email');
+    Route::get('/restablecer-contrasena/{token}', [RestablecimientoController::class, 'create'])->name('password.reset');
+    Route::post('/restablecer-contrasena', [RestablecimientoController::class, 'store'])->name('password.store');
 });
 
 Route::middleware('interno')->group(function () {
