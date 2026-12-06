@@ -24,6 +24,8 @@ trait TruncaMongo
     {
         if (! RefreshDatabaseState::$migrated) {
             $this->artisan('migrate:fresh', ['--database' => 'mongodb']);
+            // migrate:fresh desconecta el cliente y las transacciones no reconectan solas: conexión nueva.
+            DB::purge('mongodb');
             RefreshDatabaseState::$migrated = true;
         }
 

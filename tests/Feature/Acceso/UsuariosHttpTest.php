@@ -11,7 +11,7 @@ uses(TruncaMongo::class);
 
 beforeEach(function () {
     Notification::fake();
-    $this->superadmin = User::factory()->superadmin()->create(['name' => 'Laura Méndez']);
+    $this->superadmin = User::factory()->superadmin()->create(['name' => 'Laura Méndez', 'email' => 'laura@pmbok.local']);
 });
 
 it('lista los usuarios en una tabla accesible con sus datos', function () {

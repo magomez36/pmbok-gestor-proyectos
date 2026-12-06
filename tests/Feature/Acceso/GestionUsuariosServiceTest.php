@@ -15,7 +15,8 @@ uses(TruncaMongo::class);
 
 beforeEach(function () {
     Notification::fake();
-    $this->superadmin = User::factory()->superadmin()->create(['name' => 'Laura Méndez']);
+    // Correo fijo: uno aleatorio podría coincidir con las búsquedas del test del listado.
+    $this->superadmin = User::factory()->superadmin()->create(['name' => 'Laura Méndez', 'email' => 'laura@pmbok.local']);
     Auth::login($this->superadmin);
     $this->servicio = app(GestionUsuariosService::class);
 });
