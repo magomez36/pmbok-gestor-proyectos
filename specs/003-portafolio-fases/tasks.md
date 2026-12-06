@@ -316,3 +316,9 @@ Fase 1 → fase 2 → US7 (contratos: desbloquea a Valentina y Davide) → US1 �
 ### Entrega incremental
 
 Después US5 (configuración) y US6 (filtros y portada), la fase 10 (CI) y el pulido. Cada fase termina en verde y con su commit.
+
+---
+
+## Phase 12: Convergence
+
+- [X] T093 Registrar en research D-28 que las páginas del paso de fase están en resources/views/portafolio/fases/ (avanzar, confirmar-cierre, retroceder, confirmar-retroceso) y no en resources/views/portafolio/proyectos/{avanzar,retroceder}.blade.php per plan: estructura de vistas, T057 (partial)
