@@ -36,6 +36,7 @@ it('crea los índices de la bitácora con la fecha descendente al final', functi
     expect($indices['auditoria_ocurrido']['clave'])->toBe(['ocurrido_en' => -1])
         ->and($indices['auditoria_actor']['clave'])->toBe(['actor_id' => 1, 'ocurrido_en' => -1])
         ->and($indices['auditoria_accion']['clave'])->toBe(['accion' => 1, 'ocurrido_en' => -1])
+        ->and($indices['auditoria_tipo']['clave'])->toBe(['elemento_tipo' => 1, 'ocurrido_en' => -1])
         ->and($indices['auditoria_elemento']['clave'])->toBe(['elemento_tipo' => 1, 'elemento_id' => 1, 'ocurrido_en' => -1])
         ->and($indices['auditoria_proyecto']['clave'])->toBe(['proyecto_id' => 1, 'ocurrido_en' => -1]);
 });
