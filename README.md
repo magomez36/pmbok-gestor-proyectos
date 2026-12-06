@@ -29,10 +29,33 @@ cd pmbok-gestor-proyectos
 docker compose up -d
 ```
 
-El primer arranque tarda unos minutos: crea el `.env` a partir de `.env.example`, genera `APP_KEY`, instala las dependencias de Composer y npm y compila los assets. Cuando `docker compose ps` muestre `app` y `mongodb` en estado `healthy`, abre:
+El primer arranque tarda unos minutos: crea el `.env` a partir de `.env.example`, genera `APP_KEY`, instala las dependencias de Composer y npm, aplica las migraciones (índices de MongoDB) y compila los assets. Cuando `docker compose ps` muestre `app`, `mongodb` y `mailpit` en estado `healthy`, abre:
 
+- **Aplicación:** <http://localhost:8080> (te lleva al inicio de sesión)
+- **Correo de desarrollo (Mailpit):** <http://localhost:8025>. Aquí llegan los correos de recuperación de contraseña y de alta de usuarios; no se envía nada fuera de tu máquina.
 - **Página de estado:** <http://localhost:8080/estado>
 - **Estado en JSON:** <http://localhost:8080/estado.json> (responde `200` si todo está operativo y `503` si MongoDB no responde)
+
+> **Si ya tenías el entorno de la spec 001**, reconstruye la imagen una vez para que el arranque aplique las migraciones: `docker compose up -d --build`.
+
+### Usuarios de prueba (solo local y demostración)
+
+Crea los usuarios de prueba con:
+
+```bash
+docker compose exec app php artisan db:seed
+```
+
+El seeder solo actúa en los entornos `local` y `testing`; en cualquier otro (por ejemplo `production`) no crea nada. Es idempotente: si lo repites no duplica usuarios ni cambia contraseñas.
+
+| Rol | Nombre | Correo | Contraseña |
+|---|---|---|---|
+| Superadmin (PMO) | Laura Méndez | `pmo@pmbok.local` | `Pmbok2026!` |
+| Gerente de proyecto | Carlos Ruiz | `gerente1@pmbok.local` | `Pmbok2026!` |
+| Gerente de proyecto | Ana Torres | `gerente2@pmbok.local` | `Pmbok2026!` |
+| Gerente de proyecto | Diego Paredes | `gerente3@pmbok.local` | `Pmbok2026!` |
+
+Estas credenciales son públicas: **nunca** las uses en un entorno real. Para empezar de cero: `docker compose exec app php artisan migrate:fresh --seed`.
 
 Si cambias vistas Blade o CSS con el entorno en marcha, recompila los assets con `docker compose exec app npm run build` (al arrancar se compilan siempre).
 
@@ -46,10 +69,19 @@ El archivo `.env` se crea solo a partir de [`.env.example`](.env.example), que n
 |---|---|---|
 | `APP_PORT` | `8080` | Puerto local de la aplicación. Cámbialo si el 8080 está ocupado y vuelve a ejecutar `docker compose up -d` |
 | `MONGO_PORT` | `27017` | Puerto local de MongoDB, para conectarse con herramientas como Compass. Cámbialo si ya tienes un MongoDB en el 27017 |
+| `MAILPIT_PORT` | `8025` | Puerto local de la bandeja de Mailpit. Cámbialo si el 8025 está ocupado |
 | `UID` y `GID` | `1000` | Usuario con el que corre el contenedor, para que los archivos generados sean tuyos. Si tu usuario no es el 1000 (en macOS suele ser el 501), añade `UID=…` y `GID=…` al `.env` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE` | `mongodb`, `27017`, `pmbok` | Conexión a MongoDB |
 | `DB_TIMEOUT_MS` | `2000` | Tiempo máximo de la comprobación de la base de datos |
 | `APP_DISPLAY_TIMEZONE` | `America/Guayaquil` | Zona horaria con la que se muestran las fechas (se guardan en UTC) |
+
+### MongoDB como réplica de un nodo
+
+MongoDB arranca como réplica de un solo nodo (`rs0`) para poder usar transacciones: cada cambio y su entrada en la bitácora de auditoría se guardan juntos o no se guarda ninguno. El contenedor inicia la réplica solo. Desde tu máquina, `mongodb://localhost:27017/pmbok` funciona con `mongosh`. Si una herramienta intenta descubrir la réplica y no conecta (el nodo se anuncia como `mongodb:27017`, un nombre que solo existe dentro de Docker), añade `directConnection=true`:
+
+```text
+mongodb://localhost:27017/pmbok?directConnection=true
+```
 
 ## Calidad
 
