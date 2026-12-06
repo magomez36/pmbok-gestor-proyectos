@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Acceso\Auditoria\Auditoria;
 use Database\Seeders\Acceso\UsuariosDePruebaSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\TruncaMongo;
 
@@ -33,6 +34,14 @@ it('es idempotente y no cambia contraseñas ya cambiadas', function () {
     expect(User::query()->count())->toBe(4)
         ->and(Hash::check('Cambiada-123', User::query()->where('email', 'gerente1@pmbok.local')->value('password')))->toBeTrue()
         ->and(RegistroAuditoria::query()->count())->toBe(4);
+});
+
+it('funciona después de desconectar MongoDB, como en migrate:fresh --seed', function () {
+    DB::disconnect('mongodb');
+
+    $this->seed(UsuariosDePruebaSeeder::class);
+
+    expect(User::query()->count())->toBe(4);
 });
 
 it('sí crea los usuarios con la llamada directa en local', function () {
