@@ -213,14 +213,14 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Tests de la historia 6 (primero; deben fallar)
 
-- [ ] T075 [P] [US6] Tests HTTP en tests/Feature/Acceso/InicioTest.php: visitante → `/iniciar-sesion`; Superadmin → panel con enlaces a Usuarios, Bitácora y Estado y el número de usuarios activos por rol; gerente → "Mis proyectos" con el estado vacío explicativo y sin enlaces de Superadmin en el menú (FR-031, FR-032)
-- [ ] T076 [US6] Quitar el test "redirige la raíz a la página de estado" de tests/Feature/Estado/EstadoPaginaTest.php (research D-20)
+- [X] T075 [P] [US6] Tests HTTP en tests/Feature/Acceso/InicioTest.php: visitante → `/iniciar-sesion`; Superadmin → panel con enlaces a Usuarios, Bitácora y Estado y el número de usuarios activos por rol; gerente → "Mis proyectos" con el estado vacío explicativo y sin enlaces de Superadmin en el menú (FR-031, FR-032)
+- [X] T076 [US6] Quitar el test "redirige la raíz a la página de estado" de tests/Feature/Estado/EstadoPaginaTest.php (research D-20)
 
 ### Implementación de la historia 6
 
-- [ ] T077 [US6] Quitar `Route::redirect('/', '/estado')` de routes/web/estado.php (research D-20)
-- [ ] T078 [US6] Crear app/Http/Controllers/Acceso/InicioController.php y las vistas resources/views/acceso/panel/superadmin.blade.php y resources/views/acceso/panel/gerente.blade.php
-- [ ] T079 [US6] Registrar la ruta `inicio` (`/`, grupo `interno`) en routes/web/acceso.php y ejecutar T075: debe pasar
+- [X] T077 [US6] Quitar `Route::redirect('/', '/estado')` de routes/web/estado.php (research D-20)
+- [X] T078 [US6] Crear app/Http/Controllers/Acceso/InicioController.php y las vistas resources/views/acceso/panel/superadmin.blade.php y resources/views/acceso/panel/gerente.blade.php
+- [X] T079 [US6] Registrar la ruta `inicio` (`/`, grupo `interno`) en routes/web/acceso.php y ejecutar T075: debe pasar
 
 ---
 
