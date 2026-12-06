@@ -1,0 +1,57 @@
+# Contrato HTTP: rutas de la spec 003
+
+Todas las rutas están en `routes/web/portafolio.php`, dentro del grupo de middleware `interno` (spec 002). Respuestas HTML (Blade) en español, construidas solo con el sistema de diseño (D-21). Los formularios usan `POST` con token CSRF (`PUT` con `@method`). Un `{proyecto}` o `{definicion}` inexistente → `404`.
+
+Las denegaciones siguen la matriz de la 002 (D-14 de esta spec): gerente con un proyecto ajeno → `404`; Superadmin que intenta gestionar el contenido → `403` "Como Superadmin tienes acceso de solo lectura al contenido de los proyectos."; gerente que intenta administrar → `403`. Todas quedan en la bitácora como `acceso.denegado`.
+
+Toda pantalla de un proyecto incluye el indicador de progreso en `@section('progreso-ciclo')` ([motor-fases.md](motor-fases.md#indicador-de-progreso)).
+
+## Portafolio
+
+| Método | Ruta | Nombre | Habilidad | Respuesta |
+|---|---|---|---|---|
+| GET | `/proyectos?buscar=&fase=&gerente=&estado=&page=` | `proyectos.index` | `viewAny` | Superadmin: todos; gerente: solo los suyos (`limitarConsulta`) y sin el filtro de gerente. Tabla paginada (25, por nombre): código, nombre (enlace al detalle), gerente, fase (insignia), estado (insignia), días en la fase, "Entregables obligatorios: N de M" y aviso "Solicitud pendiente". Filtros combinables que se conservan al paginar; valores no válidos → errores en línea. Estado vacío: sin proyectos (con "Nuevo proyecto" si es Superadmin) o sin resultados ("Quitar filtros"). |
+| GET | `/proyectos/crear` | `proyectos.create` | `create` | Formulario: código, nombre, descripción y gerente (selección con los gerentes activos). |
+| POST | `/proyectos` | `proyectos.store` | `create` | `302` al detalle con aviso "Proyecto creado en la fase Inicio y asignado a {gerente}." Errores en línea con los datos conservados: "Ya existe un proyecto con el código {código}.", "Elige un gerente de proyecto activo." |
+| GET | `/proyectos/{proyecto}` | `proyectos.show` | `view` | Detalle: datos generales (`x-ui.datos`); tarjeta "Fase actual" con los entregables de la fase (nombre, dominios, obligatorio u opcional, estado con fecha y responsable, y botones de los manuales para el gerente); acciones de fase según el rol y el estado (ver [motor-fases.md](motor-fases.md#acciones-en-la-pantalla)); historial de fases (tabla, de la más reciente a la más antigua). |
+| GET | `/proyectos/{proyecto}/editar` | `proyectos.edit` | `administrar` | Formulario: nombre, descripción, gerente y estado (En curso / En pausa). Código solo de lectura. Aviso si el gerente actual está desactivado. Proyecto cerrado → `403` "El proyecto está cerrado: no se puede editar." |
+| PUT | `/proyectos/{proyecto}` | `proyectos.update` | `administrar` | `302` al detalle con aviso "Proyecto actualizado." Registra por separado edición, cambio de gerente y pausa/reanudación. |
+
+## Paso de fase
+
+| Método | Ruta | Nombre | Habilidad | Respuesta |
+|---|---|---|---|---|
+| POST | `/proyectos/{proyecto}/fase/solicitud` | `proyectos.fase.solicitar` | `solicitarPaso` | Campo `comentario` (obligatorio, ≤ 1000). `302` al detalle con aviso "Solicitud enviada a la PMO." Errores en `fase`: "Faltan entregables obligatorios: …", "Ya hay una solicitud pendiente.", "El proyecto está en pausa: no se puede solicitar el paso de fase.", "El proyecto está cerrado." |
+| POST | `/proyectos/{proyecto}/fase/solicitud/aprobar` | `proyectos.fase.aprobar` | `resolverPaso` | Campos `solicitud` (id oculto) y `comentario` (obligatorio, ≤ 1000). `302` con aviso "Paso aprobado: el proyecto está en {fase}." o "Proyecto cerrado." Errores en `fase`: "La solicitud ya no está pendiente.", "No se puede aprobar: falta {entregable}.", "El proyecto está en pausa…". |
+| POST | `/proyectos/{proyecto}/fase/solicitud/rechazar` | `proyectos.fase.rechazar` | `resolverPaso` | Campos `solicitud` y `comentario` (motivo, obligatorio). `302` con aviso "Solicitud rechazada." |
+| GET | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder.confirmar` | `retroceder` | Página de confirmación (`x-ui.confirmacion`): explica que el proyecto volverá a {fase anterior}, que los entregables completos no se reabren y que quedará registrado; campo `motivo` (obligatorio); el foco inicial en "Cancelar". |
+| POST | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder` | `retroceder` | `302` al detalle con aviso "El proyecto volvió a {fase}." Errores: "Hay una solicitud pendiente: resuélvela antes.", "El proyecto está en la primera fase.", pausa o cierre. |
+
+## Entregables de la fase (modo manual)
+
+| Método | Ruta | Nombre | Habilidad | Respuesta |
+|---|---|---|---|---|
+| POST | `/proyectos/{proyecto}/entregables/{clave}/completar` | `proyectos.entregables.completar` | `gestionarEntregables` | Campo `comentario` (obligatorio, ≤ 1000). Solo entregables manuales y activos. `302` con aviso "Entregable completado." Clave automática → error "Este entregable se completa automáticamente cuando se cumple: {descripción}." |
+| POST | `/proyectos/{proyecto}/entregables/{clave}/reabrir` | `proyectos.entregables.reabrir` | `gestionarEntregables` | Campo `comentario` (motivo, obligatorio). `302` con aviso "Entregable reabierto." |
+
+## Configuración de entregables por fase (solo Superadmin; `DefinicionEntregablePolicy`)
+
+| Método | Ruta | Nombre | Habilidad | Respuesta |
+|---|---|---|---|---|
+| GET | `/configuracion/entregables` | `entregables.index` | `viewAny` | Una tabla por fase, en orden: nombre, dominios, obligatorio, activo, modo ("Automático (spec 004)" o "Manual") y "Editar". Botón "Nuevo entregable". |
+| GET | `/configuracion/entregables/crear?fase=` | `entregables.create` | `create` | Formulario: fase, nombre, descripción, dominios (casillas, al menos uno), obligatorio, orden. Se crea en modo manual y activo. |
+| POST | `/configuracion/entregables` | `entregables.store` | `create` | `302` al índice con aviso "Entregable creado en la fase {fase}." |
+| GET | `/configuracion/entregables/{definicion}/editar` | `entregables.edit` | `update` | Formulario: nombre, descripción, dominios, obligatorio, activo y orden. Fase y modo solo de lectura. |
+| PUT | `/configuracion/entregables/{definicion}` | `entregables.update` | `update` | `302` al índice con aviso "Entregable actualizado." |
+
+No hay ruta para borrar definiciones (FR-014).
+
+## Pantalla de inicio (ruta `inicio` de la 002, contenido nuevo)
+
+- **Superadmin**: la tarjeta "Portafolio" enlaza a `proyectos.index` y "Entregables por fase" a `entregables.index`; la sección "Portafolio de proyectos" muestra el número de proyectos por fase (`x-ui.indicadores`) y la lista de solicitudes de paso pendientes (proyecto, de → a, quién y cuándo, enlace al detalle), o un estado vacío con "Nuevo proyecto". El cuadro de mando sigue como estado vacío (spec 005).
+- **Gerente**: "Mis proyectos" lista sus proyectos (código, nombre, fase y qué falta) con enlace a cada uno, o el estado vacío de la 002. "Mi cuadro de mando" sigue como estado vacío.
+
+## Menú (layout)
+
+- Superadmin: "Portafolio" (`proyectos.index`) y "Entregables por fase" (`entregables.index`), además de los de la 002.
+- Gerente: "Mis proyectos" (`proyectos.index`).
