@@ -39,7 +39,7 @@ Estados disponibles:
 
 | Factory | Estados |
 |---|---|
-| `ProyectoFactory` | `paraGerente(User)`, `enFase(Fase)`, `enPausa()`, `cerrado()`, `conHistorialHasta(Fase)` (transiciones de avance coherentes hasta la fase dada, con su aprobación) |
+| `ProyectoFactory` | `paraGerente(User)`, `enFase(Fase)` (con su historial: un avance por cada fase anterior, con su aprobación registrada), `enPausa()`, `cerrado()` (fase de Cierre, estado cerrado y transición de cierre) |
 | `DefinicionEntregableFactory` | `manual()`, `automatico(string $spec)`, `opcional()`, `inactivo()`, `deFase(Fase)` |
 | `EntregableProyectoFactory` | `completado()`, `reabierto()` |
 | `ActaConstitucionFactory` | `aprobada()` |

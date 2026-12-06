@@ -40,6 +40,9 @@ return [
             'database' => env('DB_DATABASE', 'pmbok'),
             'username' => env('DB_USERNAME'),
             'password' => env('DB_PASSWORD'),
+            // Spec 003 (research D-07): los subdocumentos guardan `id` tal cual (p. ej. `{id, nombre}`);
+            // sin esto, el paquete lo renombra a `_id` dentro de los documentos embebidos.
+            'rename_embedded_id_field' => false,
             'options' => [
                 'serverSelectionTimeoutMS' => (int) env('DB_TIMEOUT_MS', 2000),
                 'connectTimeoutMS' => (int) env('DB_TIMEOUT_MS', 2000),

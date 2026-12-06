@@ -48,6 +48,7 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
 - **Decisión:** las claves ajenas (`proyecto_id`, `gerente_id`, `miembro_id`, …) se guardan como **cadena** con el `_id` hexadecimal del documento referenciado, igual que `gerente_id` en la 002. Las relaciones de Eloquent (`belongsTo`, `hasMany`) usan esas cadenas; `laravel-mongodb` convierte la cadena a `ObjectId` al buscar por `_id`. Se comprueba con un test de relaciones.
 - **Justificación:** coherencia con `AccesoProyectos`, que compara `gerenteAsignadoId()` como cadena; las consultas y los índices usan un único tipo.
 - **Alternativas descartadas:** guardar `ObjectId` (mezcla de tipos con la 002 y casts en cada modelo).
+- **Ajuste en la implementación:** laravel-mongodb 5 renombra por defecto `id` a `_id` dentro de los subdocumentos, lo que rompería `{id, nombre}` y `transiciones[].id`. Se desactiva con `'rename_embedded_id_field' => false` en la conexión `mongodb` de `config/database.php` (archivo de la 001, mismo responsable; D-26). El `id` del documento raíz sigue siendo el alias de `_id`.
 
 ### D-08. Dinero en centavos enteros
 - **Decisión:** todos los importes se guardan como **enteros en centavos de dólar** en campos con sufijo `_centavos`. `App\Support\Dinero::formatear(int $centavos)` los muestra ("$ 12.345,67"). Los índices (CPI, SPI) son `float`.
@@ -171,6 +172,7 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
 - **Decisión:** además de los propios de la fila de la 003 en `AGENTS.md`, se modifican (todos del mismo responsable, Manuel):
   - De la 002: `app/Http/Controllers/Acceso/InicioController.php` y `resources/views/acceso/panel/{superadmin,gerente}.blade.php` (portada, D-19); `tests/Feature/Acceso/InicioTest.php` (los avisos de "próximamente" del portafolio cambian).
   - Compartidos permitidos a la 003: `app/Providers/AppServiceProvider.php` (Policies), `resources/views/layouts/app.blade.php` (menú), `database/seeders/DatabaseSeeder.php`.
+  - De la 001 (configuración): `config/database.php` (`rename_embedded_id_field`, D-07).
   - De la 001 (área `Calidad` y CI, D-24): `.github/workflows/ci.yml`, `app/Services/Calidad/{LectorSonar,ResultadoPipeline,ResumenPr}.php`, `app/Console/Commands/Calidad/ResumenPrCommand.php`, un comando nuevo `VerificarIssuesSonarCommand.php` y sus tests y fixtures. `composer.json` no cambia.
   - Documentación: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md` (§1, DoD), `CLAUDE.md`, `README.md` (datos de demostración), `docs/trazabilidad.md`, `docs/contratos.md` (nuevo).
   - Nuevo en `app/Support/`: `Dinero.php` (D-08), que se añade a la fila de la 003.

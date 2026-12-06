@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use App\Policies\Acceso\RegistroAuditoriaPolicy;
 use App\Policies\Acceso\UsuarioPolicy;
+use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
 use App\Services\Acceso\RegistroDenegaciones;
@@ -36,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurarAcceso();
+        $this->configurarPortafolio();
     }
 
     /**
@@ -67,5 +70,11 @@ class AppServiceProvider extends ServiceProvider
                 fn (HttpException $excepcion, Request $peticion) => $this->app->make(RegistroDenegaciones::class)->registrar($excepcion, $peticion),
             );
         }
+    }
+
+    /** Spec 003: Policies del área Portafolio (research D-14). */
+    private function configurarPortafolio(): void
+    {
+        Gate::policy(Proyecto::class, ProyectoPolicy::class);
     }
 }
