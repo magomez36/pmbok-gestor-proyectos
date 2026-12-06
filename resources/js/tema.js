@@ -66,6 +66,69 @@ export function colorDeToken(nombre, elemento = document.body) {
     return color;
 }
 
+/**
+ * Aplica `cambio` con una View Transition: el modo nuevo se abre en un círculo desde `boton` (--duracion-tema, 300 ms).
+ * - Sin soporte de View Transitions (o si falla), el cambio es inmediato y sin errores.
+ * - Con movimiento reducido, el CSS deja un fundido cruzado simple (app.css → "Cambio de tema").
+ * - No bloquea la interacción: mientras dura, el navegador pinta capturas y un clic llegaría a <html>; si eso pasa,
+ *   la transición termina al instante y el clic se reenvía al elemento que hay en ese punto.
+ */
+function conTransicion(boton, cambio) {
+    if (typeof document.startViewTransition !== 'function') {
+        cambio();
+        return;
+    }
+
+    let transicion;
+    try {
+        transicion = document.startViewTransition(cambio);
+    } catch {
+        cambio();
+        return;
+    }
+
+    const reenviarClic = (evento) => {
+        if (evento.target !== document.documentElement) {
+            return;
+        }
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        transicion.skipTransition();
+        transicion.finished.finally(() => {
+            const destino = document.elementFromPoint(evento.clientX, evento.clientY);
+            if (destino instanceof HTMLElement && destino !== document.documentElement) {
+                if (destino.matches('input, select, textarea')) {
+                    destino.focus();
+                }
+                destino.click();
+            }
+        });
+    };
+    document.addEventListener('click', reenviarClic, true);
+    transicion.finished.catch(() => {}).finally(() => document.removeEventListener('click', reenviarClic, true));
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const caja = boton.getBoundingClientRect();
+    const x = caja.left + caja.width / 2;
+    const y = caja.top + caja.height / 2;
+    const radio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    // --duracion-tema llega minificada (".3s") o tal cual ("300ms").
+    const valor = getComputedStyle(document.documentElement).getPropertyValue('--duracion-tema').trim();
+    const duracion = (valor.endsWith('ms') ? Number.parseFloat(valor) : Number.parseFloat(valor) * 1000) || 300;
+
+    transicion.ready
+        .then(() => {
+            document.documentElement.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },
+                { duration: duracion, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' },
+            );
+        })
+        .catch(() => {});
+}
+
 /** Modo que se ve en `elemento`: el de su panel con data-modo (catálogo) o, si no está en uno, el de la página. */
 function modoEn(elemento) {
     return elemento.closest('[data-modo]')?.dataset.modo ?? modoActual();
@@ -86,7 +149,8 @@ function rotular(botones) {
  * - Al pulsarlo se pasa al modo contrario del que se ve y se guarda la elección; si ese modo es el del sistema,
  *   se borra y la página vuelve a seguir al sistema. Una elección guardada no se borra porque el sistema cambie
  *   después (p. ej. el cambio automático de día a noche): solo se comprueba al pulsar.
- * El icono lo cambia el CSS; aquí solo se guarda la elección y se actualizan el aria-label y el title.
+ * El icono lo cambia el CSS; aquí se guarda la elección, se anima el cambio (conTransicion) y se actualizan el
+ * aria-label y el title.
  */
 export function iniciarBotonTema() {
     const botones = document.querySelectorAll('[data-boton-tema]');
@@ -108,7 +172,7 @@ export function iniciarBotonTema() {
             const delSistema = sistemaOscuro.matches ? 'dark' : 'light';
             const valor = destino === delSistema ? null : destino;
             guardar(valor);
-            aplicar(valor);
+            conTransicion(boton, () => aplicar(valor));
         });
     }
 }

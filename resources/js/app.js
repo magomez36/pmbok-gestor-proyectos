@@ -1,3 +1,4 @@
+import { iniciarCargaDeBotones } from './botones';
 import { iniciarBotonTema } from './tema';
 
 /*
@@ -28,3 +29,6 @@ if (!('commandForElement' in HTMLButtonElement.prototype)) {
 
 // Botón de tema del encabezado (sol / luna; por defecto sigue al sistema): resources/js/tema.js.
 iniciarBotonTema();
+
+// Estado "cargando" del botón que envía un formulario POST: resources/js/botones.js.
+iniciarCargaDeBotones();
