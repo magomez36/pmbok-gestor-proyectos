@@ -105,7 +105,8 @@ Documento **inmutable**: solo se inserta (research D-13).
 | `auditoria_ocurrido` | `ocurrido_en: -1` | lista sin filtros y rango de fechas |
 | `auditoria_actor` | `actor_id: 1, ocurrido_en: -1` | filtro por persona |
 | `auditoria_accion` | `accion: 1, ocurrido_en: -1` | filtro por acción y opciones del filtro (`distinct`) |
-| `auditoria_elemento` | `elemento_tipo: 1, elemento_id: 1, ocurrido_en: -1` | filtro por tipo de elemento e historial de un elemento |
+| `auditoria_tipo` | `elemento_tipo: 1, ocurrido_en: -1` | filtro por tipo de elemento (ordenado por fecha sin ordenar en memoria, research D-29) |
+| `auditoria_elemento` | `elemento_tipo: 1, elemento_id: 1, ocurrido_en: -1` | historial de un elemento concreto |
 | `auditoria_proyecto` | `proyecto_id: 1, ocurrido_en: -1` | auditoría de un proyecto (specs 003+) |
 
 ### Acciones que registra la 002
