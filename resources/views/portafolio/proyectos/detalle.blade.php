@@ -46,4 +46,6 @@
             <dd><x-ui.fecha :valor="$proyecto->created_at" formato="fecha" /></dd>
         </x-ui.datos>
     </x-ui.tarjeta>
+
+    @include('portafolio.proyectos._historial')
 @endsection

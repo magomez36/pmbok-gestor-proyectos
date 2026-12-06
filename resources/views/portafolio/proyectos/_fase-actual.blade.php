@@ -25,6 +25,48 @@
         @endcan
     @endif
 
+    <x-ui.tabla id="entregables-fase" :vacia="$estado->entregables === []"
+        :titulo="'Entregables de '.$proyecto->fase->etiqueta().': '.count($estado->entregables).', en el orden del catálogo'">
+        <x-slot:cabecera>
+            <th scope="col">Entregable</th>
+            <th scope="col">Dominios de desempeño</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Estado</th>
+        </x-slot:cabecera>
+
+        @foreach ($estado->entregables as $entregable)
+            <tr>
+                <th scope="row">{{ $entregable->definicion->nombre }}</th>
+                <td>{{ collect($entregable->definicion->dominios)->map(fn ($dominio) => $dominio->etiqueta())->implode(', ') }}</td>
+                <td>
+                    <x-ui.insignia :tipo="$entregable->definicion->obligatorio ? 'primario' : 'neutro'">{{ $entregable->definicion->obligatorio ? 'Obligatorio' : 'Opcional' }}</x-ui.insignia>
+                </td>
+                <td>
+                    @if ($entregable->completado)
+                        <x-ui.insignia tipo="exito">Completo</x-ui.insignia>
+                        <span class="block">
+                            <x-ui.fecha :valor="$entregable->registro->completado_en" /> · {{ $entregable->registro->completado_por['nombre'] ?? 'Sistema' }}
+                        </span>
+                        @if ($entregable->registro->comentario)
+                            <span class="block text-texto-secundario">{{ $entregable->registro->comentario }}</span>
+                        @endif
+                    @else
+                        <x-ui.insignia tipo="advertencia">Pendiente</x-ui.insignia>
+                        @if ($entregable->registro?->motivo_reapertura)
+                            <span class="block text-texto-secundario">Reabierto: {{ $entregable->registro->motivo_reapertura }}</span>
+                        @endif
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+
+        <x-slot:vacio>
+            <x-ui.estado-vacio titulo="Esta fase no tiene entregables activos.">
+                Puede pasar a la fase siguiente cuando su gerente registre la aprobación.
+            </x-ui.estado-vacio>
+        </x-slot:vacio>
+    </x-ui.tabla>
+
     @can('cambiarFase', $proyecto)
         @if ($estado->puedeAvanzar || $estado->puedeRetroceder)
             <x-slot:acciones>

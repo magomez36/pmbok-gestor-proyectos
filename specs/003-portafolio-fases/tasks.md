@@ -176,14 +176,14 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 
 ### Tests de la historia 4 (primero; deben fallar)
 
-- [ ] T059 [P] [US4] Tests del indicador en tests/Feature/Portafolio/ProgresoCicloTest.php: `pasosDelIndicador()` para cada fase y para un proyecto cerrado (estados y detalle de la actual; research D-20); el detalle, la edición, el formulario del paso y la confirmación del retroceso pintan `x-ui.progreso-fases` en `progreso-ciclo` con `aria-current="step"` en la fase actual y el resumen de qué falta (FR-023)
-- [ ] T060 [P] [US4] Tests del detalle en tests/Feature/Portafolio/DetalleProyectoTest.php: lista los entregables activos de la fase actual con nombre, dominios (etiquetas), obligatorio u opcional y estado (fecha con `x-ui.fecha` y responsable); el historial lista todas las transiciones de la más reciente a la más antigua con tipo, fases, aprobación registrada (fecha, nombre y rol; vacía en un retroceso), quién lo registró, cuándo y comentario o motivo (FR-021, FR-024)
+- [X] T059 [P] [US4] Tests del indicador en tests/Feature/Portafolio/ProgresoCicloTest.php: `pasosDelIndicador()` para cada fase y para un proyecto cerrado (estados y detalle de la actual; research D-20); el detalle, la edición, el formulario del paso y la confirmación del retroceso pintan `x-ui.progreso-fases` en `progreso-ciclo` con `aria-current="step"` en la fase actual y el resumen de qué falta (FR-023)
+- [X] T060 [P] [US4] Tests del detalle en tests/Feature/Portafolio/DetalleProyectoTest.php: lista los entregables activos de la fase actual con nombre, dominios (etiquetas), obligatorio u opcional y estado (fecha con `x-ui.fecha` y responsable); el historial lista todas las transiciones de la más reciente a la más antigua con tipo, fases, aprobación registrada (fecha, nombre y rol; vacía en un retroceso), quién lo registró, cuándo y comentario o motivo (FR-021, FR-024)
 
 ### Implementación de la historia 4
 
-- [ ] T061 [US4] Añadir `MotorFases::pasosDelIndicador()` y crear resources/views/portafolio/partes/progreso-ciclo.blade.php (`@inject` + `x-ui.progreso-fases`, research D-20); incluirla en `@section('progreso-ciclo')` de detalle, editar, avanzar y retroceder
-- [ ] T062 [US4] Completar resources/views/portafolio/proyectos/detalle.blade.php: tarjeta "Fase actual" con los entregables (`x-ui.tabla`, `x-ui.insignia`) y sección "Historial de fases" (`x-ui.tabla` con estado vacío)
-- [ ] T063 [US4] Punto de control: T059-T060 en verde
+- [X] T061 [US4] Añadir `MotorFases::pasosDelIndicador()` y crear resources/views/portafolio/partes/progreso-ciclo.blade.php (`@inject` + `x-ui.progreso-fases`, research D-20); incluirla en `@section('progreso-ciclo')` de detalle, editar, avanzar y retroceder
+- [X] T062 [US4] Completar resources/views/portafolio/proyectos/detalle.blade.php: tarjeta "Fase actual" con los entregables (`x-ui.tabla`, `x-ui.insignia`) y sección "Historial de fases" (`x-ui.tabla` con estado vacío)
+- [X] T063 [US4] Punto de control: T059-T060 en verde
 
 **Commit sugerido**: `feat(spec-003): indicador de progreso del ciclo de vida, entregables e historial en el detalle`
 
