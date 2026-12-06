@@ -2,7 +2,7 @@
 
 Guía de uso de los tokens y componentes con los que se construyen **todas** las pantallas de la aplicación (`prompt.md` §5: sistema de diseño consistente, WCAG 2.2 AA, responsive en escritorio y tableta e interfaz en español). Sirve para las personas y para cualquier agente de IA: si una pantalla necesita algo, primero se busca aquí.
 
-- **Catálogo vivo:** `/sistema-de-diseno` (con sesión iniciada), con cada componente y sus estados: errores, vacío, paginación, diálogo de confirmación y progreso de fases.
+- **Catálogo vivo:** `/sistema-de-diseno` (con sesión iniciada), con cada componente y sus estados (errores, vacío, paginación, diálogo de confirmación y progreso de fases) **en modo claro y en modo oscuro a la vez**.
 - **Código:** tokens en [`resources/css/app.css`](../resources/css/app.css), componentes en [`resources/views/components/`](../resources/views/components/) (`formulario/` y `ui/`) y layout en [`resources/views/layouts/app.blade.php`](../resources/views/layouts/app.blade.php).
 - **Reglas obligatorias:** en [`AGENTS.md`](../AGENTS.md) → "Sistema de diseño".
 
@@ -10,23 +10,26 @@ Guía de uso de los tokens y componentes con los que se construyen **todas** las
 
 1. [Reglas en una línea](#reglas-en-una-línea)
 2. [Tokens](#tokens): color, tipografía, espaciado, anchos, radios y sombras
-3. [Estructura de una pantalla](#estructura-de-una-pantalla) y [layout](#layout)
-4. Formularios: [botón](#botón), [formulario y acciones](#formulario-y-acciones), [campo](#campo), [selección](#selección), [opciones](#opciones), [fecha](#fecha), [área de texto](#área-de-texto), [resumen de errores](#resumen-de-errores), [error en línea](#error-en-línea)
-5. Contenido: [encabezado de página](#encabezado-de-página), [migas de pan](#migas-de-pan), [tarjeta](#tarjeta), [datos](#datos), [indicadores](#indicadores), [enlace](#enlace)
-6. Listados: [barra de filtros](#barra-de-filtros), [tabla](#tabla), [estado vacío](#estado-vacío), [paginación](#paginación)
-7. Estados: [alerta](#alerta), [insignia](#insignia), [semáforo](#semáforo)
-8. [Confirmación de acciones destructivas](#confirmación-de-acciones-destructivas)
-9. [Progreso de fases](#progreso-de-fases)
-10. [Check del CI](#check-del-ci)
-11. [Cómo verificar la accesibilidad](#cómo-verificar-la-accesibilidad)
-12. [Cambiar o añadir un componente](#cambiar-o-añadir-un-componente)
+3. [Modo oscuro](#modo-oscuro), con la nota para los gráficos de los CMI
+4. [Estructura de una pantalla](#estructura-de-una-pantalla), [layout](#layout) y [pantalla de inicio](#pantalla-de-inicio-bienvenida-y-accesos-rápidos)
+5. Formularios: [botón](#botón), [formulario y acciones](#formulario-y-acciones), [campo](#campo), [selección](#selección), [opciones](#opciones), [fecha](#fecha), [área de texto](#área-de-texto), [resumen de errores](#resumen-de-errores), [error en línea](#error-en-línea)
+6. Contenido: [encabezado de página](#encabezado-de-página), [migas de pan](#migas-de-pan), [tarjeta](#tarjeta), [datos](#datos), [indicadores](#indicadores), [fechas visibles](#fechas-visibles), [enlace](#enlace), [icono](#icono)
+7. Listados: [barra de filtros](#barra-de-filtros), [tabla](#tabla), [estado vacío](#estado-vacío), [paginación](#paginación)
+8. Estados: [alerta](#alerta), [insignia](#insignia), [semáforo](#semáforo)
+9. [Confirmación de acciones destructivas](#confirmación-de-acciones-destructivas)
+10. [Progreso de fases](#progreso-de-fases)
+11. [Check del CI](#check-del-ci)
+12. [Cómo verificar la accesibilidad](#cómo-verificar-la-accesibilidad)
+13. [Cambiar o añadir un componente](#cambiar-o-añadir-un-componente)
 
 ## Reglas en una línea
 
 - Construye las pantallas **solo** con los componentes `x-formulario.*` y `x-ui.*` y las clases de los tokens.
 - **Nunca** escribas colores: ni `#1d4ed8`, ni `rgb()`, ni `bg-blue-700`, ni `text-white`. Usa `bg-primario`, `text-error`, `text-texto-invertido`… La paleta por defecto de Tailwind **no existe** en este proyecto (`--color-*: initial`) y el CI falla si aparece en una vista.
 - No añadas CSS propio en una vista (`<style>`, `style="…"` con colores). Si falta algo, se propone un componente o un token en un PR propio.
-- Un solo `<h1>` por página: el de `x-ui.encabezado-pagina`.
+- Un solo `<h1>` por página: el de `x-ui.encabezado-pagina` (en la pantalla de inicio, el de `x-ui.bienvenida`).
+- **Modo oscuro sin hacer nada:** los tokens cambian solos. Nada de `dark:`, `prefers-color-scheme` ni colores distintos por modo en las vistas.
+- **Fechas** siempre con `x-ui.fecha` (zona de presentación), nunca con `->timezone()->format()`.
 - Todo control tiene una etiqueta visible; todo error se muestra en línea, junto al campo, y en el resumen del principio.
 - El estado nunca se expresa solo con color: siempre hay texto, forma o icono.
 - Las acciones destructivas siempre pasan por `x-ui.confirmacion`.
@@ -35,36 +38,38 @@ Guía de uso de los tokens y componentes con los que se construyen **todas** las
 
 ### Color
 
-Nombres semánticos: dicen **para qué** sirve el color, no cuál es. Cada token genera las utilidades de Tailwind habituales: `bg-…`, `text-…`, `border-…`, `outline-…`, `ring-…`, `fill-…`, `stroke-…`, `accent-…`.
+Nombres semánticos: dicen **para qué** sirve el color, no cuál es. Cada token genera las utilidades de Tailwind habituales: `bg-…`, `text-…`, `border-…`, `outline-…`, `ring-…`, `fill-…`, `stroke-…`, `accent-…`. **Cada token tiene un valor claro y otro oscuro**: la misma clase (`bg-superficie`) pinta uno u otro según el [modo](#modo-oscuro).
 
-| Token | Valor | Para qué | Contraste comprobado |
-|---|---|---|---|
-| `fondo` | `#f8fafc` | Fondo de la página | — |
-| `superficie` | `#ffffff` | Tarjetas, tablas, campos, diálogos | — |
-| `superficie-alterna` | `#f1f5f9` | Cabecera de tabla, zonas secundarias | — |
-| `borde` | `#cbd5e1` | Separadores y bordes decorativos (no delimitan controles) | — |
-| `borde-control` | `#64748b` | Borde de campos y botones secundarios | 4,76:1 sobre superficie (≥ 3:1) |
-| `texto` | `#0f172a` | Texto principal | 17:1 sobre fondo |
-| `texto-secundario` | `#334155` | Ayudas, descripciones, metadatos | 9,9:1 sobre fondo |
-| `texto-invertido` | `#ffffff` | Texto sobre `primario` y `error` | 6,7:1 y 6,5:1 |
-| `primario` | `#1d4ed8` | Botón primario, elemento activo | 6,7:1 con texto-invertido |
-| `primario-hover` | `#1e40af` | Botón primario al pasar el ratón | 8,7:1 |
-| `primario-suave` | `#eff6ff` | Fondo de lo seleccionado | `primario` encima: 6,2:1 |
-| `enlace` | `#1e40af` | Enlaces | 8,7:1 sobre superficie |
-| `foco` | `#1d4ed8` | Anillo de foco | 6,7:1 sobre superficie (≥ 3:1) |
-| `exito` / `exito-suave` | `#166534` / `#f0fdf4` | Correcto, activo | 6,8:1 |
-| `advertencia` / `advertencia-suave` | `#92400e` / `#fffbeb` | Atención | 6,8:1 |
-| `error` / `error-suave` / `error-hover` | `#b91c1c` / `#fef2f2` / `#991b1b` | Error, peligro, botón de peligro | 5,9:1; 6,5:1 con texto-invertido |
-| `informacion` / `informacion-suave` | `#075985` / `#f0f9ff` | Información | 7,1:1 |
-| `semaforo-verde` · `-suave` · `-texto` | `#15803d` · `#dcfce7` · `#14532d` | CMI: dentro del plan | relleno 5,0:1; texto 8,3:1 |
-| `semaforo-amarillo` · `-suave` · `-texto` | `#a16207` · `#fef9c3` · `#713f12` | CMI: en riesgo | relleno 4,9:1; texto 8,1:1 |
-| `semaforo-rojo` · `-suave` · `-texto` | `#b91c1c` · `#fee2e2` · `#7f1d1d` | CMI: fuera del plan | relleno 6,5:1; texto 8,2:1 |
+| Token | Claro | Oscuro | Para qué | Contraste más bajo (claro · oscuro) |
+|---|---|---|---|---|
+| `fondo` | `#f8fafc` | `#0b1120` | Fondo de la página | — |
+| `superficie` | `#ffffff` | `#151e2f` | Tarjetas, tablas, campos, diálogos | — |
+| `superficie-alterna` | `#f1f5f9` | `#1e293b` | Cabecera de tabla, zonas secundarias | — |
+| `borde` | `#cbd5e1` | `#334155` | Separadores y bordes decorativos (no delimitan controles) | — |
+| `borde-control` | `#64748b` | `#8291a7` | Borde de campos y botones secundarios | 4,3:1 · 4,6:1 (mínimo 3:1) |
+| `texto` | `#0f172a` | `#f1f5f9` | Texto principal | 16,3:1 · 13,4:1 |
+| `texto-secundario` | `#334155` | `#cbd5e1` | Ayudas, descripciones, metadatos | 9,5:1 · 9,9:1 |
+| `texto-invertido` | `#ffffff` | `#0b1120` | Texto sobre `primario` y `error` | 6,5:1 · 6,8:1 |
+| `primario` | `#1d4ed8` | `#8ab4f8` | Botón primario, elemento activo | 6,1:1 · 6,8:1 |
+| `primario-hover` | `#1e40af` | `#aecbfa` | Botón primario al pasar el ratón | con texto-invertido, ≥ 6,5:1 |
+| `primario-suave` | `#eff6ff` | `#172a4d` | Fondo de lo seleccionado | — |
+| `enlace` | `#1e40af` | `#93c5fd` | Enlaces | 8,0:1 · 7,9:1 |
+| `foco` | `#1d4ed8` | `#93c5fd` | Anillo de foco | 6,1:1 · 8,1:1 (mínimo 3:1) |
+| `exito` / `exito-suave` | `#166534` / `#f0fdf4` | `#4ade80` / `#0d2818` | Correcto, activo | 6,5:1 · 8,4:1 |
+| `advertencia` / `advertencia-suave` | `#92400e` / `#fffbeb` | `#fbbf24` / `#2a1f08` | Atención | 6,5:1 · 8,8:1 |
+| `error` / `error-suave` / `error-hover` | `#b91c1c` / `#fef2f2` / `#991b1b` | `#f87171` / `#2f1417` / `#fca5a5` | Error, peligro, botón de peligro | 5,9:1 · 5,3:1 |
+| `informacion` / `informacion-suave` | `#075985` / `#f0f9ff` | `#38bdf8` / `#0b2638` | Información | 6,9:1 · 6,8:1 |
+| `semaforo-verde` · `-suave` · `-texto` | `#15803d` · `#dcfce7` · `#14532d` | `#22c55e` · `#0f2e1c` · `#86efac` | CMI: dentro del plan | relleno 4,6:1, texto 8,3:1 · relleno 6,4:1, texto 10,5:1 |
+| `semaforo-amarillo` · `-suave` · `-texto` | `#a16207` · `#fef9c3` · `#713f12` | `#eab308` · `#2e2506` · `#fde047` | CMI: en riesgo | relleno 4,5:1, texto 8,1:1 · relleno 7,6:1, texto 11,5:1 |
+| `semaforo-rojo` · `-suave` · `-texto` | `#b91c1c` · `#fee2e2` · `#7f1d1d` | `#f87171` · `#3a1619` · `#fca5a5` | CMI: fuera del plan | relleno 5,3:1, texto 8,2:1 · relleno 5,3:1, texto 8,5:1 |
+
+"Contraste más bajo" es el peor caso de cada token sobre los fondos donde se usa (`fondo`, `superficie`, `superficie-alterna` y su fondo suave). El test [`ModoOscuroTest`](../tests/Feature/Diseno/ModoOscuroTest.php) lee los valores de `app.css` y comprueba **61 parejas en cada modo** (texto ≥ 4,5:1; bordes de control, foco y rellenos de semáforo ≥ 3:1): un cambio de token que rompa AA hace fallar el CI.
 
 Cómo se combinan:
 
 - **Semánticos:** el color fuerte (`text-error`, `border-error`) para texto, borde e icono; el suave (`bg-error-suave`) de fondo. El texto fuerte cumple 4,5:1 sobre su fondo suave.
-- **Semáforo:** el relleno (`bg-semaforo-verde`, `fill-semaforo-verde` en un gráfico) cumple 3:1 sobre `superficie`, que es lo que exige WCAG 1.4.11 a los elementos gráficos. Para texto sobre el fondo suave usa `text-semaforo-verde-texto`. En la interfaz normal usa el componente [`x-ui.semaforo`](#semáforo).
-- **Gráficos de los CMI (specs 005 y 010):** las series usan `primario`, los semáforos y `texto-secundario`. Si hacen falta más colores para series, se proponen como tokens en un PR propio con su contraste comprobado. Las librerías de gráficos leen los tokens con `getComputedStyle(document.documentElement).getPropertyValue('--color-primario')`.
+- **Semáforo:** el relleno (`bg-semaforo-verde`, `fill-semaforo-verde` en un gráfico) cumple 3:1 sobre las superficies, que es lo que exige WCAG 1.4.11 a los elementos gráficos. Para texto sobre el fondo suave usa `text-semaforo-verde-texto`. En la interfaz normal usa el componente [`x-ui.semaforo`](#semáforo).
+- **Gráficos de los CMI (specs 005 y 010):** ver [Modo oscuro → gráficos](#gráficos-de-los-cmi-specs-005-y-010).
 
 ### Tipografía
 
@@ -96,6 +101,41 @@ Pesos: `font-bold` para el `<h1>`, `font-semibold` para títulos y `font-medium`
 | Anchos máximos | `max-w-contenido` (80 rem), `max-w-lectura` (45 rem), `max-w-formulario` (36 rem), `max-w-acceso` (28 rem) | Página, textos largos, formularios de una columna, pantallas de acceso. |
 | Radios | `rounded-control`, `rounded-tarjeta`, `rounded-insignia` | Botones y campos; tarjetas, tablas y alertas; insignias. Los radios por defecto de Tailwind (`rounded-md`…) no existen. |
 | Sombras | `shadow-tarjeta`, `shadow-dialogo` | Tarjetas y tablas; diálogos. Las sombras por defecto no existen. |
+
+## Modo oscuro
+
+**Las specs no hacen nada especial para el modo oscuro: basta con usar los tokens.** Cada token tiene un valor claro y otro oscuro (`light-dark()` en `app.css`), así que `bg-superficie text-texto` ya se ve bien en los dos modos. No uses la variante `dark:` de Tailwind, `@media (prefers-color-scheme)` ni colores distintos por modo en una vista.
+
+Cómo funciona (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"):
+
+- **Por defecto sigue al sistema operativo.** `<meta name="color-scheme" content="light dark">` y `color-scheme: light dark` en `:root`; los controles nativos (selector de fecha, barras de desplazamiento, casillas) también cambian.
+- **Selector "Tema" en el encabezado** (`x-ui.selector-tema`, lo pinta el layout también sin sesión): *Sistema (claro/oscuro)*, *Claro* u *Oscuro*. Es un `<select>` nativo con su etiqueta visible: se maneja con `Tab` y las flechas. Guarda `light` o `dark` en `localStorage` (`esquema-color`) y vuelve a seguir al sistema al elegir *Sistema*. Si otra pestaña cambia el tema, esta lo sigue.
+- **Sin parpadeo:** el parcial `layouts/partes/esquema-color` (en el `<head>` del layout y de la página 500, antes del CSS) aplica la elección guardada antes de pintar. Sin JavaScript el selector no aparece y la página sigue al sistema operativo.
+- **Navegadores antiguos:** Tailwind compila `light-dark()` con Lightning CSS en variables que funcionan aunque el navegador no lo soporte (siguen `prefers-color-scheme` y el selector).
+- **Un trozo de página en un modo fijo:** `data-modo="claro"` o `data-modo="oscuro"` en un contenedor (lo usa el catálogo para enseñar los dos modos). No lo necesitan las pantallas normales.
+
+### Gráficos de los CMI (specs 005 y 010)
+
+**Las gráficas toman sus colores de los tokens, nunca de valores escritos en el código**: así cumplen el contraste comprobado y cambian con el modo.
+
+- Series: `primario`, `texto-secundario` y los semáforos (`semaforo-verde`, `semaforo-amarillo`, `semaforo-rojo`); ejes, rejilla y etiquetas: `borde`, `texto-secundario` y `texto`; fondo: `superficie`. Si hacen falta más colores para series, se proponen como tokens en un PR propio con su contraste en los dos modos.
+- En JavaScript, `colorDeToken()` de [`resources/js/tema.js`](../resources/js/tema.js) devuelve el color ya resuelto para el modo activo (`rgb(…)`, válido para cualquier librería). No leas `--color-…` con `getPropertyValue()`: devuelve la expresión sin resolver.
+- Repinta la gráfica cuando cambie el modo: el `document` emite el evento `tema:cambio` (al usar el selector o al cambiar el sistema operativo).
+- El color nunca es lo único que distingue una serie o un estado: leyenda, etiquetas de datos o la forma del semáforo (● ▲ ■).
+
+```js
+import { colorDeToken } from './tema';
+
+function opciones(contenedor) {
+    return {
+        colores: ['primario', 'semaforo-verde', 'semaforo-amarillo', 'semaforo-rojo'].map((token) => colorDeToken(token, contenedor)),
+        texto: colorDeToken('texto-secundario', contenedor),
+        rejilla: colorDeToken('borde', contenedor),
+    };
+}
+
+document.addEventListener('tema:cambio', () => grafica.actualizar(opciones(contenedor)));
+```
 
 ## Estructura de una pantalla
 
@@ -133,7 +173,7 @@ El `<main>` del layout apila los bloques con `gap-bloque`: no hace falta poner m
 
 `layouts/app.blade.php` pinta:
 
-- Cabecera con el nombre de la aplicación, la persona con sesión y su **rol**, y el botón "Cerrar sesión".
+- Cabecera con el nombre de la aplicación, el selector de **tema** (Claro / Oscuro / Sistema), la persona con sesión y su **rol**, y el botón "Cerrar sesión".
 - Menú principal (`<nav aria-label="Principal">`): el enlace activo lleva `aria-current="page"`, negrita y una barra inferior. El menú se reparte en varias líneas si no cabe (tableta).
 - Hueco del **indicador de progreso del ciclo de vida** (`@section('progreso-ciclo')`), debajo de la cabecera y solo si la vista lo rellena (spec 003).
 - Contenido con ancho máximo `max-w-contenido` y la zona de avisos de sesión (`session('status')`), que se anuncia a los lectores de pantalla sin mover el foco.
@@ -150,6 +190,36 @@ Cada spec añade sus enlaces al menú, con su `@can`, desde cualquier vista que 
 ```
 
 > Los enlaces fijos del menú (Inicio, Usuarios, Bitácora) están en el layout. Para añadir uno permanente al layout, acuérdalo con su responsable (fila 002 de `AGENTS.md`).
+
+## Pantalla de inicio: bienvenida y accesos rápidos
+
+La pantalla de inicio (`/`, un panel por rol) es la única que empieza por `x-ui.bienvenida` en lugar de `x-ui.encabezado-pagina`. Debajo, los accesos rápidos de su rol y las secciones del rol con su estado vacío mientras no tengan datos.
+
+### Bienvenida
+
+`x-ui.bienvenida` · el nombre de la sección, el saludo con el nombre (el `<h1>`), el rol, la fecha de hoy en la zona de presentación y una frase de qué se puede hacer (slot). `nivel` cambia el nivel del encabezado (solo para el catálogo).
+
+```blade
+<x-ui.bienvenida seccion="Mis proyectos" :nombre="auth()->user()->name" :rol="auth()->user()->rol->etiqueta()">
+    Aquí tendrás tus proyectos asignados y su avance por fases, desde el inicio hasta el cierre.
+</x-ui.bienvenida>
+```
+
+### Accesos rápidos
+
+`x-ui.accesos-rapidos` + `x-ui.acceso-rapido` · rejilla de tarjetas (5 por fila en escritorio, 3 en tableta) dentro de una sección con su `<h2>`. Toda la tarjeta lleva al destino: el enlace del título se estira sobre ella y el anillo de foco se dibuja en la tarjeta (Modern Web Guidance, "card"). Sin `href`, es algo que llegará más adelante: tarjeta gris, sin enlace, con la insignia "Próximamente". `icono`: un nombre de [`x-ui.icono`](#icono).
+
+```blade
+<section aria-labelledby="titulo-accesos" class="flex flex-col gap-4">
+    <h2 id="titulo-accesos" class="text-titulo-seccion font-semibold text-texto">Accesos rápidos</h2>
+    <x-ui.accesos-rapidos>
+        <x-ui.acceso-rapido titulo="Usuarios" icono="usuarios" :href="route('usuarios.index')">Crea cuentas, asigna roles y desactiva accesos.</x-ui.acceso-rapido>
+        <x-ui.acceso-rapido titulo="Portafolio" icono="portafolio">Crearás proyectos y les asignarás un gerente.</x-ui.acceso-rapido>
+    </x-ui.accesos-rapidos>
+</section>
+```
+
+Cuando la spec 003 o la 005 lleguen, cambian su tarjeta "Próximamente" por una con `href` y sustituyen el estado vacío de su sección por el contenido real.
 
 ## Formularios
 
@@ -240,7 +310,7 @@ Acepta un enum respaldado como `value`. No envíes el formulario al cambiar la o
 
 ### Opciones
 
-`x-formulario.opciones` · de **2 a 5 opciones exclusivas**, visibles como radios dentro de un `fieldset` con `legend`. `opciones`: `valor => [etiqueta, descripción]`.
+`x-formulario.opciones` · de **2 a 5 opciones exclusivas**, visibles como radios dentro de un `fieldset` con `legend`. `opciones`: `valor => [etiqueta, descripción]`. `id` cambia el id del grupo (`campo-{name}`), como en los demás controles.
 
 ```blade
 <x-formulario.opciones name="enfoque" legend="Enfoque de desarrollo" requerido :opciones="[
@@ -252,7 +322,7 @@ Acepta un enum respaldado como `value`. No envíes el formulario al cambiar la o
 
 ### Fecha
 
-`x-formulario.fecha` · selector nativo del navegador; envía `AAAA-MM-DD` y lo muestra en el formato local. Acepta un `Carbon` o un texto como `value`. `min` y `max` limitan el selector, pero la validación de verdad es la del Form Request.
+`x-formulario.fecha` · campo para **escribir** una fecha (para **mostrar** una, [`x-ui.fecha`](#fechas-visibles)). Selector nativo del navegador; envía `AAAA-MM-DD` y lo muestra en el formato local. Acepta un `Carbon` o un texto como `value`. `min` y `max` limitan el selector, pero la validación de verdad es la del Form Request.
 
 ```blade
 <x-formulario.fecha name="inicio" label="Fecha de inicio" :value="$proyecto?->inicio" min="2026-01-01" requerido />
@@ -301,7 +371,7 @@ Usa el id `campo-{clave}` para que el resumen de errores lo enlace. `x-formulari
 
 ### Migas de pan
 
-`x-ui.migas` · `items`: lista de `[texto, url]`; el último es la página actual (si no tiene url, apunta a la actual). Normalmente se pasan con `:migas` al encabezado. Úsalas en cuanto la pantalla esté a más de un nivel del menú.
+`x-ui.migas` · `items`: lista de `[texto, url]`; el último es la página actual (si no tiene url, apunta a la actual). Normalmente se pasan con `:migas` al encabezado. `etiqueta` cambia el nombre de la región ("Migas de pan") si hay dos en la página. Úsalas en cuanto la pantalla esté a más de un nivel del menú.
 
 ```blade
 <x-ui.migas :items="[['Usuarios', route('usuarios.index')], [$usuario->name, route('usuarios.edit', $usuario)], ['Desactivar']]" />
@@ -348,6 +418,17 @@ Usa el id `campo-{clave}` para que el resumen de errores lo enlace. `x-formulari
 
 Las cifras se formatean en español (coma decimal): `Number::format($cpi, precision: 2, locale: 'es')`.
 
+### Fechas visibles
+
+`x-ui.fecha` · **toda fecha que se muestra pasa por aquí.** Las fechas se guardan en UTC (`app.timezone`, que no se cambia) y se muestran en la zona de presentación (`app.display_timezone`, Guayaquil) con el helper `App\Support\Fechas`. Pinta un `<time>` con su valor máquina. `formato`: `fecha` (05/12/2026), `fecha-hora` (05/12/2026 22:30, por defecto), `fecha-hora-segundos` o `larga` (Sábado, 5 de diciembre de 2026). `vacio`: el texto si no hay fecha.
+
+```blade
+<td><x-ui.fecha :valor="$usuario->ultimo_acceso_en" vacio="Nunca" /></td>
+<dd><x-ui.fecha :valor="$registro->ocurrido_en" formato="fecha-hora-segundos" /></dd>
+```
+
+Fuera de un `<time>` (un texto oculto, un correo): `Fechas::formatear($fecha, 'fecha')`. Para "hoy" o "ahora" de la persona: `Fechas::ahora()`, no `now()` (a las 21:00 en Guayaquil ya es mañana en UTC). Las fechas que escribe la persona (filtros, formularios) se interpretan en `Fechas::zona()`.
+
 ### Enlace
 
 `x-ui.enlace` · enlace de texto, siempre subrayado (no depende solo del color). Para un enlace con aspecto de botón, `x-formulario.boton` con `href`.
@@ -357,6 +438,14 @@ Las cifras se formatean en español (coma decimal): `Number::format($cpi, precis
 ```
 
 Si el texto se repite en una lista ("Editar", "Ver detalle"), complétalo para lectores de pantalla: `Editar<span class="sr-only"> a {{ $usuario->name }}</span>`.
+
+### Icono
+
+`x-ui.icono` · trazo decorativo de 24 × 24 en el color del texto (`currentColor`), oculto a los lectores de pantalla: siempre acompaña a un texto. Nombres: `usuarios`, `bitacora`, `estado`, `portafolio`, `cuadro-de-mando`, `proyectos`. Un icono nuevo se añade al componente en un PR del sistema de diseño.
+
+```blade
+<x-ui.icono nombre="portafolio" class="size-5 text-primario" />
+```
 
 ## Listados
 
@@ -430,7 +519,7 @@ El controlador pagina con `->withQueryString()` para conservar los filtros, y va
 
 ### Paginación
 
-`x-ui.paginacion` · recibe un `LengthAwarePaginator` (`->paginate()`). Muestra "Página X de Y · del A al B de N", Anterior/Siguiente, la primera, la última y las vecinas de la actual (`aria-current="page"`). No pinta nada si hay una sola página. **No uses `$paginador->links()`**: su vista usa la paleta por defecto de Tailwind.
+`x-ui.paginacion` · recibe un `LengthAwarePaginator` (`->paginate()`). Muestra "Página X de Y · del A al B de N", Anterior/Siguiente, la primera, la última y las vecinas de la actual (`aria-current="page"`). No pinta nada si hay una sola página. **No uses `$paginador->links()`**: su vista usa la paleta por defecto de Tailwind. `etiqueta` cambia el nombre de la región ("Paginación") si hay dos en la página.
 
 ```blade
 <x-ui.paginacion :paginador="$usuarios" />
@@ -512,7 +601,7 @@ El servidor vuelve a autorizar y valida la acción: la confirmación es una ayud
 @endsection
 ```
 
-El paso actual lleva `aria-current="step"`; el estado se distingue por ✓, número, borde discontinuo y un texto oculto "(completada)", "(fase actual)", "(pendiente)".
+El paso actual lleva `aria-current="step"`; el estado se distingue por ✓, número, borde discontinuo y un texto oculto "(completada)", "(fase actual)", "(pendiente)". Se adapta al ancho de **su contenedor** (consulta `@container`): en fila desde 42 rem y en columna por debajo, así que también cabe en una columna estrecha.
 
 ## Check del CI
 
@@ -537,7 +626,7 @@ La salida dice `archivo:línea: motivo → fragmento`. Además, como la paleta p
 
 Antes de pedir revisión de una pantalla nueva o cambiada (Definición de Terminado: "sin regresiones de accesibilidad"):
 
-1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas.
+1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas. **En los dos modos**: cambia el selector "Tema" del encabezado a Claro y a Oscuro (o emula `prefers-color-scheme` en las herramientas de desarrollo, pestaña *Rendering*).
 2. **Teclado**, sin ratón: `Tab` y `Mayús+Tab` recorren todo en orden lógico y el foco se ve siempre; los formularios se completan y envían con el teclado; los radios cambian con las flechas; Esc cierra el diálogo y el foco vuelve al botón que lo abrió.
 3. **Tamaños**: escritorio (1440 px) y tableta (768 px) con las herramientas de desarrollo; nada se sale de la pantalla en horizontal (las tablas se desplazan dentro de su región).
 4. **Zoom al 200 %** y tamaño de letra grande del navegador: el contenido se reordena sin cortarse.
@@ -545,5 +634,5 @@ Antes de pedir revisión de una pantalla nueva o cambiada (Definición de Termin
 ## Cambiar o añadir un componente
 
 - Un componente o token **nuevo o modificado** va en un **PR propio** (rama `chore/sistema-de-diseno-…`), no dentro de una spec, y lo revisa el responsable del sistema de diseño (Manuel).
-- El PR incluye: el componente con su comentario de uso, tests en `tests/Feature/Diseno/ComponentesTest.php`, el ejemplo en el catálogo (`resources/views/diseno/catalogo.blade.php`), su sección en esta guía y, si es un color, el contraste comprobado.
+- El PR incluye: el componente con su comentario de uso, tests en `tests/Feature/Diseno/ComponentesTest.php`, el ejemplo en el catálogo en los dos modos (`resources/views/diseno/catalogo.blade.php`), su sección en esta guía y, si es un color, su valor claro y oscuro con las parejas añadidas a `ModoOscuroTest`.
 - Mientras tanto, la spec que lo necesita usa los componentes existentes o deja la pantalla con lo más parecido y lo indica en su PR.
