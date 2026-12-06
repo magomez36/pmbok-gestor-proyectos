@@ -226,6 +226,7 @@
         <div class="grid gap-4 xl:grid-cols-2">
             @foreach ($modos as $modo => $nombreModo)
                 @php($s = $modo === 'claro' ? '' : '-oscuro')
+                @php($sufijo = $modo === 'claro' ? '' : ' (modo oscuro)')
                 <div data-modo="{{ $modo }}" class="{{ $panel }}">
                     <h3 class="{{ $tituloPanel }}">{{ $nombreModo }}</h3>
                     <x-ui.indicadores>
@@ -233,7 +234,7 @@
                         <x-ui.indicador etiqueta="Índice de desempeño del cronograma (SPI)" valor="0,92"><x-ui.semaforo estado="amarillo">En riesgo</x-ui.semaforo></x-ui.indicador>
                         <x-ui.indicador etiqueta="Proyectos activos" valor="7" />
                     </x-ui.indicadores>
-                    <x-ui.tarjeta titulo="Ficha del proyecto" :id="'titulo-ficha'.$s" nivel="4">
+                    <x-ui.tarjeta :titulo="'Ficha del proyecto'.$sufijo" :id="'titulo-ficha'.$s" nivel="4">
                         <x-ui.datos>
                             <dt>Gerente</dt>
                             <dd>Carlos Ruiz</dd>
@@ -296,7 +297,7 @@
                         <x-formulario.fecha name="desde" :id="'campo-desde'.$s" label="Desde (fecha)" :value="$filtros['desde'] ?? null" />
                     </x-ui.barra-filtros>
 
-                    <x-ui.tabla :id="'riesgos'.$s" :titulo="$paginador->total().' riesgos de ejemplo, ordenados por código (los filtros no se aplican: es una demostración)'">
+                    <x-ui.tabla :id="'riesgos'.$s" :titulo="$paginador->total().' riesgos de ejemplo'.$sufijo.', ordenados por código (los filtros no se aplican: es una demostración)'">
                         <x-slot:cabecera>
                             <th scope="col">Código</th>
                             <th scope="col">Nombre</th>
@@ -315,7 +316,7 @@
                     <x-ui.paginacion :paginador="$paginador" :etiqueta="'Paginación'.$sufijo" />
 
                     <h4 class="font-semibold text-texto">Estado vacío</h4>
-                    <x-ui.tabla :id="'vacia'.$s" titulo="0 lecciones aprendidas" :vacia="true">
+                    <x-ui.tabla :id="'vacia'.$s" :titulo="'0 lecciones aprendidas'.$sufijo" :vacia="true">
                         <x-slot:vacio>
                             <x-ui.estado-vacio titulo="Todavía no hay lecciones aprendidas.">
                                 Registra lo que el equipo aprendió en cada fase: estarán disponibles para los próximos proyectos.
