@@ -4,6 +4,7 @@ use App\Models\RegistroAuditoria;
 use App\Models\Rol;
 use App\Models\User;
 use App\Notifications\Acceso\EstablecerContrasena;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\TruncaMongo;
 
@@ -15,6 +16,7 @@ beforeEach(function () {
 });
 
 it('lista los usuarios en una tabla accesible con sus datos', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-03-15 15:00', 'UTC'));
     User::factory()->gerente()->create(['name' => 'Carlos Ruiz', 'email' => 'carlos@pmbok.local']);
 
     $html = $this->actingAs($this->superadmin)->get('/usuarios')->assertOk()->getContent();
@@ -25,6 +27,8 @@ it('lista los usuarios en una tabla accesible con sus datos', function () {
         ->and($html)->toContain('carlos@pmbok.local')
         ->and($html)->toContain('Gerente de proyecto')
         ->and($html)->toContain('Activo')
+        ->and($html)->toContain('Fecha de alta')
+        ->and($html)->toContain('15/03/2026')
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->toContain('<search')
         ->and($html)->toContain(route('usuarios.create'));
@@ -188,4 +192,16 @@ it('deja volver a entrar con su contraseña a un usuario reactivado', function (
 
     $this->post('/iniciar-sesion', ['email' => 'ana@pmbok.local', 'password' => 'Secreta-123'])->assertRedirect(url('/'));
     $this->assertAuthenticatedAs($usuario->fresh());
+});
+
+it('filtra el listado por rol y por estado desde la pantalla', function () {
+    User::factory()->gerente()->create(['name' => 'Carlos Ruiz', 'email' => 'carlos@pmbok.local']);
+    User::factory()->gerente()->create(['name' => 'Diego Paredes', 'email' => 'diego@pmbok.local', 'activo' => false]);
+    $this->actingAs($this->superadmin);
+
+    $this->get('/usuarios?rol=administrador&estado=activos')->assertOk()
+        ->assertSeeText('Carlos Ruiz')->assertDontSeeText('Diego Paredes')->assertDontSeeText($this->superadmin->email);
+
+    $this->get('/usuarios?estado=desactivados')->assertOk()
+        ->assertSeeText('Diego Paredes')->assertDontSeeText('Carlos Ruiz');
 });

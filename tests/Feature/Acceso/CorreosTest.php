@@ -39,5 +39,6 @@ it('redacta en español el correo para establecer la primera contraseña', funct
         ->and($html)->toContain('Gerente de proyecto')
         ->and($html)->toContain('60 minutos')
         ->and($html)->toContain('¿Olvidaste tu contraseña?')
+        ->and($html)->toContain('Si no esperabas este correo, ignóralo y avisa a la PMO.')
         ->and($html)->not->toContain('trouble clicking');
 });

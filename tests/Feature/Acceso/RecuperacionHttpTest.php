@@ -57,7 +57,8 @@ it('valida la contraseña nueva en español', function (array $datos, string $me
 })->with([
     'corta' => [['password' => 'corta', 'password_confirmation' => 'corta'], 'El campo contraseña debe tener al menos 8 caracteres.'],
     'sin confirmar' => [['password_confirmation' => 'Otra-12345'], 'La confirmación de contraseña no coincide.'],
-    'igual al correo' => [['password' => 'ana@pmbok.local', 'password_confirmation' => 'ana@pmbok.local'], 'Los campos contraseña y correo deben ser diferentes.'],
+    'igual al correo' => [['password' => 'ana@pmbok.local', 'password_confirmation' => 'ana@pmbok.local'], 'La contraseña no puede ser igual a tu correo.'],
+    'igual al correo con otras mayúsculas' => [['password' => 'Ana@PMBOK.local', 'password_confirmation' => 'Ana@PMBOK.local'], 'La contraseña no puede ser igual a tu correo.'],
 ]);
 
 it('cambia la contraseña, inicia sesión y avisa', function () {
