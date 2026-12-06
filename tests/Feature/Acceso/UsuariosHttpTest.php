@@ -177,3 +177,15 @@ it('muestra Usuarios en el menú solo al Superadmin', function () {
 
     $this->actingAs(User::factory()->gerente()->create())->get('/usuarios')->assertForbidden()->assertDontSee('href="'.route('usuarios.index').'"', false);
 });
+
+it('deja volver a entrar con su contraseña a un usuario reactivado', function () {
+    $usuario = User::factory()->gerente()->create(['email' => 'ana@pmbok.local', 'password' => 'Secreta-123']);
+    $this->actingAs($this->superadmin);
+    $this->post("/usuarios/{$usuario->getKey()}/desactivar");
+    $this->post("/usuarios/{$usuario->getKey()}/reactivar");
+    auth()->logout();
+    $this->flushSession();
+
+    $this->post('/iniciar-sesion', ['email' => 'ana@pmbok.local', 'password' => 'Secreta-123'])->assertRedirect(url('/'));
+    $this->assertAuthenticatedAs($usuario->fresh());
+});

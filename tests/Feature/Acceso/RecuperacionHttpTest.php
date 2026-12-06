@@ -89,3 +89,23 @@ it('lleva a la pantalla de inicio a quien ya tiene sesión', function () {
     $this->get('/recuperar-contrasena')->assertRedirect(url('/'));
     $this->get('/restablecer-contrasena/abc')->assertRedirect(url('/'));
 });
+
+it('cierra las otras sesiones abiertas de la cuenta al restablecer la contraseña', function () {
+    $usuario = User::factory()->create(['email' => 'ana@pmbok.local', 'password' => 'Antigua-123']);
+
+    // Sesión abierta en otro dispositivo, con el hash de la contraseña antigua.
+    $this->actingAs($usuario)->get('/')->assertOk();
+    $sesionAntigua = session()->all();
+
+    // Otra persona (la misma, desde el correo) restablece la contraseña.
+    auth()->logout();
+    $this->flushSession();
+    $token = Password::broker()->createToken($usuario);
+    $this->post('/restablecer-contrasena', ['token' => $token, 'email' => 'ana@pmbok.local', 'password' => 'Nueva-12345', 'password_confirmation' => 'Nueva-12345']);
+
+    // El otro dispositivo vuelve con su sesión antigua: queda fuera.
+    auth()->logout();
+    $this->flushSession();
+    $this->withSession($sesionAntigua)->actingAs($usuario->fresh())->get('/')->assertRedirect(route('login'));
+    $this->assertGuest();
+});
