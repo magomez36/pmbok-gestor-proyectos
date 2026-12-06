@@ -162,18 +162,18 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Tests de la historia 4 (primero; deben fallar)
 
-- [ ] T056 [P] [US4] Tests del servicio en tests/Feature/Acceso/RecuperacionContrasenaServiceTest.php: cuenta activa → `RestablecerContrasena` enviada (con `Notification::fake()`); cuenta inexistente o desactivada → nada enviado y misma respuesta; segunda petición antes de 60 s → aviso de espera para cualquier correo (exista o no); entrada `acceso.contrasena.enlace_solicitado` con `datos.enviado`; restablecer con token válido → contraseña cambiada, token borrado, `remember_token` nuevo, `acceso.contrasena.restablecida` con `password` protegido; token caducado (> 60 min), usado o manipulado → error; un segundo enlace invalida el primero (FR-007 a FR-010, FR-027, research D-10)
-- [ ] T057 [P] [US4] Tests HTTP en tests/Feature/Acceso/RecuperacionHttpTest.php: formularios con estructura accesible y `autocomplete` (`username`, `new-password`); política visible; contraseña < 8, sin confirmar o igual al correo → errores en línea; éxito → sesión iniciada y aviso; token inválido → mensaje y enlace a pedir otro; con sesión → redirige a `/` (contracts/rutas-http.md → "Recuperación y primera contraseña")
-- [ ] T058 [P] [US4] Test del contenido del correo en tests/Feature/Acceso/CorreosTest.php: asunto, saludo, enlace a `password.reset` con el correo, caducidad de 60 minutos y texto "si no lo pediste" en español, para `RestablecerContrasena` y `EstablecerContrasena` (FR-011)
+- [X] T056 [P] [US4] Tests del servicio en tests/Feature/Acceso/RecuperacionContrasenaServiceTest.php: cuenta activa → `RestablecerContrasena` enviada (con `Notification::fake()`); cuenta inexistente o desactivada → nada enviado y misma respuesta; segunda petición antes de 60 s → aviso de espera para cualquier correo (exista o no); entrada `acceso.contrasena.enlace_solicitado` con `datos.enviado`; restablecer con token válido → contraseña cambiada, token borrado, `remember_token` nuevo, `acceso.contrasena.restablecida` con `password` protegido; token caducado (> 60 min), usado o manipulado → error; un segundo enlace invalida el primero (FR-007 a FR-010, FR-027, research D-10)
+- [X] T057 [P] [US4] Tests HTTP en tests/Feature/Acceso/RecuperacionHttpTest.php: formularios con estructura accesible y `autocomplete` (`username`, `new-password`); política visible; contraseña < 8, sin confirmar o igual al correo → errores en línea; éxito → sesión iniciada y aviso; token inválido → mensaje y enlace a pedir otro; con sesión → redirige a `/` (contracts/rutas-http.md → "Recuperación y primera contraseña")
+- [X] T058 [P] [US4] Test del contenido del correo en tests/Feature/Acceso/CorreosTest.php: asunto, saludo, enlace a `password.reset` con el correo, caducidad de 60 minutos y texto "si no lo pediste" en español, para `RestablecerContrasena` y `EstablecerContrasena` (FR-011)
 
 ### Implementación de la historia 4
 
-- [ ] T059 [P] [US4] Crear la notificación app/Notifications/Acceso/RestablecerContrasena.php (contracts/rutas-http.md → "Correos")
-- [ ] T060 [US4] Implementar app/Services/Acceso/RecuperacionContrasenaService.php (`solicitarEnlace` con limitador por correo antes de buscar la cuenta; `restablecer` con el broker, contraseña y entrada de auditoría en una transacción, evento `PasswordReset` e inicio de sesión después del commit) (research D-10, D-14)
-- [ ] T061 [P] [US4] Crear app/Http/Requests/Acceso/SolicitarEnlaceRequest.php y app/Http/Requests/Acceso/RestablecerContrasenaRequest.php (`Password::min(8)`, `confirmed`, `different:email`; FR-009)
-- [ ] T062 [US4] Crear app/Http/Controllers/Acceso/RecuperacionController.php y app/Http/Controllers/Acceso/RestablecimientoController.php
-- [ ] T063 [US4] Crear las vistas resources/views/acceso/recuperacion/solicitar.blade.php y resources/views/acceso/recuperacion/restablecer.blade.php
-- [ ] T064 [US4] Registrar las rutas `password.request`, `password.email`, `password.reset` y `password.store` (`guest`) en routes/web/acceso.php y ejecutar T056-T058: deben pasar
+- [X] T059 [P] [US4] Crear la notificación app/Notifications/Acceso/RestablecerContrasena.php (contracts/rutas-http.md → "Correos")
+- [X] T060 [US4] Implementar app/Services/Acceso/RecuperacionContrasenaService.php (`solicitarEnlace` con limitador por correo antes de buscar la cuenta; `restablecer` con el broker, contraseña y entrada de auditoría en una transacción, evento `PasswordReset` e inicio de sesión después del commit) (research D-10, D-14)
+- [X] T061 [P] [US4] Crear app/Http/Requests/Acceso/SolicitarEnlaceRequest.php y app/Http/Requests/Acceso/RestablecerContrasenaRequest.php (`Password::min(8)`, `confirmed`, `different:email`; FR-009)
+- [X] T062 [US4] Crear app/Http/Controllers/Acceso/RecuperacionController.php y app/Http/Controllers/Acceso/RestablecimientoController.php
+- [X] T063 [US4] Crear las vistas resources/views/acceso/recuperacion/solicitar.blade.php y resources/views/acceso/recuperacion/restablecer.blade.php
+- [X] T064 [US4] Registrar las rutas `password.request`, `password.email`, `password.reset` y `password.store` (`guest`) en routes/web/acceso.php y ejecutar T056-T058: deben pasar
 
 **Punto de control**: la recuperación funciona con `Notification::fake()`; la prueba con Mailpit es de la fase B (T082).
 
