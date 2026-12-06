@@ -323,3 +323,58 @@ it('deja el hueco del progreso del ciclo de vida solo cuando una vista lo rellen
     expect($con)->toContain('Progreso del ciclo de vida')->toContain('aria-current="step"')
         ->and($sin)->not->toContain('Progreso del ciclo de vida');
 });
+
+describe('icono', function () {
+    it('es decorativo: oculto a los lectores de pantalla y en el color del texto', function () {
+        $html = pintar('<x-ui.icono nombre="usuarios" class="size-5" />');
+
+        expect($html)->toContain('aria-hidden="true"')
+            ->and($html)->toContain('focusable="false"')
+            ->and($html)->toContain('stroke="currentColor"')
+            ->and($html)->toContain('class="size-6 shrink-0 size-5"');
+    });
+
+    it('rechaza un icono que no existe', function () {
+        expect(fn () => pintar('<x-ui.icono nombre="cohete" />'))->toThrow(ViewException::class, 'Icono desconocido: cohete');
+    });
+});
+
+describe('bienvenida', function () {
+    it('saluda con el nombre en el encabezado, dice el rol y la fecha de hoy en la zona de presentación', function () {
+        Carbon::setTestNow(Carbon::parse('2026-12-06 03:00:00', 'UTC'));
+        config(['app.display_timezone' => 'America/Guayaquil']);
+
+        $html = pintar('<x-ui.bienvenida seccion="Panel de la PMO" nombre="Laura Méndez" rol="Superadmin">Gestiona las cuentas.</x-ui.bienvenida>');
+        Carbon::setTestNow();
+
+        expect($html)->toMatch('/<hgroup[^>]*>\s*<p[^>]*>Panel de la PMO<\/p>\s*<h1[^>]*>Hola, Laura Méndez<\/h1>/')
+            ->and($html)->toMatch('/<span class="sr-only">Rol: <\/span>Superadmin/')
+            ->and($html)->toContain('<time datetime="2026-12-05">Sábado, 5 de diciembre de 2026</time>')
+            ->and($html)->toContain('Gestiona las cuentas.');
+    });
+
+    it('permite otro nivel de encabezado fuera de la pantalla de inicio', function () {
+        expect(pintar('<x-ui.bienvenida seccion="Inicio" nombre="Ana" rol="Gerente" nivel="3" id="ejemplo" />'))
+            ->toMatch('/<h3\s+id="ejemplo"/')
+            ->not->toContain('<h1');
+    });
+});
+
+describe('accesos rápidos', function () {
+    it('es una lista de tarjetas cuyo título enlaza al destino y se estira sobre toda la tarjeta', function () {
+        $html = pintar('<x-ui.accesos-rapidos><x-ui.acceso-rapido titulo="Usuarios" icono="usuarios" href="/usuarios">Crea cuentas.</x-ui.acceso-rapido></x-ui.accesos-rapidos>');
+
+        expect($html)->toMatch('/<ul[^>]*>\s*<li class="flex">\s*<article[^>]*class="relative /')
+            ->and($html)->toMatch('/<h3[^>]*>\s*<a href="\/usuarios"[^>]*after:absolute after:inset-0[^>]*>Usuarios<\/a>/')
+            ->and($html)->toContain('has-[a:focus-visible]:outline-foco')
+            ->and($html)->toContain('Crea cuentas.');
+    });
+
+    it('sin destino es algo que llegará más adelante: sin enlace y con "Próximamente" después del título', function () {
+        $html = pintar('<x-ui.acceso-rapido titulo="Portafolio" icono="portafolio">Proyectos y gerentes.</x-ui.acceso-rapido>');
+
+        expect($html)->not->toContain('<a ')
+            ->and($html)->toMatch('/<h3[^>]*>Portafolio<\/h3>.*Próximamente/s')
+            ->and($html)->toContain('border-dashed');
+    });
+});
