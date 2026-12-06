@@ -28,6 +28,7 @@ class ResumenPrCommand extends Command
         {--paso-estilos= : Resultado del paso de colores del sistema de diseño}
         {--paso-tests= : Resultado del paso de tests}
         {--paso-sonar= : Resultado del paso de SonarQube}
+        {--paso-issues= : Resultado del paso de issues nuevos de SonarQube}
         {--paso-marcas= : Resultado del paso de marcas}
         {--pr= : Número del PR}
         {--proyecto-sonar=magomez36_pmbok-gestor-proyectos : Clave del proyecto en SonarQube Cloud}';
@@ -58,6 +59,8 @@ class ResumenPrCommand extends Command
             qualityGate: $datosSonar['qualityGate'],
             enlaceSonar: $this->enlaceSonar(),
             marcas: $this->marcas(),
+            issuesSonar: $sonar->issues($this->opcion('sonar')),
+            enlaceIssues: $this->enlaceIssues(),
         );
 
         if (@file_put_contents($salida, $resumen->generar($resultado)) === false) {
@@ -105,6 +108,18 @@ class ResumenPrCommand extends Command
         }
 
         return 'https://sonarcloud.io/dashboard?'.http_build_query(['id' => $proyecto, 'pullRequest' => $pr]);
+    }
+
+    private function enlaceIssues(): ?string
+    {
+        $pr = $this->opcion('pr');
+        $proyecto = $this->opcion('proyecto-sonar');
+
+        if ($pr === null || $proyecto === null) {
+            return null;
+        }
+
+        return 'https://sonarcloud.io/project/issues?'.http_build_query(['id' => $proyecto, 'pullRequest' => $pr, 'resolved' => 'false']);
     }
 
     /**

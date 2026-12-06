@@ -240,14 +240,14 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 
 **Propósito**: el pipeline falla con cualquier issue nuevo y lo muestra en el comentario (research D-24).
 
-- [ ] T079 [P] Fixtures tests/Fixtures/Calidad/sonar-issues-ninguno.json, sonar-issues-varios.json y sonar-sin-issues-disponibles.json (resumen con `project_status`, `measures` e `issues` de `api/issues/search`)
-- [ ] T080 [P] Tests en tests/Unit/Calidad/LectorSonarTest.php (ampliar): lee `issuesNuevos` (total) y la lista (severidad, mensaje, archivo y línea) o `null` si no hay datos
-- [ ] T081 [P] Tests en tests/Unit/Calidad/ResumenPrTest.php (ampliar): fila "Issues nuevos de SonarQube" con ✅ 0 / ❌ N / ⚪ no disponible y desplegable con la lista y el enlace a los issues del PR
-- [ ] T082 [P] Tests en tests/Feature/Calidad/VerificarIssuesSonarCommandTest.php: `calidad:verificar-issues-sonar` termina con 0 si hay 0, con 1 si hay alguno y con 1 si no hay dato (falla cerrado); mensaje en español; y en tests/Feature/Calidad/ResumenPrCommandTest.php la opción `--paso-issues`
-- [ ] T083 Ampliar app/Services/Calidad/LectorSonar.php, ResultadoPipeline.php y ResumenPr.php; crear app/Console/Commands/Calidad/VerificarIssuesSonarCommand.php; añadir `--paso-issues` a app/Console/Commands/Calidad/ResumenPrCommand.php
-- [ ] T084 Actualizar .github/workflows/ci.yml: consulta de `api/issues/search` en el paso de lectura de SonarQube, paso "Issues nuevos de SonarQube" (solo PR), `--paso-issues` en el resumen y en "Resultado final"
-- [ ] T085 Añadir "0 issues nuevos de SonarQube" a la Definición de Terminado de CONTRIBUTING.md, AGENTS.md y plan.md §1
-- [ ] T086 Punto de control: T079-T082 en verde; `composer calidad` en verde
+- [X] T079 [P] Fixtures tests/Fixtures/Calidad/sonar-issues-ninguno.json, sonar-issues-varios.json y sonar-sin-issues-disponibles.json (resumen con `project_status`, `measures` e `issues` de `api/issues/search`)
+- [X] T080 [P] Tests en tests/Unit/Calidad/LectorSonarTest.php (ampliar): lee `issuesNuevos` (total) y la lista (severidad, mensaje, archivo y línea) o `null` si no hay datos
+- [X] T081 [P] Tests en tests/Unit/Calidad/ResumenPrTest.php (ampliar): fila "Issues nuevos de SonarQube" con ✅ 0 / ❌ N / ⚪ no disponible y desplegable con la lista y el enlace a los issues del PR
+- [X] T082 [P] Tests en tests/Feature/Calidad/VerificarIssuesSonarCommandTest.php: `calidad:verificar-issues-sonar` termina con 0 si hay 0, con 1 si hay alguno y con 1 si no hay dato (falla cerrado); mensaje en español; y en tests/Feature/Calidad/ResumenPrCommandTest.php la opción `--paso-issues`
+- [X] T083 Ampliar app/Services/Calidad/LectorSonar.php, ResultadoPipeline.php y ResumenPr.php; crear app/Console/Commands/Calidad/VerificarIssuesSonarCommand.php; añadir `--paso-issues` a app/Console/Commands/Calidad/ResumenPrCommand.php
+- [X] T084 Actualizar .github/workflows/ci.yml: consulta de `api/issues/search` en el paso de lectura de SonarQube, paso "Issues nuevos de SonarQube" (solo PR), `--paso-issues` en el resumen y en "Resultado final"
+- [X] T085 Añadir "0 issues nuevos de SonarQube" a la Definición de Terminado de CONTRIBUTING.md, AGENTS.md y plan.md §1
+- [X] T086 Punto de control: T079-T082 en verde; `composer calidad` en verde
 
 **Commits sugeridos**: `feat(spec-003): el CI falla con issues nuevos de SonarQube` · `docs(spec-003): 0 issues nuevos de SonarQube en la Definición de Terminado`
 

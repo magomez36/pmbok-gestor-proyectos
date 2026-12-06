@@ -21,5 +21,7 @@ final readonly class ResultadoPipeline
         public string $qualityGate,
         public ?string $enlaceSonar,
         public array $marcas,
+        public ?IssuesSonar $issuesSonar = null,
+        public ?string $enlaceIssues = null,
     ) {}
 }

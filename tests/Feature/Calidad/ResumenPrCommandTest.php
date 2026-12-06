@@ -70,3 +70,18 @@ it('termina con código 2 si no puede escribir la salida', function () {
 it('exige la opción --salida', function () {
     $this->artisan('calidad:resumen-pr')->assertExitCode(2);
 });
+
+it('incluye los issues nuevos de SonarQube con --paso-issues y el enlace del PR', function () use ($fixtures) {
+    $this->artisan('calidad:resumen-pr', [
+        '--salida' => $this->salida,
+        '--sonar' => $fixtures.'/sonar-issues-varios.json',
+        '--paso-issues' => 'failure',
+        '--pr' => '7',
+        '--proyecto-sonar' => 'magomez36_pmbok-gestor-proyectos',
+    ])->assertExitCode(0);
+
+    expect(file_get_contents($this->salida))
+        ->toContain('| Issues nuevos de SonarQube | ❌ 3 |')
+        ->toContain('- **CRITICAL** Define a constant instead of duplicating this literal "fase" 4 times. (`app/Services/Portafolio/MotorFases.php:42`)')
+        ->toContain('(https://sonarcloud.io/project/issues?id=magomez36_pmbok-gestor-proyectos&pullRequest=7&resolved=false)');
+});

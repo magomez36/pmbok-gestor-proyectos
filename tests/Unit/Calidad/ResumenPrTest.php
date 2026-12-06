@@ -1,6 +1,8 @@
 <?php
 
 use App\Services\Calidad\AparicionMarca;
+use App\Services\Calidad\IssueSonar;
+use App\Services\Calidad\IssuesSonar;
 use App\Services\Calidad\ResultadoPipeline;
 use App\Services\Calidad\ResumenPr;
 
@@ -104,4 +106,41 @@ it('usa singular con una sola aparición', function () {
         'pasos' => ['marcas' => 'failure'],
         'marcas' => [new AparicionMarca('app/X.php', 1, 't')],
     ])))->toContain('| Marca de no verificado | ❌ 1 aparición |');
+});
+
+// Spec 003 (research D-24): fila de issues nuevos de SonarQube.
+
+it('muestra 0 issues nuevos de SonarQube como correcto', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'pasos' => ['issues' => 'success'],
+        'issuesSonar' => new IssuesSonar(0, []),
+    ]));
+
+    expect($markdown)->toContain('| Issues nuevos de SonarQube | ✅ 0 |')
+        ->not->toContain('<summary>Issues nuevos');
+});
+
+it('muestra los issues nuevos con la lista y el enlace a SonarQube Cloud', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'pasos' => ['issues' => 'failure'],
+        'issuesSonar' => new IssuesSonar(3, [
+            new IssueSonar('CRITICAL', 'Define a constant.', 'app/X.php', 42),
+            new IssueSonar('MINOR', 'Anchors | must have content.', 'resources/views/y.blade.php', null),
+        ]),
+        'enlaceIssues' => 'https://sonarcloud.io/project/issues?id=p&pullRequest=7&resolved=false',
+    ]));
+
+    expect($markdown)->toContain('| Issues nuevos de SonarQube | ❌ 3 |')
+        ->toContain('<details><summary>Issues nuevos de SonarQube (3)</summary>')
+        ->toContain('- **CRITICAL** Define a constant. (`app/X.php:42`)')
+        ->toContain('- **MINOR** Anchors | must have content. (`resources/views/y.blade.php`)')
+        ->toContain('- … y 1 más')
+        ->toContain('[Ver los issues del PR en SonarQube Cloud](https://sonarcloud.io/project/issues?id=p&pullRequest=7&resolved=false)');
+});
+
+it('muestra los issues como no disponibles o no ejecutados sin datos', function () {
+    expect((new ResumenPr)->generar(resultado(['pasos' => ['issues' => 'failure']])))
+        ->toContain('| Issues nuevos de SonarQube | ⚪ No disponible |')
+        ->and((new ResumenPr)->generar(resultado(['pasos' => ['issues' => 'skipped']])))
+        ->toContain('| Issues nuevos de SonarQube | ⏭️ No ejecutado |');
 });

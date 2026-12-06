@@ -1,0 +1,9 @@
+{
+  "project_status": {"projectStatus": {"status": "OK", "conditions": []}},
+  "measures": {"component": {"key": "magomez36_pmbok-gestor-proyectos", "measures": [{"metric": "new_coverage", "value": "93.4"}]}},
+  "issues": {"total": 3, "p": 1, "ps": 100, "paging": {"pageIndex": 1, "pageSize": 100, "total": 3}, "issues": [
+    {"key": "AY1", "rule": "php:S1192", "severity": "CRITICAL", "component": "magomez36_pmbok-gestor-proyectos:app/Services/Portafolio/MotorFases.php", "line": 42, "message": "Define a constant instead of duplicating this literal \"fase\" 4 times.", "type": "CODE_SMELL"},
+    {"key": "AY2", "rule": "php:S1172", "component": "magomez36_pmbok-gestor-proyectos:app/Http/Controllers/Portafolio/FaseController.php", "line": 7, "message": "Remove the unused function parameter \"$request\".", "type": "CODE_SMELL", "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "MEDIUM"}]},
+    {"key": "AY3", "rule": "Web:S6827", "severity": "MINOR", "component": "magomez36_pmbok-gestor-proyectos:resources/views/portafolio/index.blade.php", "message": "Anchors must have content.", "type": "BUG"}
+  ]}
+}
