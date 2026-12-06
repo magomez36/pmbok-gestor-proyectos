@@ -1,0 +1,78 @@
+<?php
+
+use App\Models\Proyecto;
+use App\Models\RegistroAuditoria;
+use App\Models\User;
+use Database\Seeders\Acceso\UsuariosDePruebaSeeder;
+use Database\Seeders\Portafolio\CatalogoInicialSeeder;
+use Database\Seeders\Portafolio\ProyectosDemostracionSeeder;
+use Tests\Support\TruncaMongo;
+
+uses(TruncaMongo::class);
+
+// Spec 003, historia 2: criterio de aceptación R-8.1 sobre el modelo real. Un gerente no puede ver ni
+// modificar proyectos que no tiene asignados (FR-007 a FR-010, SC-003; contracts/rutas-http.md). Cada
+// historia que añade rutas con {proyecto} las añade a RUTAS_DE_PROYECTO.
+
+beforeEach(function () {
+    $this->seed([UsuariosDePruebaSeeder::class, CatalogoInicialSeeder::class, ProyectosDemostracionSeeder::class]);
+    $this->gerente1 = User::query()->where('email', 'gerente1@pmbok.local')->firstOrFail();
+    $this->superadmin = User::query()->where('email', 'pmo@pmbok.local')->firstOrFail();
+    // PRY-002 es de gerente2: ajeno para gerente1.
+    $this->ajeno = Proyecto::query()->where('codigo', 'PRY-002')->firstOrFail();
+    $this->propio = Proyecto::query()->where('codigo', 'PRY-001')->firstOrFail();
+});
+
+/**
+ * Rutas que reciben un proyecto: [método, nombre, datos, habilidad que exigen].
+ *
+ * @return array<string, array{0: string, 1: string, 2: array<string, mixed>, 3: string}>
+ */
+function rutasDeProyecto(): array
+{
+    $edicion = ['nombre' => 'Cambiado por otro', 'descripcion' => '', 'gerente_id' => '0123456789abcdef01234567', 'estado' => 'en_pausa'];
+
+    return [
+        'ver el detalle' => ['GET', 'proyectos.show', [], 'view'],
+        'formulario de edición' => ['GET', 'proyectos.edit', [], 'administrar'],
+        'guardar la edición' => ['PUT', 'proyectos.update', $edicion, 'administrar'],
+    ];
+}
+
+it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo registra', function (string $metodo, string $ruta, array $datos) {
+    $antes = $this->ajeno->fresh()->getAttributes();
+
+    $this->actingAs($this->gerente1)->call($metodo, route($ruta, $this->ajeno), [...$datos, '_token' => csrf_token()])
+        ->assertNotFound()
+        ->assertDontSee($this->ajeno->nombre);
+
+    $registro = RegistroAuditoria::query()->where('accion', 'acceso.denegado')->sole();
+    expect($registro->actor_id)->toBe((string) $this->gerente1->getKey())
+        ->and($registro->datos['codigo'])->toBe(404)
+        ->and($this->ajeno->fresh()->getAttributes())->toEqual($antes);
+})->with(rutasDeProyecto());
+
+it('deja al gerente ver su proyecto pero no administrarlo', function (string $metodo, string $ruta, array $datos, string $habilidad) {
+    $respuesta = $this->actingAs($this->gerente1)->call($metodo, route($ruta, $this->propio), $datos);
+
+    $habilidad === 'administrar' ? $respuesta->assertForbidden() : $respuesta->assertOk();
+})->with(rutasDeProyecto());
+
+it('deja al Superadmin ver y administrar cualquier proyecto, y le responde 403 al gestionar su contenido', function (string $metodo, string $ruta, array $datos, string $habilidad) {
+    $datos = $ruta === 'proyectos.update' ? [...$datos, 'gerente_id' => $this->ajeno->gerente_id] : $datos;
+    $respuesta = $this->actingAs($this->superadmin)->call($metodo, route($ruta, $this->ajeno), $datos);
+
+    match ($habilidad) {
+        'view', 'administrar' => $metodo === 'GET' ? $respuesta->assertOk() : $respuesta->assertRedirect(),
+        default => $respuesta->assertForbidden()->assertSee('Como Superadmin tienes acceso de solo lectura al contenido de los proyectos.'),
+    };
+})->with(rutasDeProyecto());
+
+it('ninguna ruta del área queda fuera del test de aislamiento', function () {
+    $conProyecto = collect(app('router')->getRoutes()->getRoutes())
+        ->filter(fn ($ruta) => in_array('proyecto', $ruta->parameterNames(), true))
+        ->map(fn ($ruta) => $ruta->getName())
+        ->sort()->values()->all();
+
+    expect($conProyecto)->toBe(collect(rutasDeProyecto())->pluck(1)->sort()->values()->all());
+});

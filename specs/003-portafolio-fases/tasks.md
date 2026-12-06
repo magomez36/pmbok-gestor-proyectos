@@ -104,17 +104,17 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 
 ### Tests de la historia 1 (primero; deben fallar)
 
-- [ ] T035 [P] [US1] Tests del servicio en tests/Feature/Portafolio/GestionProyectosServiceTest.php: `crear()` deja Inicio, En curso, `fase_iniciada_en` y `transiciones = []` (FR-002) y registra `portafolio.proyecto.creado` con sus cambios; `actualizar()` registra por separado `portafolio.proyecto.editado`, `gerente_cambiado` (con nombres en `datos`), `pausado` y `reanudado` (data-model.md → "Acciones que registra la 003"); no registra nada si no cambia nada; si la bitácora falla no se guarda el cambio (FR-004); un proyecto cerrado no se edita
-- [ ] T036 [P] [US1] Tests de validación en tests/Feature/Portafolio/ProyectoRequestsTest.php: código obligatorio, `^[A-Z0-9-]{3,20}$` tras normalizar y único sin distinguir mayúsculas (data-model.md → `proyectos.codigo`); nombre obligatorio ≤ 150 y descripción ≤ 2000 (data-model.md → `proyectos.nombre`, `proyectos.descripcion`); gerente = usuario Administrador activo (data-model.md → `proyectos.gerente_id`); estado solo `en_curso`/`en_pausa` en la edición (data-model.md → `proyectos.estado`); mensajes en español de contracts/rutas-http.md
-- [ ] T037 [P] [US1] Tests HTTP en tests/Feature/Portafolio/ProyectosHttpTest.php: formulario de alta (selección solo con gerentes activos), alta → `302` al detalle con aviso; edición con código solo de lectura y aviso de gerente desactivado; actualización → `302` con aviso; un gerente → 403 en crear y 403/404 en editar; el detalle muestra los datos generales y el estado (FR-001, FR-003, FR-006)
+- [X] T035 [P] [US1] Tests del servicio en tests/Feature/Portafolio/GestionProyectosServiceTest.php: `crear()` deja Inicio, En curso, `fase_iniciada_en` y `transiciones = []` (FR-002) y registra `portafolio.proyecto.creado` con sus cambios; `actualizar()` registra por separado `portafolio.proyecto.editado`, `gerente_cambiado` (con nombres en `datos`), `pausado` y `reanudado` (data-model.md → "Acciones que registra la 003"); no registra nada si no cambia nada; si la bitácora falla no se guarda el cambio (FR-004); un proyecto cerrado no se edita
+- [X] T036 [P] [US1] Tests de validación en tests/Feature/Portafolio/ProyectoRequestsTest.php: código obligatorio, `^[A-Z0-9-]{3,20}$` tras normalizar y único sin distinguir mayúsculas (data-model.md → `proyectos.codigo`); nombre obligatorio ≤ 150 y descripción ≤ 2000 (data-model.md → `proyectos.nombre`, `proyectos.descripcion`); gerente = usuario Administrador activo (data-model.md → `proyectos.gerente_id`); estado solo `en_curso`/`en_pausa` en la edición (data-model.md → `proyectos.estado`); mensajes en español de contracts/rutas-http.md
+- [X] T037 [P] [US1] Tests HTTP en tests/Feature/Portafolio/ProyectosHttpTest.php: formulario de alta (selección solo con gerentes activos), alta → `302` al detalle con aviso; edición con código solo de lectura y aviso de gerente desactivado; actualización → `302` con aviso; un gerente → 403 en crear y 403/404 en editar; el detalle muestra los datos generales y el estado (FR-001, FR-003, FR-006)
 
 ### Implementación de la historia 1
 
-- [ ] T038 [US1] Crear app/Services/Portafolio/GestionProyectosService.php (`crear`, `actualizar`; transacción + auditoría, research D-13 y data-model.md → acciones)
-- [ ] T039 [P] [US1] Crear app/Http/Requests/Portafolio/CrearProyectoRequest.php y ActualizarProyectoRequest.php (reglas de data-model.md → `proyectos.codigo` (`^[A-Z0-9-]{3,20}$`, único), `proyectos.nombre` (≤ 150), `proyectos.descripcion` (≤ 2000), `proyectos.gerente_id` (Administrador activo) y `proyectos.estado` (`en_curso`/`en_pausa` en la edición); mensajes en español; claves nuevas en lang/es/validation.php solo si hacen falta, sin cambiar las existentes)
-- [ ] T040 [US1] Crear app/Http/Controllers/Portafolio/ProyectoController.php (`create`, `store`, `show` con datos generales, `edit`, `update`; controlador delgado con `authorize`) y sus rutas en routes/web/portafolio.php
-- [ ] T041 [US1] Vistas resources/views/portafolio/proyectos/crear.blade.php, editar.blade.php y detalle.blade.php (datos generales) con `x-ui.encabezado-pagina`, `x-ui.migas`, `x-formulario.*` y `x-formulario.resumen-errores` (research D-21) (FR-035)
-- [ ] T042 [US1] Punto de control: T035-T037 en verde; `composer calidad` en verde
+- [X] T038 [US1] Crear app/Services/Portafolio/GestionProyectosService.php (`crear`, `actualizar`; transacción + auditoría, research D-13 y data-model.md → acciones)
+- [X] T039 [P] [US1] Crear app/Http/Requests/Portafolio/CrearProyectoRequest.php y ActualizarProyectoRequest.php (reglas de data-model.md → `proyectos.codigo` (`^[A-Z0-9-]{3,20}$`, único), `proyectos.nombre` (≤ 150), `proyectos.descripcion` (≤ 2000), `proyectos.gerente_id` (Administrador activo) y `proyectos.estado` (`en_curso`/`en_pausa` en la edición); mensajes en español; claves nuevas en lang/es/validation.php solo si hacen falta, sin cambiar las existentes)
+- [X] T040 [US1] Crear app/Http/Controllers/Portafolio/ProyectoController.php (`create`, `store`, `show` con datos generales, `edit`, `update`; controlador delgado con `authorize`) y sus rutas en routes/web/portafolio.php
+- [X] T041 [US1] Vistas resources/views/portafolio/proyectos/crear.blade.php, editar.blade.php y detalle.blade.php (datos generales) con `x-ui.encabezado-pagina`, `x-ui.migas`, `x-formulario.*` y `x-formulario.resumen-errores` (research D-21) (FR-035)
+- [X] T042 [US1] Punto de control: T035-T037 en verde; `composer calidad` en verde
 
 **Commit sugerido**: `feat(spec-003): alta, edición, cambio de gerente y pausa de proyectos`
 
@@ -128,13 +128,13 @@ description: "Tareas de la spec 003: portafolio, motor de fases y contratos del 
 
 ### Tests de la historia 2 (primero; deben fallar)
 
-- [ ] T043 [P] [US2] Test de aceptación R-8.1 en tests/Feature/Portafolio/AislamientoProyectosTest.php: con los proyectos de demostración, cada gerente solo ve los suyos en el listado (la portada se prueba en T074); para **cada ruta** de contracts/rutas-http.md que recibe `{proyecto}`, un gerente ajeno recibe 404 y queda `acceso.denegado` en la bitácora; el Superadmin recibe 403 en las de gestionar; el proyecto ajeno no cambia (FR-007 a FR-010, SC-003). Las rutas de fases y entregables se añaden a este test en sus historias.
-- [ ] T044 [P] [US2] Test del listado limitado en tests/Feature/Portafolio/ListadoProyectosTest.php: `GET /proyectos` como gerente devuelve solo sus proyectos e ignora el filtro `gerente`; como Superadmin, todos; usuario desactivado → sesión cerrada (FR-008)
+- [X] T043 [P] [US2] Test de aceptación R-8.1 en tests/Feature/Portafolio/AislamientoProyectosTest.php: con los proyectos de demostración, cada gerente solo ve los suyos en el listado (la portada se prueba en T074); para **cada ruta** de contracts/rutas-http.md que recibe `{proyecto}`, un gerente ajeno recibe 404 y queda `acceso.denegado` en la bitácora; el Superadmin recibe 403 en las de gestionar; el proyecto ajeno no cambia (FR-007 a FR-010, SC-003). Las rutas de fases y entregables se añaden a este test en sus historias.
+- [X] T044 [P] [US2] Test del listado limitado en tests/Feature/Portafolio/ListadoProyectosTest.php: `GET /proyectos` como gerente devuelve solo sus proyectos e ignora el filtro `gerente`; como Superadmin, todos; usuario desactivado → sesión cerrada (FR-008)
 
 ### Implementación de la historia 2
 
-- [ ] T045 [US2] Añadir `ProyectoController@index` mínimo (tabla con código, nombre, gerente, fase y estado; `limitarConsulta` de la 002) y su ruta; vista resources/views/portafolio/proyectos/index.blade.php con `x-ui.tabla`, estado vacío y `x-ui.paginacion`
-- [ ] T046 [US2] Punto de control: T043-T044 en verde
+- [X] T045 [US2] Añadir `ProyectoController@index` mínimo (tabla con código, nombre, gerente, fase y estado; `limitarConsulta` de la 002) y su ruta; vista resources/views/portafolio/proyectos/index.blade.php con `x-ui.tabla`, estado vacío y `x-ui.paginacion`
+- [X] T046 [US2] Punto de control: T043-T044 en verde
 
 **Commit sugerido**: `test(spec-003): un gerente no ve ni modifica proyectos ajenos (R-8.1)`
 
