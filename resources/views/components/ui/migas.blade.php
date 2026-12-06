@@ -4,9 +4,9 @@
     (si no tiene url, apunta a la actual). El separador "/" lo pone el CSS y no lo leen los lectores de pantalla.
     Uso: <x-ui.migas :items="[['Usuarios', route('usuarios.index')], ['Nuevo usuario']]" />
 --}}
-@props(['items' => []])
+@props(['items' => [], 'etiqueta' => 'Migas de pan'])
 
-<nav aria-label="Migas de pan" {{ $attributes->merge(['class' => 'migas text-pequeno']) }}>
+<nav aria-label="{{ $etiqueta }}" {{ $attributes->merge(['class' => 'migas text-pequeno']) }}>
     <ol class="flex flex-wrap items-center gap-2">
         @foreach ($items as $item)
             @php([$texto, $url] = [$item[0], $item[1] ?? null])

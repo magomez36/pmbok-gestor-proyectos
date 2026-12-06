@@ -2,7 +2,7 @@
     Grupo de opciones exclusivas (2-5) como radios en un fieldset con leyenda (docs/sistema-de-diseno.md → "Opciones";
     spec 002, research D-23). Para 6 opciones o más, x-formulario.seleccion.
     $opciones: valor => [etiqueta, descripción].
-    El id del grupo (campo-{name}) apunta al primer radio, para que el resumen de errores pueda enlazarlo.
+    El id del grupo (campo-{name}, o id si se indica) apunta al primer radio, para que el resumen de errores pueda enlazarlo.
 --}}
 @props([
     'name',
@@ -10,12 +10,13 @@
     'opciones' => [],
     'value' => null,
     'requerido' => false,
+    'id' => null,
 ])
 
 @php
     $error = $errors->first($name);
     $seleccionado = (string) old($name, $value instanceof \BackedEnum ? $value->value : $value);
-    $idGrupo = 'campo-'.$name;
+    $idGrupo = $id ?? 'campo-'.$name;
 @endphp
 
 <fieldset @if ($error) aria-describedby="{{ $idGrupo }}-error" @endif>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Diseno;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Diseno\FormularioDeEjemploRequest;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,7 +35,26 @@ class CatalogoController extends Controller
         return view('diseno.catalogo', [
             'paginador' => $paginador->withQueryString(),
             'filtros' => $request->only(['buscar', 'estado', 'desde']),
+            'tokens' => $this->valoresDeLosTokens(),
+            'fechaDeEjemplo' => CarbonImmutable::parse('2026-12-06 03:30:15', 'UTC'),
         ]);
+    }
+
+    /**
+     * Valor claro y oscuro de cada token de color, leídos de resources/css/app.css (la única fuente de verdad).
+     *
+     * @return array<string, array{claro?: string, oscuro?: string}>
+     */
+    private function valoresDeLosTokens(): array
+    {
+        preg_match_all('/--(claro|oscuro)-([a-z-]+):\s*(#[0-9a-f]{6});/', (string) file_get_contents(resource_path('css/app.css')), $coincidencias, PREG_SET_ORDER);
+
+        $tokens = [];
+        foreach ($coincidencias as [, $modo, $nombre, $valor]) {
+            $tokens[$nombre][$modo] = $valor;
+        }
+
+        return $tokens;
     }
 
     public function validar(FormularioDeEjemploRequest $request): RedirectResponse

@@ -2,9 +2,10 @@
     Paginación (docs/sistema-de-diseno.md → "Paginación"). Recibe un LengthAwarePaginator (->paginate()).
     Conserva los filtros si el controlador usa ->withQueryString(). No pinta nada si hay una sola página.
     Muestra la primera, la última y las vecinas de la actual; la página actual lleva aria-current="page".
+    etiqueta: nombre de la región de navegación ("Paginación"); cámbialo si hay dos paginaciones en la página.
     Uso: <x-ui.paginacion :paginador="$usuarios" />
 --}}
-@props(['paginador'])
+@props(['paginador', 'etiqueta' => 'Paginación'])
 
 @if ($paginador->hasPages())
     @php
@@ -17,7 +18,7 @@
         $inactivo = $base.' border border-borde bg-fondo text-texto-secundario';
     @endphp
 
-    <nav aria-label="Paginación" {{ $attributes->merge(['class' => 'mt-4 flex flex-wrap items-center justify-between gap-4']) }}>
+    <nav aria-label="{{ $etiqueta }}" {{ $attributes->merge(['class' => 'mt-4 flex flex-wrap items-center justify-between gap-4']) }}>
         <p class="text-pequeno text-texto-secundario">
             Página {{ $actual }} de {{ $ultima }} · del {{ $paginador->firstItem() }} al {{ $paginador->lastItem() }} de {{ $paginador->total() }}
         </p>

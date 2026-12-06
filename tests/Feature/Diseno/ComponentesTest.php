@@ -378,3 +378,22 @@ describe('accesos rápidos', function () {
             ->and($html)->toContain('border-dashed');
     });
 });
+
+describe('nombres propios para repetir un componente en la misma página', function () {
+    it('las opciones aceptan otro id de grupo', function () {
+        $html = pintar('<x-formulario.opciones name="prioridad" id="prioridad-2" legend="Prioridad" :opciones="[\'baja\' => [\'Baja\', \'\'], \'alta\' => [\'Alta\', \'\']]" />', [], ['prioridad' => ['Elige una prioridad.']]);
+
+        expect($html)->toContain('id="prioridad-2"')
+            ->and($html)->toContain('id="prioridad-2-alta"')
+            ->and($html)->toContain('aria-describedby="prioridad-2-error"')
+            ->and($html)->not->toContain('campo-prioridad');
+    });
+
+    it('la paginación y las migas aceptan otro nombre de región', function () {
+        $paginador = new LengthAwarePaginator(range(1, 10), 30, 10, 1, ['path' => '/x']);
+
+        expect(pintar('<x-ui.paginacion :paginador="$p" etiqueta="Paginación de riesgos" />', ['p' => $paginador]))->toContain('<nav aria-label="Paginación de riesgos"')
+            ->and(pintar('<x-ui.paginacion :paginador="$p" />', ['p' => $paginador]))->toContain('<nav aria-label="Paginación"')
+            ->and(pintar('<x-ui.migas etiqueta="Ruta del riesgo" :items="[[\'Riesgos\']]" />'))->toContain('<nav aria-label="Ruta del riesgo"');
+    });
+});

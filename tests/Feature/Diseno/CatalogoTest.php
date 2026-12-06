@@ -22,7 +22,7 @@ it('pide iniciar sesión', function () {
 it('enseña cada componente con un solo h1 y el indicador de fases en su hueco del layout', function () {
     $html = $this->actingAs($this->usuario)->get('/sistema-de-diseno')->assertOk()->getContent();
 
-    expect(substr_count($html, '<h1'))->toBe(2) // el de la página y el del diálogo de confirmación, cerrado
+    expect(substr_count($html, '<h1'))->toBe(3) // el de la página y el de cada diálogo de confirmación (claro y oscuro), cerrados
         ->and($html)->toContain('<title>Sistema de diseño · ')
         ->and($html)->toContain('Migas de pan')
         ->and($html)->toContain('aria-current="step"')
@@ -71,4 +71,30 @@ it('acepta el formulario válido y la confirmación sin guardar nada ni escribir
         ->assertSessionHas('status', 'Ejemplo: aquí se ejecutaría la acción destructiva. No se ha cambiado nada.');
 
     expect(RegistroAuditoria::query()->count())->toBe(0);
+});
+
+it('enseña cada componente en modo claro y en modo oscuro sin repetir ids ni nombres de región', function () {
+    $html = $this->actingAs(User::factory()->superadmin()->create())->get(route('diseno.catalogo'))->assertOk()->getContent();
+
+    preg_match_all('/\sid="([^"]+)"/', $html, $ids);
+    $repetidos = array_keys(array_filter(array_count_values($ids[1]), fn (int $veces) => $veces > 1));
+    preg_match_all('/<(?:nav|search)[^>]*aria-label="([^"]+)"/', $html, $regiones);
+
+    expect(substr_count($html, 'data-modo="claro"'))->toBe(10)
+        ->and(substr_count($html, 'data-modo="oscuro"'))->toBe(10)
+        ->and($repetidos)->toBe([])
+        ->and(array_unique($regiones[1]))->toHaveCount(count($regiones[1]))
+        ->and($html)->toContain('<dialog id="eliminar-riesgo-oscuro"')
+        ->and($html)->toContain('#0b1120')
+        ->and($html)->toContain('Hola, Laura Méndez');
+});
+
+it('muestra los errores del formulario en los dos modos, con el resumen enlazado al primero', function () {
+    $this->actingAs(User::factory()->superadmin()->create());
+
+    $html = $this->followingRedirects()->from(route('diseno.catalogo'))->post(route('diseno.validar'), [])->getContent();
+
+    expect($html)->toContain('href="#campo-nombre"')
+        ->and($html)->toMatch('/id="campo-nombre"[^>]*aria-invalid="true"/s')
+        ->and($html)->toMatch('/id="campo-nombre-oscuro"[^>]*aria-invalid="true"/s');
 });
