@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Acceso\EnlaceUsuarioController;
+use App\Http\Controllers\Acceso\EstadoUsuarioController;
 use App\Http\Controllers\Acceso\SesionController;
+use App\Http\Controllers\Acceso\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Spec 002: usuarios, roles, aislamiento y auditoría (contracts/rutas-http.md).
@@ -13,4 +16,16 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('interno')->group(function () {
     Route::post('/cerrar-sesion', [SesionController::class, 'destroy'])->name('logout');
+});
+
+Route::middleware('interno')->group(function () {
+    Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
+    Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+    Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+    Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+    Route::get('/usuarios/{usuario}/desactivar', [EstadoUsuarioController::class, 'confirmar'])->name('usuarios.desactivar.confirmar');
+    Route::post('/usuarios/{usuario}/desactivar', [EstadoUsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
+    Route::post('/usuarios/{usuario}/reactivar', [EstadoUsuarioController::class, 'reactivar'])->name('usuarios.reactivar');
+    Route::post('/usuarios/{usuario}/reenviar-enlace', EnlaceUsuarioController::class)->name('usuarios.reenviar-enlace');
 });

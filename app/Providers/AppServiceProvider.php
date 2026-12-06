@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
 use App\Models\User;
+use App\Policies\Acceso\UsuarioPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
 use App\Services\Acceso\RegistroDenegaciones;
@@ -42,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
     private function configurarAcceso(): void
     {
         Route::middlewareGroup('interno', ['auth', 'auth.session', AsegurarCuentaActiva::class]);
+
+        // Las Policies del área están en un subespacio de nombres: se registran a mano (research D-18).
+        Gate::policy(User::class, UsuarioPolicy::class);
 
         // Regla de acceso por proyecto para recursos sin Policy propia (contracts/autorizacion-proyectos.md).
         Gate::define('proyecto.ver', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->ver($usuario, $recurso));

@@ -43,6 +43,9 @@
             <nav aria-label="Principal" class="border-t border-slate-200">
                 <ul class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
                     <li><a href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Inicio</a></li>
+                    @can('viewAny', App\Models\User::class)
+                        <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif class="inline-flex min-h-11 items-center font-medium text-blue-800 underline-offset-2 hover:underline aria-[current=page]:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Usuarios</a></li>
+                    @endcan
                     @stack('menu')
                 </ul>
             </nav>
