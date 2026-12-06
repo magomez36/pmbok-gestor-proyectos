@@ -85,6 +85,8 @@ it('enseña cada componente en modo claro y en modo oscuro sin repetir ids ni no
         ->and($repetidos)->toBe([])
         ->and(array_unique($regiones[1]))->toHaveCount(count($regiones[1]))
         ->and($html)->toContain('<dialog id="eliminar-riesgo-oscuro"')
+        ->and($html)->toContain('id="boton-tema-claro" data-boton-tema')
+        ->and($html)->toContain('id="boton-tema-oscuro" data-boton-tema')
         ->and($html)->toContain('#0b1120')
         ->and($html)->toContain('Hola, Laura Méndez');
 });

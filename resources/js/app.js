@@ -1,4 +1,4 @@
-import { iniciarSelectorTema } from './tema';
+import { iniciarBotonTema } from './tema';
 
 /*
  * Sistema de diseño (docs/sistema-de-diseno.md → "Confirmación").
@@ -26,5 +26,5 @@ if (!('commandForElement' in HTMLButtonElement.prototype)) {
     });
 }
 
-// Selector de tema del encabezado (Claro / Oscuro / Sistema): resources/js/tema.js.
-iniciarSelectorTema();
+// Botón de tema del encabezado (sol / luna; por defecto sigue al sistema): resources/js/tema.js.
+iniciarBotonTema();

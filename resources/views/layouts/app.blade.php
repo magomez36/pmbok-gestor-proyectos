@@ -39,8 +39,6 @@
             </p>
 
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <x-ui.selector-tema />
-
                 @auth
                     {{-- Spec 002: persona con sesión, su rol y cierre de sesión (FR-005, FR-032). --}}
                     <div class="flex flex-wrap items-center gap-4">
@@ -54,6 +52,8 @@
                         </form>
                     </div>
                 @endauth
+
+                <x-ui.boton-tema />
             </div>
         </div>
 

@@ -7,7 +7,7 @@
  * literales y de las clases de la paleta por defecto en las vistas.
  *
  * Cada token tiene un valor claro y otro oscuro (light-dark()); el modo sigue al sistema operativo salvo que la persona
- * elija otro en el selector de tema. Las vistas no hacen nada especial para el modo oscuro: basta con usar los tokens.
+ * elija otro con el botón de tema (sol / luna) del encabezado. Las vistas no hacen nada especial para el modo oscuro: basta con usar los tokens.
  *
  * Contraste comprobado en los dos modos (WCAG 2.2 AA): texto ≥ 4,5:1 sobre fondo, superficie, superficie-alterna y su
  * fondo suave; bordes de control, foco y colores de semáforo ≥ 3:1 sobre las superficies. Las parejas están en la guía.
@@ -179,7 +179,7 @@
 @layer base {
     /*
      * Modo claro u oscuro (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"): por defecto sigue al sistema
-     * operativo. El selector de tema del encabezado cambia <meta name="color-scheme"> (light dark | light | dark)
+     * operativo. El botón de tema del encabezado cambia <meta name="color-scheme"> (light dark | light | dark)
      * y estas reglas lo trasladan a la propiedad color-scheme, de la que dependen light-dark() y los controles nativos.
      */
     :root {
@@ -283,8 +283,51 @@
 }
 
 @layer components {
-    /* El selector de tema solo funciona con JavaScript: sin él no se muestra (el inline del <head> pone data-js). */
-    :root:not([data-js]) [data-selector-tema] {
+    /*
+     * Botón de tema (x-ui.boton-tema). Solo funciona con JavaScript: sin él no se muestra (el inline del <head> pone
+     * data-js; !important porque la clase inline-flex del botón está en la capa de utilidades, que gana a esta).
+     * El icono es la acción: luna en modo claro y sol en modo oscuro. Lo decide el CSS, sin esperar al JavaScript:
+     * combina el modo fijado en <meta name="color-scheme"> con la preferencia del sistema (Modern Web Guidance,
+     * "selector-atrule-combinations"; sin consultas de estilo, que aún no son Baseline amplio). :where() deja esas
+     * reglas con la especificidad de un atributo, para que un panel con data-modo (catálogo) imponga su modo.
+     */
+    :root:not([data-js]) [data-boton-tema] {
+        display: none !important;
+    }
+
+    [data-tema-visible] {
+        display: contents;
+    }
+
+    [data-tema-visible='oscuro'] {
+        display: none;
+    }
+
+    :where(:root:has(> head > meta[name='color-scheme'][content='dark'])) [data-tema-visible='claro'] {
+        display: none;
+    }
+
+    :where(:root:has(> head > meta[name='color-scheme'][content='dark'])) [data-tema-visible='oscuro'] {
+        display: contents;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :where(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) [data-tema-visible='claro'] {
+            display: none;
+        }
+
+        :where(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) [data-tema-visible='oscuro'] {
+            display: contents;
+        }
+    }
+
+    [data-modo='claro'] [data-tema-visible='claro'],
+    [data-modo='oscuro'] [data-tema-visible='oscuro'] {
+        display: contents;
+    }
+
+    [data-modo='claro'] [data-tema-visible='oscuro'],
+    [data-modo='oscuro'] [data-tema-visible='claro'] {
         display: none;
     }
 

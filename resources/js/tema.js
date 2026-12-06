@@ -66,37 +66,49 @@ export function colorDeToken(nombre, elemento = document.body) {
     return color;
 }
 
-/** Conecta el selector del encabezado (x-ui.selector-tema). */
-export function iniciarSelectorTema() {
-    sistemaOscuro.addEventListener('change', avisar);
+/** Modo que se ve en `elemento`: el de su panel con data-modo (catálogo) o, si no está en uno, el de la página. */
+function modoEn(elemento) {
+    return elemento.closest('[data-modo]')?.dataset.modo ?? modoActual();
+}
 
-    const select = document.querySelector('[data-selector-tema] select');
-    if (!select) {
-        return;
+/** El aria-label y el title dicen la acción: "Activar modo oscuro" en modo claro y al revés. */
+function rotular(botones) {
+    for (const boton of botones) {
+        const accion = modoEn(boton) === 'oscuro' ? 'Activar modo claro' : 'Activar modo oscuro';
+        boton.setAttribute('aria-label', accion);
+        boton.title = accion;
     }
+}
 
-    const opcionSistema = select.querySelector('option[value="sistema"]');
-    const rotularSistema = () => {
-        opcionSistema.textContent = `Sistema (${sistemaOscuro.matches ? 'oscuro' : 'claro'})`;
-    };
+/**
+ * Conecta el botón de tema (x-ui.boton-tema). Dos estados (Modern Web Guidance, "dark-mode-toggle"):
+ * - Sin elección guardada, la página sigue al sistema operativo, también en vivo si cambia el tema del sistema.
+ * - Al pulsarlo se pasa al modo contrario del que se ve y se guarda la elección; si ese modo es el del sistema,
+ *   se borra y la página vuelve a seguir al sistema. Una elección guardada no se borra porque el sistema cambie
+ *   después (p. ej. el cambio automático de día a noche): solo se comprueba al pulsar.
+ * El icono lo cambia el CSS; aquí solo se guarda la elección y se actualizan el aria-label y el title.
+ */
+export function iniciarBotonTema() {
+    const botones = document.querySelectorAll('[data-boton-tema]');
+    rotular(botones);
 
-    rotularSistema();
-    select.value = leer() ?? 'sistema';
-
-    select.addEventListener('change', () => {
-        const valor = select.value === 'sistema' ? null : select.value;
-        guardar(valor);
-        aplicar(valor);
-    });
-
-    sistemaOscuro.addEventListener('change', rotularSistema);
+    document.addEventListener('tema:cambio', () => rotular(botones));
+    sistemaOscuro.addEventListener('change', avisar);
 
     // Otra pestaña cambió el tema: se sigue su elección.
     window.addEventListener('storage', (evento) => {
         if (evento.key === CLAVE || evento.key === null) {
-            const valor = leer();
-            select.value = valor ?? 'sistema';
-            aplicar(valor);
+            aplicar(leer());
         }
     });
+
+    for (const boton of botones) {
+        boton.addEventListener('click', () => {
+            const destino = modoEn(boton) === 'oscuro' ? 'light' : 'dark';
+            const delSistema = sistemaOscuro.matches ? 'dark' : 'light';
+            const valor = destino === delSistema ? null : destino;
+            guardar(valor);
+            aplicar(valor);
+        });
+    }
 }

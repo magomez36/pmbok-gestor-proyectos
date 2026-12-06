@@ -3,7 +3,7 @@
 /*
  * Modo oscuro del sistema de diseño (docs/sistema-de-diseno.md → "Modo oscuro"):
  * cada token tiene valor claro y oscuro con contraste AA en los dos modos, el layout sigue al sistema operativo
- * sin parpadeo y el encabezado lleva un selector accesible Claro / Oscuro / Sistema.
+ * sin parpadeo y el encabezado lleva un botón de tema (sol / luna) que por defecto sigue al sistema.
  */
 
 use App\Models\User;
@@ -113,17 +113,35 @@ it('sigue al sistema operativo y aplica la elección guardada antes del CSS, sin
         ->and($css)->toBeGreaterThan($script);
 });
 
-it('pinta en el encabezado el selector Claro / Oscuro / Sistema con su etiqueta, también sin sesión', function () {
+it('pinta en el encabezado el botón de tema: luna en modo claro y sol en modo oscuro, con aria-label, también sin sesión', function () {
     $invitado = $this->get(route('login'))->getContent();
     $conSesion = $this->actingAs(User::factory()->gerente()->create())->get('/')->getContent();
+    $luna = Blade::render('<x-ui.icono nombre="luna" class="size-5" />');
+    $sol = Blade::render('<x-ui.icono nombre="sol" class="size-5" />');
 
     foreach ([$invitado, $conSesion] as $html) {
-        expect($html)->toContain('data-selector-tema')
-            ->and($html)->toMatch('/<label for="selector-tema"[^>]*>Tema<\/label>/')
-            ->and($html)->toContain('<option value="sistema">Sistema</option>')
-            ->and($html)->toContain('<option value="light">Claro</option>')
-            ->and($html)->toContain('<option value="dark">Oscuro</option>');
+        expect($html)->toMatch('/<button type="button" id="boton-tema" data-boton-tema aria-label="[^"]+"/')
+            ->and(substr_count($html, 'data-boton-tema'))->toBe(1)
+            ->and($html)->toContain('<span data-tema-visible="claro">'.$luna.'</span>')
+            ->and($html)->toContain('<span data-tema-visible="oscuro">'.$sol.'</span>');
     }
+});
+
+it('el botón de tema va después de la sesión, en el extremo derecho del encabezado', function () {
+    $html = $this->actingAs(User::factory()->gerente()->create())->get('/')->getContent();
+
+    expect(strpos($html, 'data-boton-tema'))->toBeGreaterThan(strpos($html, 'Cerrar sesión'))
+        ->and(strpos($html, 'data-boton-tema'))->toBeLessThan(strpos($html, 'aria-label="Principal"'));
+});
+
+it('el icono del modo activo lo decide el CSS sin JavaScript y el botón se oculta si no hay JavaScript', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)->toContain(":root:not([data-js]) [data-boton-tema] {\n        display: none !important;")
+        ->and($css)->toContain("[data-tema-visible='oscuro'] {\n        display: none;")
+        ->and($css)->toContain(":where(:root:has(> head > meta[name='color-scheme'][content='dark'])) [data-tema-visible='claro'] {\n        display: none;")
+        ->and($css)->toContain("@media (prefers-color-scheme: dark) {\n        :where(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) [data-tema-visible='claro'] {\n            display: none;")
+        ->and($css)->toContain("[data-modo='oscuro'] [data-tema-visible='claro'] {\n        display: none;");
 });
 
 it('respeta la elección guardada también en la página de error 500, que no usa el layout', function () {
@@ -133,8 +151,14 @@ it('respeta la elección guardada también en la página de error 500, que no us
         ->and($html)->toContain("localStorage.getItem('esquema-color')");
 });
 
-it('el selector se puede reutilizar con otro id', function () {
-    expect(Blade::render('<x-ui.selector-tema id="otro" />'))
-        ->toContain('<label for="otro"')
-        ->toContain('<select id="otro"');
+it('el botón de tema se puede reutilizar con otro id', function () {
+    expect(Blade::render('<x-ui.boton-tema id="otro" />'))->toContain('<button type="button" id="otro" data-boton-tema');
+});
+
+it('el aria-label y el title dicen la acción y se actualizan al cambiar el tema o el sistema', function () {
+    $js = file_get_contents(resource_path('js/tema.js'));
+
+    expect($js)->toContain("modoEn(boton) === 'oscuro' ? 'Activar modo claro' : 'Activar modo oscuro'")
+        ->and($js)->toContain("document.addEventListener('tema:cambio', () => rotular(botones));")
+        ->and($js)->toContain("sistemaOscuro.addEventListener('change', avisar);");
 });

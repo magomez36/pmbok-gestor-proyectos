@@ -50,7 +50,7 @@
             ['semaforo-rojo-texto', 'bg-semaforo-rojo-texto', 'Texto del semáforo rojo'],
         ]],
     ];
-    $iconos = ['usuarios', 'bitacora', 'estado', 'portafolio', 'cuadro-de-mando', 'proyectos'];
+    $iconos = ['usuarios', 'bitacora', 'estado', 'portafolio', 'cuadro-de-mando', 'proyectos', 'sol', 'luna'];
     $fases = fn (string $s) => [
         ['etiqueta' => 'Inicio', 'estado' => 'completado', 'url' => '#progreso'.$s],
         ['etiqueta' => 'Planificación', 'estado' => 'completado', 'url' => '#progreso'.$s],
@@ -79,7 +79,7 @@
 
     <x-ui.alerta tipo="informacion" titulo="Cada ejemplo aparece en los dos modos">
         Las vistas no hacen nada especial para el modo oscuro: basta con usar los tokens. El tema de toda la página se elige
-        en el selector «Tema» del encabezado. El indicador de fases de arriba es un ejemplo: la spec 003 lo rellenará con
+        con el botón del sol y la luna del encabezado. El indicador de fases de arriba es un ejemplo: la spec 003 lo rellenará con
         las fases reales de cada proyecto mediante @@section('progreso-ciclo').
     </x-ui.alerta>
 
@@ -141,6 +141,10 @@
                             <x-formulario.boton variante="secundario" :href="url('/')">Botón que navega</x-formulario.boton>
                             <x-ui.enlace :href="url('/')">Enlace de texto</x-ui.enlace>
                         </x-formulario.acciones>
+                        <p class="flex items-center gap-3 text-pequeno text-texto-secundario">
+                            <x-ui.boton-tema :id="'boton-tema-'.$modo" />
+                            <span>Botón de tema: en modo {{ $modo }} muestra {{ $modo === 'claro' ? 'la luna («Activar modo oscuro»)' : 'el sol («Activar modo claro»)' }}. Cambia el tema de toda la página, como el del encabezado.</span>
+                        </p>
                         <ul class="flex flex-wrap gap-4">
                             @foreach ($iconos as $icono)
                                 <li class="flex items-center gap-2 text-pequeno text-texto-secundario">

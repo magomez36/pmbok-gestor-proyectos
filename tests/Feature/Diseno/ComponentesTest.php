@@ -334,6 +334,10 @@ describe('icono', function () {
             ->and($html)->toContain('class="size-6 shrink-0 size-5"');
     });
 
+    it('tiene el sol y la luna del botón de tema', function (string $nombre) {
+        expect(pintar("<x-ui.icono nombre=\"{$nombre}\" />"))->toContain('viewBox="0 0 24 24"');
+    })->with(['sol', 'luna']);
+
     it('rechaza un icono que no existe', function () {
         expect(fn () => pintar('<x-ui.icono nombre="cohete" />'))->toThrow(ViewException::class, 'Icono desconocido: cohete');
     });
