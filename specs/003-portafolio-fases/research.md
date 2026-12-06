@@ -2,23 +2,27 @@
 
 Registro de decisiones de la spec 003. Formato de cada una: **Decisión**, **Justificación** y **Alternativas descartadas**. Las decisiones D-01 a D-05 vienen de `/speckit-clarify`; el resto, de `/speckit-plan`. Manuel autorizó el modo autónomo: en cada caso se adoptó la opción recomendada salvo que contradijera `prompt.md` o la constitución.
 
+**Revisión del punto de control 1 (2026-12-06).** Manuel corrigió D-01 y D-02 porque contradecían `prompt.md` §2 ("Superadmin: … ver todos los proyectos en modo lectura"; "Administrador: gestionar de forma completa e independiente solo los proyectos que tiene asignados"). Se revisaron con ellas D-10, D-13, D-14, D-18, D-19 y D-20. Aprobó D-03, D-04 y D-12, y asignó la pantalla de catálogos de valores a la spec 010 (D-22).
+
 Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin cambios de versión: Laravel 13.45, PHP 8.4, `mongodb/laravel-mongodb` 5.12.2, Pest 5, Larastan 3 (nivel 6), Pint, Tailwind CSS 4 y MongoDB 8 como réplica de un nodo (transacciones). **Esta spec no añade paquetes de Composer ni de npm.**
 
 ## Decisiones de /speckit-clarify
 
-### D-01. Quién aprueba el paso de fase
-- **Decisión:** el gerente asignado **solicita** el paso con un comentario; el Superadmin (la PMO) lo **aprueba** o lo **rechaza**, siempre con un comentario. En la regla de acceso de la 002, solicitar es *gestionar* (solo el gerente asignado) y resolver es *administrar* (solo el Superadmin).
-- **Justificación:** el paso de fase es una revisión de fase (*phase gate*) de la gobernanza del portafolio, que en el PMBOK 7 (dominio de Enfoque de desarrollo y ciclo de vida) hace un órgano distinto de quien ejecuta: separa funciones y da sentido a "aprobación registrada". Encaja sin cambios en la matriz de la 002 (el Superadmin administra, el gerente gestiona). El sponsor aprueba el acta en la 004, que es un entregable, no el paso.
-- **Alternativas descartadas:** que el propio gerente se apruebe el paso (no hay control independiente; la "aprobación" sería una casilla); que lo apruebe el sponsor (no es usuario del sistema).
+### D-01. Quién realiza y aprueba el paso de fase (revisada)
+- **Decisión:** el **gerente asignado** realiza el paso de fase cuando los entregables obligatorios de la fase actual están completos, y en ese momento **registra la aprobación obtenida**: fecha de la aprobación (no posterior a hoy), nombre y rol de quien aprobó (por ejemplo, "Rosa Vega, sponsor" o "Comité de dirección") y un comentario, todos obligatorios. El sistema guarda además quién registró el paso y cuándo. No hay solicitud pendiente ni resolución por la PMO. En la regla de acceso de la 002, avanzar es *gestionar* (solo el gerente asignado; el Superadmin recibe 403 de solo lectura).
+- **Justificación:** `prompt.md` §2 da al Superadmin acceso de **solo lectura** a los proyectos y al gerente la gestión **completa e independiente** de los suyos; `prompt.md` §3 pide que el paso quede con "la aprobación registrada (fecha, responsable y comentario)", sin decir que la apruebe la PMO. Quien aprueba en la práctica (sponsor, comité) no es usuario del sistema, así que su aprobación se registra como dato.
+- **Versión inicial descartada:** el gerente solicitaba y la PMO aprobaba o rechazaba. Contradecía `prompt.md` §2 (la PMO actuaba sobre el contenido del proyecto).
+- **Alternativas descartadas:** que el sponsor sea usuario del sistema (un tercer rol que `prompt.md` no pide); avanzar sin datos de aprobación (incumple `prompt.md` §3).
 
-### D-02. Retroceso de fase
-- **Decisión:** solo el Superadmin puede devolver un proyecto **en curso** a la fase **inmediatamente anterior**, tras una página de confirmación y con un motivo obligatorio, y solo si no hay una solicitud pendiente. Queda en el historial (tipo `retroceso`) y en la bitácora. Nunca se saltan fases (ni hacia delante ni hacia atrás). Los entregables ya completos de la fase a la que se vuelve **no** se reabren solos.
-- **Justificación:** `plan.md` dice "no se puede saltar ni retroceder de fase sin un registro": el retroceso con registro es legítimo (por ejemplo, un cambio de alcance que obliga a replanificar). Limitarlo a una fase y a la PMO evita usarlo para saltarse controles.
+### D-02. Retroceso de fase (revisada)
+- **Decisión:** el **gerente asignado** puede devolver un proyecto **en curso** a la fase **inmediatamente anterior**, tras una página de confirmación y con un motivo obligatorio. Queda en el historial (tipo `retroceso`) y en la bitácora. Nunca se saltan fases (ni hacia delante ni hacia atrás) y un proyecto cerrado no retrocede. Los entregables ya completos de la fase a la que se vuelve **no** se reabren solos.
+- **Justificación:** `plan.md` dice "no se puede saltar ni retroceder de fase sin un registro": el retroceso con registro es legítimo (por ejemplo, un cambio de alcance que obliga a replanificar), y gestionar el ciclo de vida del proyecto es del gerente (`prompt.md` §2). Limitarlo a una fase evita usarlo como salto.
+- **Versión inicial descartada:** retroceso solo por la PMO (contradice `prompt.md` §2).
 - **Alternativas descartadas:** prohibir todo retroceso (un proyecto mal planificado no podría corregirse sin tocar la base de datos); permitir retroceder a cualquier fase (equivale a un salto hacia atrás).
 
 ### D-03. Estado "En pausa"
-- **Decisión:** estados `en_curso`, `en_pausa` y `cerrado`. El Superadmin pausa o reanuda desde la edición del proyecto (campo "Estado", solo en curso ↔ en pausa). En pausa no se puede solicitar, aprobar ni retroceder un paso de fase; sí rechazar una solicitud pendiente. El trabajo del gerente en las fases (specs 004-010) no cambia. `cerrado` solo llega al aprobar el paso de la fase de Cierre y es final.
-- **Justificación:** el portafolio pide filtrar "por estado" y la demostración pide proyectos en estados distintos; "en pausa" es habitual en una PMO (falta de presupuesto, prioridades). Limitar sus efectos al motor de fases evita que las specs de la Ola 2 tengan que comprobarlo.
+- **Decisión:** estados `en_curso`, `en_pausa` y `cerrado`. El Superadmin pausa o reanuda desde la edición del proyecto (campo "Estado", solo en curso ↔ en pausa). En pausa no se puede avanzar ni retroceder de fase. El trabajo del gerente en las fases (specs 004-010) no cambia. `cerrado` solo llega al aprobar el paso de la fase de Cierre y es final.
+- **Justificación:** el portafolio pide filtrar "por estado" y la demostración pide proyectos en estados distintos; "en pausa" es habitual en una PMO (falta de presupuesto, prioridades). Pausar es editar un dato general del proyecto (lo que `prompt.md` §2 permite al Superadmin). Limitar sus efectos al motor de fases evita que las specs de la Ola 2 tengan que comprobarlo.
 - **Alternativas descartadas:** usar la salud (verde, amarillo, rojo) como "estado" (la calculan las specs 005 y 010, no es un dato del portafolio); añadir "cancelado" (sin requisito en `prompt.md`; se puede añadir con un PR de contrato).
 
 ### D-04. Modos de cumplimiento de los entregables
@@ -55,10 +59,10 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
 - **Justificación:** un día del calendario no tiene zona: el 15 de marzo es el 15 de marzo en Loja y en UTC. Convertirlo lo movería al día anterior.
 - **Alternativas descartadas:** cadenas `AAAA-MM-DD` (no se pueden comparar con fechas en consultas de rango sin conversión).
 
-### D-10. Proyecto: qué se embebe
-- **Decisión:** el documento `proyectos` embebe la **solicitud pendiente** (`solicitud_pendiente`, un subdocumento o `null`) y el **historial de fases** (`transiciones`, lista de subdocumentos de solo añadir). No embebe ni el estado de los entregables ni la información de las fases.
-- **Justificación:** el historial está acotado (decenas de entradas en toda la vida del proyecto), lo escribe solo el motor y se lee siempre con el proyecto (detalle e indicador). Tener la solicitud pendiente en el propio documento permite resolverla con una **actualización condicional atómica** (`where solicitud_pendiente.id = X`), que garantiza FR-022 sin bloqueos. El resto de la información la escriben otras specs: embeberla haría que la 004-010 modificaran el documento del portafolio y provocaría escrituras concurrentes sobre él.
-- **Alternativas descartadas:** colección `transiciones_fase` aparte (dos escrituras para un dato que siempre se lee junto); embeber todo el proyecto en un documento (documento de varios MB, escritores concurrentes y sin índices por tipo de información).
+### D-10. Proyecto: qué se embebe (revisada)
+- **Decisión:** el documento `proyectos` embebe el **historial de fases** (`transiciones`, lista de subdocumentos de solo añadir). No embebe ni el estado de los entregables ni la información de las fases. **No hay solicitud pendiente** (D-01). La protección contra dos cambios de fase simultáneos (dos pestañas, doble envío) es una **actualización condicional atómica**: el formulario envía la fase que el gerente estaba viendo y la escritura solo se aplica si el documento sigue en esa fase y en curso (`where fase = X and estado = en_curso`); si no modifica ningún documento, la fase ya cambió (FR-022).
+- **Justificación:** el historial está acotado (decenas de entradas en toda la vida del proyecto), lo escribe solo el motor y se lee siempre con el proyecto (detalle e indicador). La actualización condicional sobre un único documento garantiza FR-022 sin bloqueos. El resto de la información la escriben otras specs: embeberla haría que la 004-010 modificaran el documento del portafolio y provocaría escrituras concurrentes sobre él.
+- **Alternativas descartadas:** colección `transiciones_fase` aparte (dos escrituras para un dato que siempre se lee junto); un campo de versión para bloqueo optimista (la fase ya identifica el estado esperado); embeber todo el proyecto en un documento (documento de varios MB, escritores concurrentes y sin índices por tipo de información).
 
 ### D-11. Estado de los entregables: colección aparte
 - **Decisión:** colección `entregables_proyecto` con un documento por (proyecto, clave), índice único en `{proyecto_id, clave}`. Se crea al completar o reabrir por primera vez (*upsert*); si no existe, el entregable está pendiente.
@@ -69,18 +73,18 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
 - **Decisión:** colección `definiciones_entregables` (clave única y estable, p. ej. `inicio.acta_constitucion`). El catálogo inicial (`App\Services\Portafolio\Fases\CatalogoInicial`) se siembra con una **migración de datos** idempotente (inserta solo las claves que faltan, nunca pisa los cambios del Superadmin), así que existe en todos los entornos, incluida producción. El mismo servicio siembra el catálogo de indicadores y los catálogos de valores (D-22). Los tests que lo necesitan lo siembran en `beforeEach` (TruncaMongo vacía las colecciones).
 - **Justificación:** el motor no funciona sin catálogo y los seeders solo se ejecutan en local y testing. Una migración se ejecuta sola en el arranque del contenedor (`entrypoint.sh` → `migrate --force`).
 - **Alternativas descartadas:** catálogo en código (enum o config): el Superadmin no podría configurarlo (FR-014); seeder ejecutado a mano en producción (fácil de olvidar).
-- **Configuración en vivo:** los cambios del Superadmin se aplican a la fase actual de todos los proyectos al momento. Las fases ya superadas no se reevalúan: la transición guarda la lista de entregables obligatorios completos en el momento de aprobarla.
+- **Configuración en vivo:** los cambios del Superadmin se aplican a la fase actual de todos los proyectos al momento. Las fases ya superadas no se reevalúan: la transición guarda la lista de entregables obligatorios completos en el momento del paso.
 
-### D-13. Motor de fases: servicios y garantías
-- **Decisión:** `App\Services\Portafolio\Fases\MotorFases` con `estado()`, `solicitarPaso()`, `aprobarPaso()`, `rechazarPaso()` y `retroceder()`; y `EntregablesDeFase` con `completar()`, `reabrir()` (modo automático, para las specs 004-009), `completarManual()` y `reabrirManual()` (modo manual, para el gerente). Reglas:
+### D-13. Motor de fases: servicios y garantías (revisada)
+- **Decisión:** `App\Services\Portafolio\Fases\MotorFases` con `estado()`, `pasosDelIndicador()`, `avanzar()` y `retroceder()`; y `EntregablesDeFase` con `completar()`, `reabrir()` (modo automático, para las specs 004-009), `completarManual()` y `reabrirManual()` (modo manual, para el gerente). `avanzar()` recibe la fase esperada y un objeto de valor `AprobacionFase` (fecha, nombre, rol y comentario); en la fase de Cierre, avanzar es cerrar el proyecto. Reglas:
   - Cada operación del motor abre **una** transacción (`DB::connection('mongodb')->transaction(…, 3)`, con 3 intentos ante conflictos transitorios) que incluye el cambio y su entrada de auditoría (FR-030 de la 002).
   - `EntregablesDeFase::completar()` y `reabrir()` **no abren transacción**: participan en la de la spec que llama, como `Auditoria::registrar()` (las transacciones no se anidan, D-14 de la 002). `completarManual()` y `reabrirManual()` sí la abren (las llama un controlador de la 003).
-  - Resolver una solicitud es una actualización condicional sobre `solicitud_pendiente.id`; si no modifica ningún documento, la solicitud ya no estaba pendiente (FR-022).
-  - Las reglas incumplidas se lanzan como `ValidationException` con un mensaje en español en un campo (`fase` o `entregable`), como en la 002; los usos indebidos desde código (clave inexistente, modo equivocado) lanzan `LogicException`.
+  - `avanzar()` y `retroceder()` son actualizaciones condicionales sobre la fase esperada y el estado `en_curso`; si no modifican ningún documento, lanzan "La fase del proyecto cambió mientras tanto. Revisa la situación actual antes de volver a intentarlo." (FR-022). Los entregables obligatorios se comprueban dentro de la transacción.
+  - Las reglas incumplidas se lanzan como `ValidationException` con un mensaje en español en el campo `fase`, como en la 002; los usos indebidos desde código (clave inexistente, modo equivocado) lanzan `LogicException`.
 - **Justificación:** mantiene el patrón de la 002 (Service + transacción + auditoría) y deja a las specs de la Ola 2 una API de dos métodos que funciona dentro de su propia transacción.
 - **Alternativas descartadas:** eventos de dominio que el motor escucha (más indirección para dos operaciones); máquina de estados con un paquete (dependencia innecesaria para una secuencia fija de cinco fases).
 
-### D-14. Autorización sobre el modelo `Proyecto`
+### D-14. Autorización sobre el modelo `Proyecto` (revisada)
 - **Decisión:** `App\Policies\Portafolio\ProyectoPolicy extends PoliticaDeProyecto` (contrato de la 002), registrada con `Gate::policy(Proyecto::class, …)` en `AppServiceProvider`. Habilidades:
 
   | Habilidad | Regla | Denegación |
@@ -88,12 +92,11 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
   | `viewAny` | usuario activo (el listado se filtra con `limitarConsulta`) | — |
   | `create` | Superadmin | 403 |
   | `view` | `AccesoProyectos::ver` | 404 gerente ajeno |
-  | `administrar` (editar datos, gerente y estado) | `AccesoProyectos::administrar` y proyecto no cerrado | 403 / 404 |
-  | `solicitarPaso`, `gestionarEntregables` | `AccesoProyectos::gestionar` | 403 Superadmin (solo lectura) / 404 ajeno |
-  | `resolverPaso`, `retroceder` | `AccesoProyectos::administrar` con el mensaje "Solo la PMO (Superadmin) puede aprobar, rechazar o retroceder un paso de fase." | 403 gerente / 404 ajeno |
+  | `administrar` (editar datos generales, gerente y estado) | `AccesoProyectos::administrar` y proyecto no cerrado | 403 gerente o cerrado / 404 ajeno |
+  | `cambiarFase` (avanzar y retroceder), `gestionarEntregables` | `AccesoProyectos::gestionar` | 403 Superadmin (solo lectura) / 404 ajeno |
 
   `DefinicionEntregablePolicy` (Superadmin para todo; sin `delete`). Las denegaciones quedan en la bitácora con el mecanismo de la 002 (`RegistroDenegaciones`).
-- **Justificación:** reutiliza la regla única (constitución, principio II) y cumple R-8.1 sobre el modelo real. Que un proyecto cerrado no se pueda editar se expresa en la Policy para que la pantalla de edición tampoco se abra.
+- **Justificación:** reutiliza la regla única (constitución, principio II) y cumple R-8.1 sobre el modelo real. Las acciones del Superadmin sobre un proyecto son exactamente las de `prompt.md` §2 (crear, datos generales y gerente); todo lo demás es del gerente. Que un proyecto cerrado no se pueda editar se expresa en la Policy para que la pantalla de edición tampoco se abra.
 - **Alternativas descartadas:** comprobar el rol en los controladores (duplicaría la regla).
 
 ### D-15. Contratos del dominio: estructura común
@@ -118,7 +121,7 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
   | Código | Proyecto | Gerente | Fase | Estado | Salud (CPI, SPI) | Para demostrar |
   |---|---|---|---|---|---|---|
   | `PRY-001` | Portal de admisiones en línea | Carlos Ruiz | Inicio | En curso | Verde (sin mediciones) | Falta el acta aprobada |
-  | `PRY-002` | App móvil de bienestar estudiantil | Ana Torres | Planificación | En curso | Verde (sin mediciones) | Solicitud de paso pendiente |
+  | `PRY-002` | App móvil de bienestar estudiantil | Ana Torres | Planificación | En curso | Verde (sin mediciones) | Lista para pasar a Ejecución |
   | `PRY-003` | Sistema de gestión de laboratorios | Diego Paredes | Ejecución | En curso | Rojo (0,82; 0,93) | Sobrecosto |
   | `PRY-004` | Migración del ERP académico | Carlos Ruiz | Seguimiento y control | En pausa | Amarillo (0,97; 0,89) | Retraso y cambio pendiente |
   | `PRY-005` | Plataforma de biblioteca digital | Ana Torres | Cierre | Cerrado | Verde (1,01; 1,00) | Ciclo completo |
@@ -127,23 +130,23 @@ Base técnica heredada de las specs 001 y 002 y del sistema de diseño, sin camb
 - **Justificación:** cumple `prompt.md` §8 (1 superadmin, 3 gerentes y 5 proyectos en distintas fases y salud) y SC-006. Datos fijos permiten tests y demostraciones reproducibles; las factories siguen siendo aleatorias para los tests de cada spec.
 - **Alternativas descartadas:** datos aleatorios (la salud no sería predecible); dejar los 5 proyectos para la 012 (la 012 los revisa y amplía con su propio seeder de demostración, `database/seeders/Demo/`).
 
-### D-19. Pantalla de inicio y layout
-- **Decisión:** `InicioController` (área `Acceso`, de la 002) recibe un nuevo servicio `App\Services\Portafolio\ResumenPortafolio` y pasa a las vistas del panel: al Superadmin, el número de proyectos por fase y las solicitudes pendientes; al gerente, sus proyectos con la fase y qué falta. Las tarjetas "Portafolio" y "Mis proyectos" pasan a enlaces reales; el cuadro de mando sigue como estado vacío (spec 005). El menú del layout añade "Portafolio" (Superadmin) / "Mis proyectos" (gerente) y "Entregables por fase" (Superadmin).
-- **Justificación:** FR-025 y FR-026 piden datos reales en la portada. Los archivos son de la 002 y del layout, del mismo responsable (Manuel): se declaran en D-26.
+### D-19. Pantalla de inicio y layout (revisada)
+- **Decisión:** `InicioController` (área `Acceso`, de la 002) recibe un nuevo servicio `App\Services\Portafolio\ResumenPortafolio` y pasa a las vistas del panel: al Superadmin, el número de proyectos por fase y los 5 cambios de fase más recientes (proyectos ordenados por `fase_iniciada_en`); al gerente, sus proyectos con la fase y qué falta. Las tarjetas "Portafolio" y "Mis proyectos" pasan a enlaces reales; el cuadro de mando sigue como estado vacío (spec 005). El menú del layout añade "Portafolio" (Superadmin) / "Mis proyectos" (gerente) y "Entregables por fase" (Superadmin).
+- **Justificación:** FR-025 y FR-026 piden datos reales en la portada. Sin solicitudes que resolver (D-01), lo útil para la PMO en modo lectura es ver qué se movió. Los archivos son de la 002 y del layout, del mismo responsable (Manuel): se declaran en D-26.
 - **Alternativas descartadas:** un *view composer* para no tocar el controlador (oculta de dónde vienen los datos del panel).
 
 ### D-20. Indicador de progreso del ciclo de vida reutilizable
-- **Decisión:** la vista parcial `resources/views/portafolio/partes/progreso-ciclo.blade.php` recibe `$proyecto`, obtiene el estado con `@inject('motor', MotorFases::class)` y pinta `x-ui.progreso-fases`. Toda pantalla de un proyecto (de esta spec y de las 004-009) la incluye en `@section('progreso-ciclo')`. El estado de cada paso: completada (fase anterior a la actual, o todas si el proyecto está cerrado), actual y pendiente; el detalle de la actual dice "Faltan N entregables obligatorios: …", "Solicitud pendiente de aprobación de la PMO", "Lista para solicitar el paso", "Proyecto en pausa" o "Proyecto cerrado".
+- **Decisión:** la vista parcial `resources/views/portafolio/partes/progreso-ciclo.blade.php` recibe `$proyecto`, obtiene el estado con `@inject('motor', MotorFases::class)` y pinta `x-ui.progreso-fases`. Toda pantalla de un proyecto (de esta spec y de las 004-009) la incluye en `@section('progreso-ciclo')`. El estado de cada paso: completada (fase anterior a la actual, o todas si el proyecto está cerrado), actual y pendiente; el detalle de la actual dice "Faltan N entregables obligatorios: …", "Lista para pasar a {fase}" (o "Lista para cerrar el proyecto"), "Proyecto en pausa" o "Proyecto cerrado".
 - **Justificación:** un único punto de verdad para FR-023 y R-5.4 que las otras specs reutilizan con una línea, sin repetir lógica en sus controladores.
 - **Alternativas descartadas:** que cada controlador calcule los pasos (duplicación en siete specs).
 
 ### D-21. Pantallas y componentes
-- **Decisión:** todas las vistas usan solo componentes del sistema de diseño: `x-ui.encabezado-pagina`, `x-ui.migas`, `x-ui.barra-filtros`, `x-ui.tabla` con estado vacío, `x-ui.paginacion`, `x-ui.insignia` (fase y estado), `x-ui.datos`, `x-ui.tarjeta`, `x-ui.alerta`, `x-ui.fecha`, `x-ui.confirmacion` (retroceso, en página propia) y los `x-formulario.*`. El diseño está congelado: no se proponen componentes nuevos. Se consulta la skill `modern-web-guidance` al escribir las vistas.
+- **Decisión:** todas las vistas usan solo componentes del sistema de diseño: `x-ui.encabezado-pagina`, `x-ui.migas`, `x-ui.barra-filtros`, `x-ui.tabla` con estado vacío, `x-ui.paginacion`, `x-ui.insignia` (fase y estado), `x-ui.datos`, `x-ui.tarjeta`, `x-ui.alerta`, `x-ui.fecha`, `x-ui.confirmacion` (retroceso y cierre, en página propia) y los `x-formulario.*`. El diseño está congelado: no se proponen componentes nuevos. Se consulta la skill `modern-web-guidance` al escribir las vistas.
 - **Justificación:** reglas de `AGENTS.md` → "Sistema de diseño" y `composer estilos` en el CI.
 
 ### D-22. Catálogos de valores (tipos de riesgo y otros)
-- **Decisión:** colección `catalogos` con un documento por catálogo (`tipo` único: `tipos_riesgo`, `categorias_presupuesto`, `categorias_leccion`, `tipos_costo`) y sus `valores` embebidos (`[{clave, nombre, activo}]`), sembrados por `CatalogoInicial`. Los modelos de contrato guardan la **clave** del valor. En esta spec no hay pantalla para editarlos.
-- **Justificación:** `prompt.md` §2 dice que el Superadmin define catálogos (R-2.5, compartido entre la 003 y la 010). La estructura y los valores iniciales son contrato; la pantalla de edición no tiene spec asignada (riesgo anotado en `plan.md`).
+- **Decisión:** colección `catalogos` con un documento por catálogo (`tipo` único: `tipos_riesgo`, `categorias_presupuesto`, `categorias_leccion`, `tipos_costo`) y sus `valores` embebidos (`[{clave, nombre, activo}]`), sembrados por `CatalogoInicial`. Los modelos de contrato guardan la **clave** del valor. En esta spec no hay pantalla para editarlos: **Manuel la asignó a la spec 010** (punto de control 1), junto con la de umbrales de los indicadores.
+- **Justificación:** `prompt.md` §2 dice que el Superadmin define catálogos (R-2.5, compartido entre la 003 y la 010). La estructura y los valores iniciales son contrato; la pantalla de edición la construye la 010.
 - **Alternativas descartadas:** enums PHP para todo (el Superadmin no podría cambiarlos); una colección por catálogo (cuatro colecciones casi vacías).
 
 ### D-23. Índices

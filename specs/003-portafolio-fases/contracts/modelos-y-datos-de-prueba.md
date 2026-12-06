@@ -21,7 +21,7 @@ Garantías comunes:
 - Todos los modelos de información de un proyecto usan el trait `App\Models\Concerns\PerteneceAProyecto`: `$modelo->proyecto` (belongsTo) e `implements AsignadoAGerente`. Se autorizan con los Gates de la 002 sin Policy propia: `Gate::authorize('proyecto.gestionar', $riesgo)`. Una spec puede crear su Policy en su área extendiendo `PoliticaDeProyecto`.
 - Los enums están en `App\Models\Enums\` y tienen `etiqueta()` en español.
 - Los modelos **no** tienen lógica de negocio: guardan lo que la spec dueña calcula (severidad, avance, costo de las horas…).
-- El estado del ciclo de vida del proyecto (`fase`, `estado`, `solicitud_pendiente`, `transiciones`) solo lo cambia `MotorFases`; las factories y los seeders de la 003 son la única excepción (preparan datos de prueba).
+- El estado del ciclo de vida del proyecto (`fase`, `estado`, `fase_iniciada_en`, `cerrado_en`, `transiciones`) solo lo cambia `MotorFases`; las factories y los seeders de la 003 son la única excepción (preparan datos de prueba).
 
 ## Factories (`database/factories/`)
 
@@ -39,7 +39,7 @@ Estados disponibles:
 
 | Factory | Estados |
 |---|---|
-| `ProyectoFactory` | `paraGerente(User)`, `enFase(Fase)`, `enPausa()`, `cerrado()`, `conSolicitudPendiente(?string $comentario)` |
+| `ProyectoFactory` | `paraGerente(User)`, `enFase(Fase)`, `enPausa()`, `cerrado()`, `conHistorialHasta(Fase)` (transiciones de avance coherentes hasta la fase dada, con su aprobación) |
 | `DefinicionEntregableFactory` | `manual()`, `automatico(string $spec)`, `opcional()`, `inactivo()`, `deFase(Fase)` |
 | `EntregableProyectoFactory` | `completado()`, `reabierto()` |
 | `ActaConstitucionFactory` | `aprobada()` |
@@ -94,5 +94,5 @@ beforeEach(function () {
 | Lecciones aprendidas | — | — | 1 | 3 | 5 consolidadas |
 | Informe de cierre | — | — | — | — | Aprobado |
 | Mediciones (CPI, SPI, satisfacción) | — | — | 3 cortes | 3 cortes | 3 cortes |
-| Entregables de fase | Interesados completo, acta pendiente | Todos completos + solicitud pendiente | Inicio y Planificación completos; Ejecución en curso | Hasta Ejecución completos; Seguimiento parcial | Todos completos |
-| Historial de fases | — | 1 avance | 2 avances | 3 avances, 1 rechazo, 1 retroceso y su nuevo avance | 4 avances + cierre |
+| Entregables de fase | Interesados completo, acta pendiente | Todos completos (lista para pasar a Ejecución) | Inicio y Planificación completos; Ejecución en curso | Hasta Ejecución completos; Seguimiento parcial | Todos completos |
+| Historial de fases | — | 1 avance | 2 avances | 3 avances, 1 retroceso (a Ejecución por un cambio de alcance) y su nuevo avance | 4 avances + cierre |

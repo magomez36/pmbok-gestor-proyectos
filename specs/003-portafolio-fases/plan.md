@@ -6,7 +6,7 @@
 
 ## Resumen
 
-Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y listado filtrable) sobre la regla de acceso de la 002, que pasa a aplicarse al modelo `Proyecto` real (R-8.1). Se construye un **motor de fases genérico**: cinco fases en orden, entregables por fase configurables por el Superadmin (catálogo inicial sembrado en todos los entornos), solicitud del gerente y aprobación o rechazo de la PMO con fecha, responsable y comentario, retroceso registrado, cierre del proyecto e indicador de progreso reutilizable en `@section('progreso-ciclo')`. Se publican los **contratos del dominio** del ADR 0001: 25 modelos de MongoDB con sus factories, índices y datos de demostración (5 proyectos coherentes en fases y salud distintas), la interfaz `ServicioIndicadores` (EVM y KPIs) sin implementar con un doble de prueba, y la guía `docs/contratos.md`. Además, el CI falla si el PR introduce cualquier issue nuevo de SonarQube y lo muestra en el comentario. Decisiones en [research.md](research.md).
+Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y listado filtrable) sobre la regla de acceso de la 002, que pasa a aplicarse al modelo `Proyecto` real (R-8.1). Se construye un **motor de fases genérico**: cinco fases en orden, entregables por fase configurables por el Superadmin (catálogo inicial sembrado en todos los entornos), paso de fase y retroceso que realiza el gerente asignado registrando la aprobación obtenida (fecha, nombre y rol de quien aprobó y comentario), cierre del proyecto, el Superadmin en modo lectura (`prompt.md` §2) e indicador de progreso reutilizable en `@section('progreso-ciclo')`. Se publican los **contratos del dominio** del ADR 0001: 25 modelos de MongoDB con sus factories, índices y datos de demostración (5 proyectos coherentes en fases y salud distintas), la interfaz `ServicioIndicadores` (EVM y KPIs) sin implementar con un doble de prueba, y la guía `docs/contratos.md`. Además, el CI falla si el PR introduce cualquier issue nuevo de SonarQube y lo muestra en el comentario. Decisiones en [research.md](research.md).
 
 ## Contexto técnico
 
@@ -26,7 +26,7 @@ Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y
 
 **Restricciones**: diseño visual congelado (solo componentes y tokens existentes); sin transacciones anidadas (`EntregablesDeFase::completar/reabrir` participan en la transacción de quien llama); sin pantallas ni reglas de negocio para la información de los contratos; ninguna spec escribe el estado del ciclo de vida del proyecto salvo el motor; no se registra implementación de `ServicioIndicadores` (la 008).
 
-**Alcance**: 18 rutas, 4 controladores, 8 Form Requests, 2 Policies, 6 Services (+ objetos de valor), 25 modelos, ~23 enums, 1 trait, 25 factories, 2 seeders, 3 migraciones, 1 interfaz con 3 objetos de valor, 1 doble de prueba, ~9 vistas, 1 comando de calidad.
+**Alcance**: 17 rutas, 4 controladores, 7 Form Requests, 2 Policies, 6 Services (+ objetos de valor), 25 modelos, ~23 enums, 1 trait, 25 factories, 2 seeders, 3 migraciones, 1 interfaz con 3 objetos de valor, 1 doble de prueba, ~10 vistas, 1 comando de calidad.
 
 ## Constitution Check
 
@@ -39,7 +39,7 @@ Se añade el portafolio de proyectos (alta, edición, cambio de gerente, pausa y
 | III. Trazabilidad | Cada acción en una transacción con su entrada de auditoría (catálogo en data-model); historial de fases de solo añadir; líneas base versionadas e inmutables por diseño (data-model). | ✅ |
 | IV. Test-first | `tasks.md` pone los tests antes de cada pieza; cobertura ≥ 80 % en `Services/Portafolio` y `Policies/Portafolio`; los casos EVM del doble se comprueban con las fórmulas (D-17). | ✅ |
 | V. Calidad continua | El pipeline gana el check "0 issues nuevos de SonarQube" y su fila en el comentario (D-24). | ✅ |
-| VI. Usabilidad y accesibilidad | Solo componentes del sistema de diseño (D-21), indicador de progreso en todas las pantallas del proyecto (D-20), confirmación antes del retroceso, estados vacíos, errores en línea; verificación con axe y teclado en la fase B. | ✅ |
+| VI. Usabilidad y accesibilidad | Solo componentes del sistema de diseño (D-21), indicador de progreso en todas las pantallas del proyecto (D-20), confirmación antes del retroceso y del cierre, estados vacíos, errores en línea; verificación con axe y teclado en la fase B. | ✅ |
 | VII. MVC simple | Controllers delgados, Policies, Form Requests y Services. Sin dependencias. Las capas nuevas son las que pide el ADR 0001 (`app/Contracts/`) y un trait de modelo; justificadas en D-06 y D-15. Modelo de documentos documentado (data-model). | ✅ |
 | VIII. Specs pequeñas | Es la spec más grande de la Ola 1 (aceptado en el ADR 0001 como cuello de botella). Valor demostrable con los seeders: portafolio, paso de fase y aislamiento. Ciclo completo de Spec Kit. | ✅ con justificación (Complexity Tracking) |
 | IX. Trabajo paralelo por contratos | Publica los contratos; la tabla de propiedad de archivos se completa para 004-012; archivos de otras specs declarados (D-26), todos de Manuel. | ✅ |
@@ -82,7 +82,7 @@ app/
 │   ├── Controllers/Portafolio/       ★ ProyectoController, FaseController, EntregableProyectoController,
 │   │                                   DefinicionEntregableController
 │   └── Requests/Portafolio/          ★ CrearProyectoRequest, ActualizarProyectoRequest, FiltrarProyectosRequest,
-│                                       SolicitarPasoRequest, ResolverPasoRequest, RetrocederFaseRequest,
+│                                       AvanzarFaseRequest, RetrocederFaseRequest,
 │                                       ComentarioEntregableRequest, GuardarDefinicionEntregableRequest
 ├── Http/Controllers/Acceso/InicioController.php  ✎ resumen del portafolio (D-19)
 ├── Models/                           ★ Proyecto, DefinicionEntregable, EntregableProyecto, Catalogo, IndicadorKpi,
@@ -109,7 +109,7 @@ database/
     ├── DatabaseSeeder.php            ✎
     └── Portafolio/                   ★ CatalogoInicialSeeder, ProyectosDemostracionSeeder (+ un constructor por proyecto)
 resources/views/
-├── portafolio/                       ★ proyectos/{index,crear,editar,detalle,retroceder}, entregables/{index,crear,editar},
+├── portafolio/                       ★ proyectos/{index,crear,editar,detalle,avanzar,retroceder}, entregables/{index,crear,editar},
 │                                       partes/{progreso-ciclo,…}
 ├── acceso/panel/{superadmin,gerente}.blade.php  ✎ portada con datos reales
 └── layouts/app.blade.php             ✎ menú
@@ -148,10 +148,10 @@ Completado en [research.md](research.md). No queda nada por aclarar. Se comprob�
 |---|---|---|
 | Los contratos anticipan campos que las specs 004-011 necesitarán distintos | PRs de contrato durante la Ola 2 | Campos tomados de `prompt.md` y `plan.md` §4 de cada spec; PRs de contrato pequeños (ADR 0001); `docs/contratos.md` explica cómo pedirlos |
 | La spec es grande (25 modelos, motor, pantallas, CI) | Revisión lenta; retraso de la Ola 2 | Commits pequeños por bloque; los contratos van antes que las pantallas para que Valentina y Davide puedan hacer rebase cuanto antes |
-| Escrituras concurrentes al resolver una solicitud | Doble aprobación | Actualización condicional sobre `solicitud_pendiente.id` + reintentos de la transacción; test de concurrencia simulada (D-13) |
+| Dos cambios de fase simultáneos (dos pestañas, doble envío) | Se avanzan dos fases | Actualización condicional sobre la fase esperada y `en_curso` + reintentos de la transacción; test de concurrencia simulada (D-10, D-13) |
 | La regla de referencia del valor ganado no coincide con la que implemente la 008 | Salud de los datos de prueba distinta a la prevista | Regla documentada en el contrato; si la 008 la cambia, actualiza los seeders en el mismo PR |
 | El paso de issues de SonarQube falla si la API no responde | PR bloqueado sin culpa del código | Falla cerrado a propósito (D-24); el comentario dice "no disponible" y basta con relanzar el job |
-| Pantalla para editar catálogos (tipos de riesgo) y umbrales sin spec asignada (R-2.5) | Requisito de `prompt.md` §2 incompleto | Estructura y valores iniciales en la 003; la 010 incluye umbrales; **se avisa a Manuel** para asignar la edición de catálogos (probablemente a la 010 o la 012) |
+| Pantalla para editar catálogos (tipos de riesgo) y umbrales (R-2.5) | Requisito de `prompt.md` §2 repartido | Estructura y valores iniciales en la 003; **Manuel asignó a la spec 010** las pantallas de umbrales y de catálogos de valores (punto de control 1, D-22); actualizado en `plan.md` §4 y `docs/trazabilidad.md` |
 | `TruncaMongo` vacía el catálogo antes de cada test | Tests del motor sin catálogo | Los tests siembran `CatalogoInicialSeeder` en `beforeEach`; documentado en el contrato |
 | La portada y los paneles son de la 002 | Conflictos con otra rama | Mismo responsable; cambio declarado (D-26) |
 

@@ -10,7 +10,7 @@ Toda pantalla de un proyecto incluye el indicador de progreso en `@section('prog
 
 | Método | Ruta | Nombre | Habilidad | Respuesta |
 |---|---|---|---|---|
-| GET | `/proyectos?buscar=&fase=&gerente=&estado=&page=` | `proyectos.index` | `viewAny` | Superadmin: todos; gerente: solo los suyos (`limitarConsulta`) y sin el filtro de gerente. Tabla paginada (25, por nombre): código, nombre (enlace al detalle), gerente, fase (insignia), estado (insignia), días en la fase, "Entregables obligatorios: N de M" y aviso "Solicitud pendiente". Filtros combinables que se conservan al paginar; valores no válidos → errores en línea. Estado vacío: sin proyectos (con "Nuevo proyecto" si es Superadmin) o sin resultados ("Quitar filtros"). |
+| GET | `/proyectos?buscar=&fase=&gerente=&estado=&page=` | `proyectos.index` | `viewAny` | Superadmin: todos; gerente: solo los suyos (`limitarConsulta`) y sin el filtro de gerente. Tabla paginada (25, por nombre): código, nombre (enlace al detalle), gerente, fase (insignia), estado (insignia), días en la fase, "Entregables obligatorios: N de M".  Filtros combinables que se conservan al paginar; valores no válidos → errores en línea. Estado vacío: sin proyectos (con "Nuevo proyecto" si es Superadmin) o sin resultados ("Quitar filtros"). |
 | GET | `/proyectos/crear` | `proyectos.create` | `create` | Formulario: código, nombre, descripción y gerente (selección con los gerentes activos). |
 | POST | `/proyectos` | `proyectos.store` | `create` | `302` al detalle con aviso "Proyecto creado en la fase Inicio y asignado a {gerente}." Errores en línea con los datos conservados: "Ya existe un proyecto con el código {código}.", "Elige un gerente de proyecto activo." |
 | GET | `/proyectos/{proyecto}` | `proyectos.show` | `view` | Detalle: datos generales (`x-ui.datos`); tarjeta "Fase actual" con los entregables de la fase (nombre, dominios, obligatorio u opcional, estado con fecha y responsable, y botones de los manuales para el gerente); acciones de fase según el rol y el estado (ver [motor-fases.md](motor-fases.md#acciones-en-la-pantalla)); historial de fases (tabla, de la más reciente a la más antigua). |
@@ -19,13 +19,14 @@ Toda pantalla de un proyecto incluye el indicador de progreso en `@section('prog
 
 ## Paso de fase
 
-| Método | Ruta | Nombre | Habilidad | Respuesta |
-|---|---|---|---|---|
-| POST | `/proyectos/{proyecto}/fase/solicitud` | `proyectos.fase.solicitar` | `solicitarPaso` | Campo `comentario` (obligatorio, ≤ 1000). `302` al detalle con aviso "Solicitud enviada a la PMO." Errores en `fase`: "Faltan entregables obligatorios: …", "Ya hay una solicitud pendiente.", "El proyecto está en pausa: no se puede solicitar el paso de fase.", "El proyecto está cerrado." |
-| POST | `/proyectos/{proyecto}/fase/solicitud/aprobar` | `proyectos.fase.aprobar` | `resolverPaso` | Campos `solicitud` (id oculto) y `comentario` (obligatorio, ≤ 1000). `302` con aviso "Paso aprobado: el proyecto está en {fase}." o "Proyecto cerrado." Errores en `fase`: "La solicitud ya no está pendiente.", "No se puede aprobar: falta {entregable}.", "El proyecto está en pausa…". |
-| POST | `/proyectos/{proyecto}/fase/solicitud/rechazar` | `proyectos.fase.rechazar` | `resolverPaso` | Campos `solicitud` y `comentario` (motivo, obligatorio). `302` con aviso "Solicitud rechazada." |
-| GET | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder.confirmar` | `retroceder` | Página de confirmación (`x-ui.confirmacion`): explica que el proyecto volverá a {fase anterior}, que los entregables completos no se reabren y que quedará registrado; campo `motivo` (obligatorio); el foco inicial en "Cancelar". |
-| POST | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder` | `retroceder` | `302` al detalle con aviso "El proyecto volvió a {fase}." Errores: "Hay una solicitud pendiente: resuélvela antes.", "El proyecto está en la primera fase.", pausa o cierre. |
+Todas las rutas de esta sección usan la habilidad `cambiarFase` (`AccesoProyectos::gestionar`): el gerente asignado puede; el Superadmin recibe 403 "Como Superadmin tienes acceso de solo lectura…"; un gerente ajeno, 404.
+
+| Método | Ruta | Nombre | Respuesta |
+|---|---|---|---|
+| GET | `/proyectos/{proyecto}/fase/avanzar` | `proyectos.fase.avanzar.formulario` | Página "Pasar a {fase siguiente}" (en Cierre, "Cerrar el proyecto", con `x-ui.confirmacion` que explica que el cierre es definitivo). Muestra los entregables obligatorios completos y pide la aprobación: `fecha_aprobacion` (fecha, obligatoria, no posterior a hoy), `aprobado_por` (nombre, obligatorio, ≤ 150), `rol_aprobador` (obligatorio, ≤ 150; p. ej. "Sponsor", "Comité de dirección") y `comentario` (obligatorio, ≤ 1000); campo oculto `fase` con la fase actual. Si faltan entregables, redirige al detalle con el error. |
+| POST | `/proyectos/{proyecto}/fase/avanzar` | `proyectos.fase.avanzar` | `302` al detalle con aviso "El proyecto pasó a {fase}." o "Proyecto cerrado." Errores en `fase`: "Faltan entregables obligatorios: …", "La fase del proyecto cambió mientras tanto. Revisa la situación actual antes de volver a intentarlo.", "El proyecto está en pausa: no se puede cambiar de fase.", "El proyecto está cerrado." Errores de campo en línea, conservando lo escrito. |
+| GET | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder.confirmar` | Página de confirmación (`x-ui.confirmacion`): explica que el proyecto volverá a {fase anterior}, que los entregables completos no se reabren y que quedará registrado; campo `motivo` (obligatorio, ≤ 1000) y oculto `fase`; el foco inicial en "Cancelar". |
+| POST | `/proyectos/{proyecto}/fase/retroceder` | `proyectos.fase.retroceder` | `302` al detalle con aviso "El proyecto volvió a {fase}." Errores en `fase`: "El proyecto está en la primera fase.", la fase cambió, pausa o cierre. |
 
 ## Entregables de la fase (modo manual)
 
@@ -48,7 +49,7 @@ No hay ruta para borrar definiciones (FR-014).
 
 ## Pantalla de inicio (ruta `inicio` de la 002, contenido nuevo)
 
-- **Superadmin**: la tarjeta "Portafolio" enlaza a `proyectos.index` y "Entregables por fase" a `entregables.index`; la sección "Portafolio de proyectos" muestra el número de proyectos por fase (`x-ui.indicadores`) y la lista de solicitudes de paso pendientes (proyecto, de → a, quién y cuándo, enlace al detalle), o un estado vacío con "Nuevo proyecto". El cuadro de mando sigue como estado vacío (spec 005).
+- **Superadmin**: la tarjeta "Portafolio" enlaza a `proyectos.index` y "Entregables por fase" a `entregables.index`; la sección "Portafolio de proyectos" muestra el número de proyectos por fase (`x-ui.indicadores`) y los 5 cambios de fase más recientes (proyecto, fase actual, gerente y desde cuándo, enlace al detalle), o un estado vacío con "Nuevo proyecto". El cuadro de mando sigue como estado vacío (spec 005).
 - **Gerente**: "Mis proyectos" lista sus proyectos (código, nombre, fase y qué falta) con enlace a cada uno, o el estado vacío de la 002. "Mi cuadro de mando" sigue como estado vacío.
 
 ## Menú (layout)

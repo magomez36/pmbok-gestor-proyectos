@@ -98,16 +98,19 @@ public function estado(Proyecto $proyecto): EstadoFase;
 /** Pasos para x-ui.progreso-fases (5 fases, estado y detalle de la actual). Solo lectura. */
 public function pasosDelIndicador(Proyecto $proyecto): array; // list<array{etiqueta: string, estado: 'completado'|'actual'|'pendiente', detalle?: string}>
 
-public function solicitarPaso(Proyecto $proyecto, string $comentario): Proyecto;           // gerente asignado
-public function aprobarPaso(Proyecto $proyecto, string $solicitudId, string $comentario): Proyecto; // PMO
-public function rechazarPaso(Proyecto $proyecto, string $solicitudId, string $motivo): Proyecto;    // PMO
-public function retroceder(Proyecto $proyecto, string $motivo): Proyecto;                  // PMO
+/** Pasa a la fase siguiente (o cierra el proyecto si está en Cierre). Gerente asignado. */
+public function avanzar(Proyecto $proyecto, Fase $faseEsperada, AprobacionFase $aprobacion): Proyecto;
+
+/** Vuelve a la fase inmediatamente anterior. Gerente asignado. */
+public function retroceder(Proyecto $proyecto, Fase $faseEsperada, string $motivo): Proyecto;
 ```
 
-- La **autorización** la hace la Policy antes de llamar (`solicitarPaso`, `resolverPaso`, `retroceder`); el motor comprueba solo las **reglas del ciclo de vida** y lanza `ValidationException` en el campo `fase` con el mensaje de [rutas-http.md](rutas-http.md#paso-de-fase).
+`AprobacionFase` (objeto de valor, `App\Services\Portafolio\Fases`): `CarbonImmutable $fecha` (día de la aprobación, no posterior a hoy), `string $nombre` y `string $rol` de quien aprobó (≤ 150; por ejemplo, "Rosa Vega" y "Sponsor"), `string $comentario` (≤ 1000).
+
+- La **autorización** la hace la Policy antes de llamar (`cambiarFase`: solo el gerente asignado; el Superadmin, solo lectura); el motor comprueba solo las **reglas del ciclo de vida** y lanza `ValidationException` en el campo `fase` con el mensaje de [rutas-http.md](rutas-http.md#paso-de-fase).
 - Cada operación es **una transacción** con su entrada de auditoría (`portafolio.fase.*`, `portafolio.proyecto.cerrado`); 3 intentos ante conflictos transitorios.
-- `aprobarPaso` y `rechazarPaso` son **actualizaciones condicionales** sobre `solicitud_pendiente.id = $solicitudId`: si otra persona la resolvió antes, lanzan "La solicitud ya no está pendiente." (FR-022).
-- No hay ninguna operación para saltar fases ni para cambiar `fase` directamente (FR-019). **Ninguna spec escribe `fase`, `estado`, `solicitud_pendiente` ni `transiciones` del proyecto**: solo el motor.
+- `avanzar` y `retroceder` son **actualizaciones condicionales** sobre `fase = $faseEsperada` y `estado = en_curso` (la fase esperada la envía el formulario): si otro cambio llegó antes (otra pestaña, doble envío), lanzan "La fase del proyecto cambió mientras tanto. Revisa la situación actual antes de volver a intentarlo." (FR-022). Los entregables obligatorios se comprueban dentro de la transacción.
+- No hay ninguna operación para saltar fases ni para cambiar `fase` directamente (FR-019). **Ninguna spec escribe `fase`, `estado`, `fase_iniciada_en`, `cerrado_en` ni `transiciones` del proyecto**: solo el motor.
 
 ### `EstadoFase` (objeto de valor de solo lectura)
 
@@ -117,16 +120,14 @@ public Fase $fase;
 public array $entregables;
 /** @var list<EntregableEnFase> obligatorios pendientes */
 public array $faltantes;
-public ?array $solicitudPendiente;   // el subdocumento, o null
-public bool $puedeSolicitar;          // en curso, sin solicitud y sin faltantes
-public bool $puedeAprobar;            // en curso, con solicitud y sin faltantes
-public bool $puedeRetroceder;         // en curso, sin solicitud y no es Inicio
-public string $resumen;               // "Faltan 2 entregables obligatorios: …" | "Solicitud pendiente de aprobación de la PMO" | "Lista para solicitar el paso a Planificación" | "Proyecto en pausa" | "Proyecto cerrado"
+public bool $puedeAvanzar;            // en curso y sin faltantes
+public bool $puedeRetroceder;         // en curso y no es Inicio
+public string $resumen;               // "Faltan 2 entregables obligatorios: …" | "Lista para pasar a Planificación" | "Lista para cerrar el proyecto" | "Proyecto en pausa" | "Proyecto cerrado"
 ```
 
 `EntregableEnFase`: `DefinicionEntregable $definicion`, `?EntregableProyecto $registro`, `bool $completado`.
 
-`puede*` describe el ciclo de vida, no los permisos: la vista combina ambos (`@can('solicitarPaso', $proyecto)` y `$estado->puedeSolicitar`).
+`puede*` describe el ciclo de vida, no los permisos: la vista combina ambos (`@can('cambiarFase', $proyecto)` y `$estado->puedeAvanzar`).
 
 ## Indicador de progreso
 
@@ -144,9 +145,8 @@ La vista parcial resuelve `MotorFases` con `@inject` y pinta `x-ui.progreso-fase
 
 | Quién | Condición | Acción visible |
 |---|---|---|
-| Gerente asignado | `puedeSolicitar` | Formulario "Solicitar el paso a {fase siguiente}" (o "Solicitar el cierre del proyecto") con comentario |
-| Gerente asignado | Hay faltantes | Alerta con la lista de lo que falta; sin botón |
-| Gerente asignado | Solicitud pendiente | Alerta "Tu solicitud está pendiente de aprobación de la PMO" |
-| Superadmin | Solicitud pendiente | Formularios "Aprobar el paso" y "Rechazar la solicitud", cada uno con su comentario |
-| Superadmin | `puedeRetroceder` | Enlace "Volver a {fase anterior}" a la página de confirmación |
+| Gerente asignado | `puedeAvanzar` | Enlace "Pasar a {fase siguiente}" (o "Cerrar el proyecto") a la página del paso, con los datos de la aprobación |
+| Gerente asignado | Hay faltantes | Alerta con la lista de lo que falta; sin enlace para avanzar |
+| Gerente asignado | `puedeRetroceder` | Enlace "Volver a {fase anterior}" a la página de confirmación |
+| Superadmin | Cualquiera | Solo lectura: ve la fase, lo que falta y el historial, sin acciones de fase |
 | Todos | En pausa / cerrado | Alerta informativa; sin acciones de fase |

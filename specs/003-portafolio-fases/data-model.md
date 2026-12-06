@@ -66,7 +66,7 @@ erDiagram
 
 | Entidad (colección) | Spec que la usa | Embebe | Referencia | Justificación |
 |---|---|---|---|---|
-| Proyecto (`proyectos`) | 003 → todas | Solicitud pendiente; historial de fases | Gerente (`users`) | Historial acotado, de un solo escritor (el motor) y siempre leído con el proyecto; la solicitud embebida permite resolverla con una actualización condicional atómica (FR-022). El gerente es un usuario con vida propia (D-10) |
+| Proyecto (`proyectos`) | 003 → todas | Historial de fases (con la aprobación registrada de cada paso) | Gerente (`users`) | Historial acotado, de un solo escritor (el motor) y siempre leído con el proyecto; al estar en el mismo documento que la fase, un cambio de fase es una actualización condicional atómica (FR-022). El gerente es un usuario con vida propia (D-10) |
 | Definición de entregable (`definiciones_entregables`) | 003 → 004-009 | Dominios | — | Catálogo global configurable por el Superadmin; los proyectos la referencian por `clave` estable (D-12) |
 | Estado de un entregable (`entregables_proyecto`) | 003 → 004-009 | Quién lo completó o reabrió; referencia al documento que lo prueba | Proyecto; definición (por `clave`) | Lo escriben seis specs: documentos pequeños e independientes, sin competir por el documento del proyecto (D-11) |
 | Catálogo de valores (`catalogos`) | 003 → 006-010 | Valores | — | Pocos valores por catálogo, siempre leídos juntos (D-22) |
@@ -107,25 +107,22 @@ Implementa `AsignadoAGerente` (devuelve `gerente_id`).
 | `gerente_id` | string | `_id` de un usuario con rol Administrador activo al asignarlo |
 | `estado` | `EstadoProyecto` | `en_curso` \| `en_pausa` \| `cerrado` (D-03) |
 | `fase` | `Fase` | `inicio` \| `planificacion` \| `ejecucion` \| `seguimiento_control` \| `cierre` |
-| `fase_iniciada_en` | datetime | Momento de entrada en la fase actual ("días en la fase", spec 005) |
-| `solicitud_pendiente` | subdocumento\|null | Ver abajo; como mucho una (FR-016) |
+| `fase_iniciada_en` | datetime | Momento de entrada en la fase actual ("días en la fase", spec 005; cambios recientes en la portada) |
 | `transiciones` | list<subdocumento> | Historial de solo añadir, en orden cronológico (FR-021) |
-| `cerrado_en` | datetime\|null | Al aprobar el paso de la fase de Cierre |
+| `cerrado_en` | datetime\|null | Al registrar el paso de la fase de Cierre |
 | `created_at`, `updated_at` | datetime | — |
-
-**`solicitud_pendiente`** (embebido): `{id: string (ULID), tipo: 'avance'|'cierre', desde: Fase, hacia: Fase|null, solicitada_por: {id, nombre}, solicitada_en: ISO, comentario: string}`.
 
 **`transiciones[]`** (embebido, inmutable):
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `id` | string (ULID) | El de la solicitud, o uno nuevo en un retroceso |
+| `id` | string (ULID) | — |
 | `tipo` | `TipoTransicion` | `avance` \| `retroceso` \| `cierre` |
-| `resultado` | `ResultadoTransicion` | `aprobada` \| `rechazada` (un retroceso siempre es `aprobada`) |
 | `desde`, `hacia` | Fase, Fase\|null | `hacia` es `null` en el cierre |
-| `solicitada_por`, `solicitada_en`, `comentario_solicitud` | {id, nombre}, ISO, string | En un retroceso, los de quien lo registra |
-| `resuelta_por`, `resuelta_en`, `comentario_resolucion` | {id, nombre}, ISO, string | El responsable, la fecha y el comentario de la aprobación (FR-017) o el motivo del rechazo o del retroceso |
-| `entregables_completos` | list<string> | Claves de los entregables obligatorios completos al aprobar (D-12); vacío en rechazos y retrocesos |
+| `aprobacion` | `{fecha: AAAA-MM-DD, nombre: string, rol: string}`\|null | Aprobación obtenida (FR-017): fecha (no posterior a hoy), nombre y rol de quien aprobó, p. ej. sponsor o comité de dirección. `null` en un retroceso |
+| `comentario` | string | Comentario de la aprobación, o motivo del retroceso (obligatorio, ≤ 1000) |
+| `registrada_por`, `registrada_en` | {id, nombre}, ISO | El gerente que registró el cambio y cuándo |
+| `entregables_completos` | list<string> | Claves de los entregables obligatorios completos en el momento del avance o del cierre (D-12); vacío en un retroceso |
 
 **Relaciones:** `gerente()` (belongsTo `User`), y `hasMany`/`hasOne` con cada entidad de los contratos (`acta()`, `interesados()`, `plan()`, `miembros()`, `elementosAlcance()`, `actividades()`, `partidas()`, `asignacionesRaci()`, `riesgos()`, `comunicaciones()`, `lineasBase()`, `tareas()`, `registrosHoras()`, `costos()`, `incidentes()`, `entregablesProducto()`, `solicitudesCambio()`, `lecciones()`, `informeCierre()`, `mediciones()`, `entregables()` (estado de los entregables de fase)).
 
@@ -133,18 +130,18 @@ Implementa `AsignadoAGerente` (devuelve `gerente_id`).
 
 ```text
 fase:    inicio → planificacion → ejecucion → seguimiento_control → cierre
-           ↑______________↓ (retroceso: una fase, solo PMO, con motivo)
+           ↑______________↓ (retroceso: una fase, gerente asignado, con motivo)
 
 estado:  en_curso ⇄ en_pausa        (Superadmin, edición)
-         en_curso → cerrado         (aprobación del paso de la fase de Cierre; final)
+         en_curso → cerrado         (paso de la fase de Cierre registrado por el gerente; final)
 ```
 
-| Operación | Requisitos previos | Efecto |
-|---|---|---|
-| Solicitar paso (gerente) | `en_curso`; sin `solicitud_pendiente`; obligatorios activos de la fase completos | Se guarda `solicitud_pendiente` |
-| Aprobar (PMO) | `solicitud_pendiente.id` igual al del formulario; `en_curso`; obligatorios completos | Se añade la transición `aprobada`; `fase` = siguiente y `fase_iniciada_en` = ahora (o `estado` = `cerrado` y `cerrado_en` = ahora si era el cierre); `solicitud_pendiente` = null |
-| Rechazar (PMO) | `solicitud_pendiente.id` igual al del formulario | Se añade la transición `rechazada`; `solicitud_pendiente` = null |
-| Retroceder (PMO) | `en_curso`; sin solicitud; la fase no es `inicio` | Se añade la transición `retroceso`; `fase` = anterior; `fase_iniciada_en` = ahora |
+| Operación | Quién | Requisitos previos | Efecto |
+|---|---|---|---|
+| Avanzar | Gerente asignado | La fase esperada (enviada por el formulario) es la actual; `en_curso`; obligatorios activos de la fase completos; aprobación y comentario válidos | Se añade la transición `avance` (o `cierre`); `fase` = siguiente y `fase_iniciada_en` = ahora; en la fase de Cierre, `estado` = `cerrado` y `cerrado_en` = ahora |
+| Retroceder | Gerente asignado | La fase esperada es la actual; `en_curso`; la fase no es `inicio`; motivo | Se añade la transición `retroceso`; `fase` = anterior; `fase_iniciada_en` = ahora |
+
+Las dos operaciones son actualizaciones condicionales (`where _id = … and fase = esperada and estado = en_curso`): si otro cambio llegó antes, no modifican nada y el motor avisa de que la fase cambió (FR-022, research D-10).
 
 **Índices:**
 
@@ -155,7 +152,7 @@ estado:  en_curso ⇄ en_pausa        (Superadmin, edición)
 | `proyectos_gerente` | `{gerente_id: 1, nombre: 1}` | Listado del gerente (`limitarConsulta`) y filtro por gerente |
 | `proyectos_fase` | `{fase: 1, nombre: 1}` | Filtro por fase y conteo por fase en la portada |
 | `proyectos_estado` | `{estado: 1, nombre: 1}` | Filtro por estado |
-| `proyectos_solicitud` | `{'solicitud_pendiente.solicitada_en': 1}` disperso | Solicitudes pendientes en la portada de la PMO |
+| `proyectos_recientes` | `{fase_iniciada_en: -1}` | Cambios de fase más recientes en la portada de la PMO |
 
 ### Colección `definiciones_entregables` (modelo `DefinicionEntregable`)
 
@@ -337,7 +334,7 @@ Seguimiento de riesgos y mediciones de valor ganado: en `riesgos.seguimientos` y
 
 **`informes_cierre`** (`InformeCierre`, 1:1): `resumen`, `comparacion` (embebido: `{alcance: {planificado, real, comentario}, cronograma: {fin_planificado: AAAA-MM-DD, fin_real: AAAA-MM-DD, comentario}, costo: {bac_centavos, ac_centavos, comentario}, calidad: {criterios_cumplidos: int, criterios_totales: int, comentario}}`), `conclusiones`, `aprobado_en` (datetime\|null), `aprobado_por` ({id, nombre}\|null). Índice `informes_cierre_unique` `{proyecto_id: 1}` único.
 
-El cierre del proyecto en sí (estado `cerrado`) lo hace el motor de fases al aprobar el paso de la fase de Cierre.
+El cierre del proyecto en sí (estado `cerrado`) lo hace el motor de fases cuando el gerente registra el paso de la fase de Cierre.
 
 ## Índices
 
@@ -358,11 +355,9 @@ Formato `<area>.<elemento>.<verbo>` (contrato de auditoría de la 002). `element
 | `portafolio.proyecto.editado` | Edición de datos del proyecto | Proyecto | nombre, descripcion |
 | `portafolio.proyecto.gerente_cambiado` | Cambio de gerente del proyecto | Proyecto | gerente_id (y nombres en `datos`) |
 | `portafolio.proyecto.pausado` / `portafolio.proyecto.reanudado` | Pausa / reanudación del proyecto | Proyecto | estado |
-| `portafolio.fase.solicitada` | Solicitud de paso de fase | Proyecto | — (`datos`: desde, hacia, comentario) |
-| `portafolio.fase.aprobada` | Aprobación de paso de fase | Proyecto | fase (anterior → nueva) |
-| `portafolio.fase.rechazada` | Rechazo de paso de fase | Proyecto | — (`datos`: motivo) |
-| `portafolio.fase.retrocedida` | Retroceso de fase | Proyecto | fase |
-| `portafolio.proyecto.cerrado` | Cierre del proyecto | Proyecto | estado, cerrado_en |
+| `portafolio.fase.avanzada` | Paso a la fase siguiente | Proyecto | fase (anterior → nueva) (`datos`: aprobación y comentario) |
+| `portafolio.fase.retrocedida` | Retroceso de fase | Proyecto | fase (`datos`: motivo) |
+| `portafolio.proyecto.cerrado` | Cierre del proyecto | Proyecto | estado, cerrado_en (`datos`: aprobación y comentario) |
 | `portafolio.entregable.completado` | Entregable de fase completado | Entregable de fase ("Nombre · CÓDIGO") | completado |
 | `portafolio.entregable.reabierto` | Entregable de fase reabierto | Entregable de fase | completado (`datos`: motivo) |
 | `portafolio.definicion_entregable.creada` | Alta de entregable de fase | Definición de entregable | todos los campos |
