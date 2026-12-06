@@ -55,11 +55,19 @@ class RecuperacionContrasenaService
 
         // Una petición de enlace no concede nada por sí misma: se completa siempre y, si la bitácora
         // falla, el error queda en el log (FR-030).
+        $enviado = false;
+
         if ($usuario instanceof User) {
-            $usuario->notify(new RestablecerContrasena($this->broker()->createToken($usuario)));
+            try {
+                $usuario->notify(new RestablecerContrasena($this->broker()->createToken($usuario)));
+                $enviado = true;
+            } catch (Throwable $error) {
+                // La respuesta no cambia: un error solo con cuentas existentes revelaría cuáles existen.
+                Log::error('No se pudo enviar el correo de recuperación de contraseña.', ['excepcion' => $error]);
+            }
         }
 
-        $this->registrarSinBloquear($correo, $usuario);
+        $this->registrarSinBloquear($correo, $usuario, $enviado);
 
         return self::ENVIADO;
     }
@@ -96,24 +104,25 @@ class RecuperacionContrasenaService
 
                 throw $error;
             }
+
+            // Enlace de un solo uso: se borra al usarlo, en la misma transacción que el cambio (FR-008).
+            $this->broker()->deleteToken($usuario);
         });
 
-        // Enlace de un solo uso: se borra al usarlo (FR-008).
-        $this->broker()->deleteToken($usuario);
         event(new PasswordReset($usuario));
         $this->guardia()->login($usuario);
 
         return $usuario;
     }
 
-    private function registrarSinBloquear(string $correo, ?User $usuario): void
+    private function registrarSinBloquear(string $correo, ?User $usuario, bool $enviado): void
     {
         try {
             $this->auditoria->registrar(
                 'acceso.contrasena.enlace_solicitado',
                 'Petición de enlace de recuperación',
                 $usuario === null ? null : ElementoAuditado::deUsuario($usuario),
-                datos: ['enviado' => $usuario !== null],
+                datos: ['enviado' => $enviado],
                 correoIntentado: $correo,
             );
         } catch (Throwable $error) {

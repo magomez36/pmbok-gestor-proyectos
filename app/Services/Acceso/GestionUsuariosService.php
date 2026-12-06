@@ -37,7 +37,7 @@ class GestionUsuariosService
      */
     public function crear(array $datos): User
     {
-        [$usuario, $token] = $this->transaccion(function () use ($datos) {
+        return $this->transaccion(function () use ($datos) {
             $usuario = User::query()->create([
                 'name' => $datos['name'],
                 'email' => $datos['email'],
@@ -52,12 +52,12 @@ class GestionUsuariosService
                 Cambios::entre([], $usuario->only(['name', 'email', 'rol', 'activo']), ['name', 'email', 'rol', 'activo']),
             );
 
-            return [$usuario, $this->broker()->createToken($usuario)];
+            // El correo sale dentro de la transacción: si no se puede enviar, no queda un alta a medias
+            // (sin enlace) que impida reintentar con el mismo correo.
+            $usuario->notify(new EstablecerContrasena($this->broker()->createToken($usuario)));
+
+            return $usuario;
         });
-
-        $usuario->notify(new EstablecerContrasena($token));
-
-        return $usuario;
     }
 
     /**
@@ -116,17 +116,16 @@ class GestionUsuariosService
             throw ValidationException::withMessages(['enlace' => 'Solo se puede enviar el enlace a un usuario activo.']);
         }
 
-        $token = $this->transaccion(function () use ($usuario) {
+        // Si el correo no sale, no queda registrado un reenvío que no ocurrió.
+        $this->transaccion(function () use ($usuario) {
             $this->auditoria->registrar(
                 'acceso.usuario.enlace_reenviado',
                 'Reenvío del enlace para establecer la contraseña',
                 ElementoAuditado::deUsuario($usuario),
             );
 
-            return $this->broker()->createToken($usuario);
+            $usuario->notify(new EstablecerContrasena($this->broker()->createToken($usuario)));
         });
-
-        $usuario->notify(new EstablecerContrasena($token));
     }
 
     /**
