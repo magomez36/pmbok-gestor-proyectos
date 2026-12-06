@@ -23,11 +23,11 @@
         <table class="w-full border-collapse text-start text-pequeno
                       [&_th]:px-4 [&_th]:py-3 [&_th]:text-start [&_th]:align-top [&_td]:px-4 [&_td]:py-3 [&_td]:align-top
                       [&_thead_th]:whitespace-nowrap [&_thead_th]:font-semibold [&_tbody_th]:font-medium
-                      [&_tbody_tr]:border-t [&_tbody_tr]:border-borde [&_tbody_tr:hover]:bg-fondo
+                      [&_tbody_tr]:border-t [&_tbody_tr]:border-borde [&_tbody_tr:hover]:bg-fondo [&_tbody_tr]:transicion-suave
                       [&_td>a]:-my-3 [&_td>a]:inline-flex [&_td>a]:min-h-11 [&_td>a]:items-center [&_td>a]:whitespace-nowrap">
             <caption id="{{ $id }}-titulo" class="px-4 py-3 text-start text-pequeno text-texto-secundario">{{ $titulo }}</caption>
             @isset($cabecera)
-                <thead class="bg-superficie-alterna text-texto">
+                <thead class="bg-superficie-alterna bg-linear-to-b/srgb from-superficie-alterna to-superficie text-texto">
                     <tr>{{ $cabecera }}</tr>
                 </thead>
             @endisset

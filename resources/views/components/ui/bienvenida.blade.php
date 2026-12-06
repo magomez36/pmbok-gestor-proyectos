@@ -12,7 +12,7 @@
 
 @php($etiqueta = 'h'.max(1, min(6, (int) $nivel)))
 
-<div {{ $attributes->merge(['class' => 'flex flex-col gap-3 rounded-tarjeta border border-s-4 border-borde border-s-primario bg-superficie p-6 shadow-tarjeta sm:p-8']) }}>
+<div {{ $attributes->merge(['class' => 'flex flex-col gap-3 rounded-tarjeta border border-s-4 border-borde border-s-primario bg-superficie bg-linear-110/srgb from-primario-suave to-superficie to-55% p-6 shadow-tarjeta sm:p-8']) }}>
     <hgroup class="flex flex-col gap-2">
         <p class="text-pequeno font-semibold tracking-wide text-primario uppercase">{{ $seccion }}</p>
         <{{ $etiqueta }} @if ($id) id="{{ $id }}" @endif class="text-titulo-pagina font-bold text-texto">Hola, {{ $nombre }}</{{ $etiqueta }}>

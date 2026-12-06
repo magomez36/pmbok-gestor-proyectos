@@ -13,7 +13,7 @@
         $ultima = $paginador->lastPage();
         $paginas = collect([1, $actual - 1, $actual, $actual + 1, $ultima])
             ->filter(fn (int $n) => $n >= 1 && $n <= $ultima)->unique()->sort()->values();
-        $base = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-3 font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco';
+        $base = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-3 font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco focus-visible:shadow-halo transicion-suave';
         $enlace = $base.' border border-borde-control bg-superficie text-enlace underline underline-offset-2 hover:bg-superficie-alterna';
         $inactivo = $base.' border border-borde bg-fondo text-texto-secundario';
     @endphp

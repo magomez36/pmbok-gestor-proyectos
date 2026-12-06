@@ -43,8 +43,35 @@ describe('botón', function () {
             ->and($html)->toContain('border-borde-control');
     });
 
-    it('usa el color de error en la variante de peligro', function () {
-        expect(pintar('<x-formulario.boton variante="peligro">Eliminar</x-formulario.boton>'))->toContain('bg-error text-texto-invertido');
+    it('usa el color de error en la variante de peligro, con su degradado', function () {
+        expect(pintar('<x-formulario.boton variante="peligro">Eliminar</x-formulario.boton>'))
+            ->toContain('bg-error bg-linear-to-b/srgb from-error to-error-hover text-texto-invertido');
+    });
+
+    it('lleva un degradado en sRGB del primario a su tono de hover y vuelve al color liso al pasar el ratón', function () {
+        expect(pintar('<x-formulario.boton>Guardar</x-formulario.boton>'))
+            ->toContain('bg-primario bg-linear-to-b/srgb from-primario to-primario-hover text-texto-invertido hover:bg-primario-hover hover:bg-none');
+    });
+
+    it('tiene halo de foco, transición, pulsado solo sin movimiento reducido y estado deshabilitado', function () {
+        expect(pintar('<x-formulario.boton disabled>Guardar</x-formulario.boton>'))
+            ->toContain('focus-visible:shadow-halo')
+            ->toContain('transicion-suave')
+            ->toContain('motion-safe:active:scale-[.97]')
+            ->toContain('disabled:bg-superficie-alterna disabled:bg-none disabled:text-texto-secundario')
+            ->toContain(' disabled');
+    });
+
+    it('se pinta cargando con aria-busy y se marca para el estado automático al enviar', function () {
+        $cargando = pintar('<x-formulario.boton cargando>Guardando…</x-formulario.boton>');
+        $normal = pintar('<x-formulario.boton>Guardar</x-formulario.boton>');
+        $enlace = pintar('<x-formulario.boton href="/x" cargando>Abriendo…</x-formulario.boton>');
+
+        expect($cargando)->toContain('<button type="submit" data-boton aria-busy="true"')
+            ->and($cargando)->toContain('aria-busy:cursor-progress')
+            ->and($normal)->toContain('<button type="submit" data-boton ')
+            ->and($normal)->not->toContain('aria-busy="true"')
+            ->and($enlace)->toContain('<a href="/x" data-boton aria-busy="true"');
     });
 });
 

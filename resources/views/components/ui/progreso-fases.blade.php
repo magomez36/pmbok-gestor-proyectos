@@ -16,7 +16,7 @@
             @php
                 $estado = $paso['estado'] ?? 'pendiente';
                 [$circulo, $texto, $sufijo] = match ($estado) {
-                    'completado' => ['border-primario bg-primario text-texto-invertido', 'text-texto', '(completada)'],
+                    'completado' => ['border-primario-hover bg-primario bg-linear-to-b/srgb from-primario to-primario-hover text-texto-invertido', 'text-texto', '(completada)'],
                     'actual' => ['border-primario bg-primario-suave text-primario outline-2 outline-offset-2 outline-primario', 'font-bold text-texto', '(fase actual)'],
                     default => ['border-dashed border-borde-control bg-superficie text-texto-secundario', 'text-texto-secundario', '(pendiente)'],
                 };

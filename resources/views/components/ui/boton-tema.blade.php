@@ -12,7 +12,7 @@
 @props(['id' => 'boton-tema'])
 
 <button type="button" id="{{ $id }}" data-boton-tema aria-label="Cambiar entre modo claro y oscuro"
-    {{ $attributes->merge(['class' => 'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-borde-control bg-superficie text-texto hover:bg-superficie-alterna focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco']) }}>
+    {{ $attributes->merge(['class' => 'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-borde-control bg-superficie text-texto hover:bg-superficie-alterna transicion-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco focus-visible:shadow-halo']) }}>
     <span data-tema-visible="claro"><x-ui.icono nombre="luna" class="size-5" /></span>
     <span data-tema-visible="oscuro"><x-ui.icono nombre="sol" class="size-5" /></span>
 </button>

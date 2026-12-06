@@ -33,7 +33,7 @@
         @if ($requerido) required @endif
         @if ($error) aria-invalid="true" @endif
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->merge(['class' => 'w-full resize-y rounded-control bg-superficie px-3 py-2 text-texto focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco '.($error ? 'border-2 border-error' : 'border border-borde-control')]) }}
+        {{ $attributes->merge(['class' => 'w-full resize-y rounded-control bg-superficie px-3 py-2 text-texto focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco focus-visible:shadow-halo transicion-suave '.($error ? 'border-2 border-error' : 'border border-borde-control')]) }}
     >{{ old($name, $value) }}</textarea>
 
     <x-formulario.error :id="$id.'-error'" :mensaje="$error" />

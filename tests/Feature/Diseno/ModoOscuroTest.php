@@ -162,3 +162,72 @@ it('el aria-label y el title dicen la acción y se actualizan al cambiar el tema
         ->and($js)->toContain("document.addEventListener('tema:cambio', () => rotular(botones));")
         ->and($js)->toContain("sistemaOscuro.addEventListener('change', avisar);");
 });
+
+/** Color en la posición $t (de 0 a 1) de un degradado en sRGB entre dos colores, como linear-gradient(in srgb, …). */
+function mezclaSrgb(string $desde, string $hasta, float $t): string
+{
+    $canal = fn (string $hex, int $i): int => (int) hexdec(substr($hex, $i, 2));
+
+    return sprintf('#%02x%02x%02x', ...array_map(
+        fn (int $i): int => (int) round($canal($desde, $i) + ($canal($hasta, $i) - $canal($desde, $i)) * $t),
+        [1, 3, 5],
+    ));
+}
+
+it('cumple AA en TODO el recorrido de cada degradado con texto o icono encima, en los dos modos', function () {
+    $tokens = tokensDeColor();
+    // El destino del icono de los accesos rápidos es color-mix(in srgb, primario 22%, primario-suave).
+    $mezclaIcono = fn (string $modo): string => mezclaSrgb($tokens['primario-suave'][$modo], $tokens['primario'][$modo], 0.22);
+    $degradados = [
+        // [qué hay delante, degradado desde, hasta, mínimo, dónde se usa]
+        ['texto-invertido', 'primario', 'primario-hover', 4.5, 'botón primario y fase completada'],
+        ['texto-invertido', 'error', 'error-hover', 4.5, 'botón de peligro'],
+        ['texto', 'primario-suave', 'superficie', 4.5, 'bienvenida'],
+        ['texto-secundario', 'primario-suave', 'superficie', 4.5, 'bienvenida'],
+        ['primario', 'primario-suave', 'superficie', 4.5, 'bienvenida (sección)'],
+        ['texto', 'superficie-alterna', 'superficie', 4.5, 'cabecera de tabla'],
+        ['primario', 'primario-suave', 'icono', 3.0, 'icono de acceso rápido'],
+    ];
+
+    $fallos = [];
+    $muestras = 0;
+    foreach (['claro', 'oscuro'] as $modo) {
+        foreach ($degradados as [$delante, $desde, $hasta, $minimo, $donde]) {
+            $fin = $hasta === 'icono' ? $mezclaIcono($modo) : $tokens[$hasta][$modo];
+            for ($i = 0; $i <= 100; $i++) {
+                $fondo = mezclaSrgb($tokens[$desde][$modo], $fin, $i / 100);
+                $ratio = contraste($tokens[$delante][$modo], $fondo);
+                $muestras++;
+                if ($ratio < $minimo) {
+                    $fallos[] = sprintf('%s, %s: %s sobre %s al %d %% = %.2f:1', $modo, $donde, $delante, $fondo, $i, $ratio);
+                }
+            }
+        }
+    }
+
+    expect($muestras)->toBe(2 * 7 * 101)
+        ->and($fallos)->toBe([]);
+});
+
+it('los componentes usan exactamente esos degradados, interpolados en sRGB', function () {
+    $leer = fn (string $componente): string => (string) file_get_contents(resource_path("views/components/{$componente}.blade.php"));
+
+    expect($leer('formulario/boton'))->toContain('bg-linear-to-b/srgb from-primario to-primario-hover')
+        ->toContain('bg-linear-to-b/srgb from-error to-error-hover')
+        ->and($leer('ui/progreso-fases'))->toContain('bg-linear-to-b/srgb from-primario to-primario-hover text-texto-invertido')
+        ->and($leer('ui/bienvenida'))->toContain('bg-linear-110/srgb from-primario-suave to-superficie')
+        ->and($leer('ui/tabla'))->toContain('bg-linear-to-b/srgb from-superficie-alterna to-superficie')
+        ->and($leer('ui/acceso-rapido'))->toContain('bg-linear-135/srgb from-primario-suave to-[color-mix(in_srgb,var(--color-primario)_22%,var(--color-primario-suave))]');
+
+    // Ningún degradado de un componente se interpola en otro espacio de color (el test de arriba mide en sRGB).
+    $sinSrgb = [];
+    foreach (glob(resource_path('views/components/*/*.blade.php')) ?: [] as $archivo) {
+        preg_match_all('/bg-linear-[a-z0-9-]+(?:\/[a-z]+)?/', (string) file_get_contents($archivo), $usos);
+        foreach ($usos[0] as $uso) {
+            if (! str_ends_with($uso, '/srgb')) {
+                $sinSrgb[] = basename($archivo).': '.$uso;
+            }
+        }
+    }
+    expect($sinSrgb)->toBe([]);
+});

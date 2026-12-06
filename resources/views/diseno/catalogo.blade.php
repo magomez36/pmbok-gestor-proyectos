@@ -138,6 +138,8 @@
                             <x-formulario.boton type="button">Primario</x-formulario.boton>
                             <x-formulario.boton type="button" variante="secundario">Secundario</x-formulario.boton>
                             <x-formulario.boton type="button" variante="peligro">Peligro</x-formulario.boton>
+                            <x-formulario.boton type="button" disabled>Deshabilitado</x-formulario.boton>
+                            <x-formulario.boton type="button" cargando>Guardando…</x-formulario.boton>
                             <x-formulario.boton variante="secundario" :href="url('/')">Botón que navega</x-formulario.boton>
                             <x-ui.enlace :href="url('/')">Enlace de texto</x-ui.enlace>
                         </x-formulario.acciones>
