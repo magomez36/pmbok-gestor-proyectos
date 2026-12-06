@@ -10,14 +10,16 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
 
 - **Preparación SDD terminada:** Spec Kit 1.4.9 (`.specify/`), roadmap en `plan.md`, reglas en `AGENTS.md` y `CONTRIBUTING.md`, ADR 0001 y constitución (`.specify/memory/constitution.md`; borrador del líder hasta su ratificación por el equipo tras la spec 003).
 - **Spec 001 (base técnica y CI):** Laravel 13 con MongoDB, Pest, Larastan (nivel 6) y Pint; Docker Compose con FrankenPHP y `mongo:8`; página de estado en `/estado` y `/estado.json`; workflow `.github/workflows/ci.yml` con SonarQube Cloud y comentario en el PR; matriz `docs/trazabilidad.md`.
-- **Siguiente:** specs 002 y 003 (Ola 1). Actualiza esta sección cuando cambie el estado.
+- **Spec 002 (usuarios, roles, aislamiento y auditoría):** inicio y cierre de sesión, recuperación de contraseña con Mailpit, gestión de usuarios por el Superadmin, regla de acceso por proyecto (`AccesoProyectos`, `PoliticaDeProyecto`, Gates `proyecto.*`) y bitácora de auditoría inmutable y transaccional (MongoDB como réplica de un nodo). Usuarios de prueba con `php artisan db:seed` (credenciales en el README).
+- **Siguiente:** spec 003 (portafolio, fases y contratos del dominio), que aplica la regla de acceso de la 002 al modelo `Proyecto`. Actualiza esta sección cuando cambie el estado.
 
 ## Comandos habituales
 
 No hace falta PHP ni Node en la máquina: todo corre en el contenedor `app`.
 
 ```bash
-docker compose up -d                                   # levanta app + MongoDB (http://localhost:8080/estado)
+docker compose up -d                                   # levanta app + MongoDB + Mailpit (http://localhost:8080, correo en :8025)
+docker compose exec app php artisan db:seed            # usuarios de prueba (solo local/testing)
 docker compose exec app composer calidad               # Pint + Larastan + Pest con cobertura (lo mismo que el CI)
 docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
 docker compose exec app vendor/bin/pint                # corrige el formato
