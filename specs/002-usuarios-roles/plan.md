@@ -16,7 +16,7 @@ Se añade la autenticación propia en Blade y en español (inicio y cierre de se
 
 **Almacenamiento**: MongoDB 8 como **réplica de un solo nodo** en local y en CI, con transacciones multi-documento entre cada cambio y su entrada de auditoría (D-14). Colecciones `users`, `auditoria` y `password_reset_tokens`, con índices creados por una migración (D-25, [data-model.md](data-model.md)).
 
-**Tests**: Pest 5 con `DatabaseTruncation` (D-24); dobles para la regla de proyectos (D-15); `Notification::fake()` y `Mail` `array` para los correos.
+**Tests**: Pest 5 con el trait propio `TruncaMongo` (D-24); dobles para la regla de proyectos (D-15); `Notification::fake()` y `Mail` `array` para los correos.
 
 **Plataforma**: la de la 001 (Docker Compose en local, GitHub Actions + SonarQube Cloud en CI) más el contenedor `mailpit`.
 
@@ -105,7 +105,7 @@ lang/es/                               ★ auth.php, passwords.php, pagination.p
 resources/views/
 ├── layouts/app.blade.php              ✎ menú por rol, usuario, cerrar sesión, avisos
 ├── components/formulario/             ★ campo, resumen-errores, boton
-├── errors/                            ★ 403, 404, 419
+├── errors/                            ★ 403, 404, 419, 500
 └── acceso/                            ★ sesion/, recuperacion/, panel/, usuarios/, auditoria/
 routes/web/
 ├── acceso.php                         ★
@@ -143,7 +143,7 @@ Completado en [research.md](research.md). No queda nada por aclarar. Se comprob�
 |---|---|---|
 | La réplica de un nodo no arranca o tarda en ser primaria (local o CI) | `app` o los tests fallan al escribir | El `healthcheck` y el paso de CI esperan a `isWritablePrimary`; probado sobre el volumen existente (D-14) |
 | Una acción podría quedar sin auditoría si falla la entrada | FR-030 | Transacción entre el cambio y la entrada, con tests que simulan el fallo (D-14) |
-| `DatabaseTruncation` puede no ser compatible con `laravel-mongodb` | Tests más lentos o inestables | Se comprueba en la primera tarea de tests; alternativa `DatabaseMigrations` (D-24) |
+| `DatabaseTruncation` no es compatible con `laravel-mongodb` (confirmado en la implementación) | Tests más lentos o inestables | Resuelto con el trait propio `TruncaMongo` (D-24) |
 | Las variables del contenedor tienen prioridad sobre `phpunit.xml` | Los tests enviarían correos reales a Mailpit | `force="true"` en `MAIL_MAILER` y `Notification::fake()` en los tests de correo (D-11) |
 | El `.env` local de cada persona ya existe y conserva `MAIL_MAILER=log` | Los correos no llegan a Mailpit | `compose.yaml` fija las variables de correo en `environment` del servicio `app` (D-11) |
 | Cambiar la clase base de `User` rompe algo de la 001 | Regresiones | La 001 no usa `User`; la suite completa se ejecuta en cada commit |

@@ -24,7 +24,7 @@ public function registrar(
 - Resuelve solo la **IP**, el **navegador** (recortado a 255) y **`ocurrido_en`** (UTC, `now()`).
 - Protege los **campos sensibles**: claves de `cambios` o `datos` que contengan `password`, `contrasena`, `token` o `secret` → `"(valor protegido)"`.
 - **Lanza la excepción** si no puede escribir.
-- **No abre transacciones**: participa en la de quien lo llama. Para que un cambio y su entrada sean atómicos (FR-030, research D-14), quien llama envuelve los dos en `DB::connection('mongodb')->transaction(...)` y envía correos u otros efectos externos después del commit:
+- **No abre transacciones**: participa en la de quien lo llama. Para que un cambio y su entrada sean atómicos (FR-030, research D-14), quien llama envuelve los dos en `DB::connection('mongodb')->transaction(...)`. Si un efecto externo es parte de la acción (por ejemplo, el correo de alta), va al final de la transacción para que su fallo la deshaga (research D-30):
 
   ```php
   DB::connection('mongodb')->transaction(function () use ($usuario, $datos) {
@@ -35,7 +35,7 @@ public function registrar(
   ```
 
 - Las transacciones **no se anidan** (`laravel-mongodb` no lo admite): un Service que ya está dentro de una transacción no abre otra.
-- No modifica ni borra entradas: no existe ningún método para ello.
+- No modifica ni borra entradas: no existe ningún método para ello. El modelo `RegistroAuditoria` lanza una excepción en `updating` y `deleting`, pero las operaciones masivas del query builder (`RegistroAuditoria::query()->update()` o `->delete()`) no disparan esos eventos: **ninguna spec las usa sobre la colección `auditoria`** (research D-30).
 
 ## `ElementoAuditado` (objeto de valor inmutable)
 

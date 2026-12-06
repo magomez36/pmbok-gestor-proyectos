@@ -8,7 +8,7 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 **Prerrequisitos**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
 
-**Tests**: obligatorios (TDD, principio IV). En cada historia, los tests se escriben primero y **deben fallar** antes de implementar. Los tests que tocan MongoDB declaran `uses(DatabaseTruncation::class)` (research D-24).
+**Tests**: obligatorios (TDD, principio IV). En cada historia, los tests se escriben primero y **deben fallar** antes de implementar. Los tests que tocan MongoDB declaran `uses(Tests\Support\TruncaMongo::class)` (research D-24; `DatabaseTruncation` no funciona con `laravel-mongodb`).
 
 **Organización**: las tareas se agrupan por historia de usuario para implementarlas y probarlas por separado.
 
@@ -233,8 +233,8 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 - [X] T084 [P] Actualizar AGENTS.md (fila de la 002 y archivos nuevos de research D-28) y CLAUDE.md (estado del proyecto: spec 002)
 - [X] T085 [P] Actualizar docs/trazabilidad.md: R-2.2 y R-2.8 a `cumplido` con enlace a sus tests; R-2.7, R-2.6 y R-8.1 a `en curso` indicando que la regla y sus tests base están en la 002 y el test sobre proyectos reales en la 003; R-6.1 con la evidencia de Policies y Form Requests
 - [ ] T086 Ejecutar en local los comandos del CI (`composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main`) y comprobar la cobertura ≥ 80 % de app/Services/Acceso y app/Policies/Acceso en el informe (SC-008)
-- [ ] T087 Ejecutar `/speckit-converge` y, si añade tareas, volver a `/speckit-implement`
-- [ ] T088 Revisar la rama con el subagente `revisor-spec` y corregir lo que encuentre
+- [X] T087 Ejecutar `/speckit-converge` y, si añade tareas, volver a `/speckit-implement`. *Primera pasada: añadió T090-T093; segunda pasada, tras completarlas: sin tareas nuevas*
+- [X] T088 Revisar la rama con el subagente `revisor-spec` y corregir lo que encuentre. *Hecho el 2026-12-05: sin bloqueantes; los 2 hallazgos importantes (tiempo de respuesta del inicio de sesión y fallos del correo) y los menores se corrigieron con su test (research D-30)*
 - [ ] T089 Push de la rama y PR contra `main` con la plantilla (sin marcas de no verificado sin resolver; uso de IA declarado; archivos compartidos de research D-28 avisados)
 
 ---

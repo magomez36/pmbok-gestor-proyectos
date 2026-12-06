@@ -63,6 +63,7 @@ No existen rutas para editar ni borrar entradas (FR-026).
 | 403 | `errors/403` | "Acceso denegado" + mensaje de la Policy + enlace a `/` |
 | 404 | `errors/404` | "Página no encontrada" + enlace a `/` |
 | 419 | `errors/419` | "Tu sesión ha caducado" + enlace a `/iniciar-sesion` (D-17) |
+| 500 | `errors/500` | "No hemos podido completar la acción" + qué hacer + enlace a `/`. Página autónoma, sin el menú, para pintarse con la base de datos caída (D-30) |
 
 ## Correos (Mailpit en local: <http://localhost:8025>)
 
