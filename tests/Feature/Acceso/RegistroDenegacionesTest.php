@@ -4,6 +4,7 @@ use App\Models\RegistroAuditoria;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -100,7 +101,20 @@ it('explica en español un error interno sin detalles técnicos y que se puede r
 
     $this->get('/_prueba/fallo')->assertStatus(500)
         ->assertSeeText('No hemos podido completar la acción')
-        ->assertSeeText('No se ha guardado ningún cambio')
+        ->assertSeeText('inténtalo de nuevo')
         ->assertDontSee('MongoDB no responde')
         ->assertSee('lang="es"', false);
+});
+
+it('pinta la página 500 aunque la base de datos no responda con una sesión abierta', function () {
+    config(['app.debug' => false]);
+    $usuario = User::factory()->create();
+    Route::middleware('web')->get('/_prueba/fallo', fn () => throw new RuntimeException('MongoDB no responde'));
+    // Cualquier lectura de un usuario desde la base de datos falla, como con MongoDB caído.
+    User::retrieved(fn () => throw new RuntimeException('MongoDB no responde'));
+
+    $this->withSession([Auth::guard('web')->getName() => $usuario->getKey()])
+        ->get('/_prueba/fallo')->assertStatus(500)
+        ->assertSeeText('No hemos podido completar la acción')
+        ->assertDontSee('MongoDB no responde');
 });
