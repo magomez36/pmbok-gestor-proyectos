@@ -13,6 +13,7 @@ final class ResumenPr
     public const PASOS = [
         'pint' => 'Formato (Pint)',
         'larastan' => 'Análisis estático (Larastan)',
+        'estilos' => 'Colores del sistema de diseño',
         'tests' => 'Tests (Pest)',
         'sonar' => 'SonarQube Cloud',
         'marcas' => 'Marca de no verificado',

@@ -1,6 +1,6 @@
 # Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
 # Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
-# Orden: Pint → Larastan → tests con cobertura → SonarQube Cloud → marca de no verificado → comentario.
+# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → SonarQube Cloud → marca de no verificado → comentario.
 name: CI
 
 on:
@@ -96,6 +96,13 @@ jobs:
         continue-on-error: true
         run: composer analyse -- --error-format=github
 
+      # 5b. Las vistas usan solo los tokens del sistema de diseño (docs/sistema-de-diseno.md → "Check del CI").
+      - name: Colores del sistema de diseño
+        id: estilos
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        run: composer estilos
+
       # 6
       - name: Tests con cobertura (Pest)
         id: tests
@@ -150,6 +157,7 @@ jobs:
           --marcas=build/marcas.json
           --paso-pint=${{ steps.pint.outcome }}
           --paso-larastan=${{ steps.larastan.outcome }}
+          --paso-estilos=${{ steps.estilos.outcome }}
           --paso-tests=${{ steps.tests.outcome }}
           --paso-sonar=${{ steps.sonar.outcome }}
           --paso-marcas=${{ steps.marcas.outcome }}
@@ -181,12 +189,13 @@ jobs:
         env:
           PINT: ${{ steps.pint.outcome }}
           LARASTAN: ${{ steps.larastan.outcome }}
+          ESTILOS: ${{ steps.estilos.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           SONAR: ${{ steps.sonar.outcome }}
           MARCAS: ${{ steps.marcas.outcome }}
         run: |
           fallo=0
-          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Tests:$TESTS" "SonarQube:$SONAR" "Marcas:$MARCAS"; do
+          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "SonarQube:$SONAR" "Marcas:$MARCAS"; do
             nombre="${paso%%:*}"; resultado="${paso#*:}"
             echo "$nombre: ${resultado:-no ejecutado}"
             if [ "$resultado" = "failure" ]; then fallo=1; fi

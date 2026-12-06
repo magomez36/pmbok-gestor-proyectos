@@ -75,9 +75,13 @@
         "analyse": [
             "vendor/bin/phpstan analyse --no-progress --memory-limit=1G"
         ],
+        "estilos": [
+            "@php artisan calidad:verificar-estilos"
+        ],
         "calidad": [
             "@lint",
             "@analyse",
+            "@estilos",
             "@test"
         ]
     },
