@@ -2,9 +2,18 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\User;
+use App\Services\Acceso\RegistroDenegaciones;
 use App\Services\Estado\VerificadorBaseDatos;
 use App\Services\Estado\VerificadorMongoDb;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +30,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->configurarAcceso();
+    }
+
+    /**
+     * Spec 002: grupo de middleware `interno`, Policies y Gates del área Acceso y registro de
+     * accesos denegados (research D-09, D-16).
+     */
+    private function configurarAcceso(): void
+    {
+        Route::middlewareGroup('interno', ['auth', 'auth.session', AsegurarCuentaActiva::class]);
+
+        Gate::after(function (?User $usuario, string $habilidad, mixed $resultado, array $argumentos): void {
+            $this->app->make(RegistroDenegaciones::class)->anotar($usuario, $habilidad, $resultado, $argumentos);
+        });
+
+        $manejador = $this->app->make(ExceptionHandler::class);
+
+        // Larastan deduce el manejador de Collision; en ejecución es el Handler de Laravel.
+        if ($manejador instanceof Handler) { // @phpstan-ignore instanceof.alwaysFalse
+            $manejador->renderable(
+                fn (HttpException $excepcion, Request $peticion) => $this->app->make(RegistroDenegaciones::class)->registrar($excepcion, $peticion),
+            );
+        }
     }
 }
