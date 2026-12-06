@@ -109,9 +109,14 @@ Pesos: `font-bold` para el `<h1>`, `font-semibold` para títulos y `font-medium`
 Cómo funciona (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"):
 
 - **Por defecto sigue al sistema operativo.** `<meta name="color-scheme" content="light dark">` y `color-scheme: light dark` en `:root`; los controles nativos (selector de fecha, barras de desplazamiento, casillas) también cambian.
-- **Selector "Tema" en el encabezado** (`x-ui.selector-tema`, lo pinta el layout también sin sesión): *Sistema (claro/oscuro)*, *Claro* u *Oscuro*. Es un `<select>` nativo con su etiqueta visible: se maneja con `Tab` y las flechas. Guarda `light` o `dark` en `localStorage` (`esquema-color`) y vuelve a seguir al sistema al elegir *Sistema*. Si otra pestaña cambia el tema, esta lo sigue.
-- **Sin parpadeo:** el parcial `layouts/partes/esquema-color` (en el `<head>` del layout y de la página 500, antes del CSS) aplica la elección guardada antes de pintar. Sin JavaScript el selector no aparece y la página sigue al sistema operativo.
-- **Navegadores antiguos:** Tailwind compila `light-dark()` con Lightning CSS en variables que funcionan aunque el navegador no lo soporte (siguen `prefers-color-scheme` y el selector).
+- **Botón de tema en el encabezado** (`x-ui.boton-tema`, en el extremo derecho; lo pinta el layout también sin sesión):
+  - **Sin elección guardada** sigue al sistema operativo, también en vivo si la persona cambia el tema de Windows o macOS.
+  - **Al pulsarlo** alterna entre claro y oscuro y guarda la elección en `localStorage` (`esquema-color`). Si la elección coincide con el tema del sistema, la borra y la página vuelve a seguir al sistema. Una elección guardada no se borra porque el sistema cambie después (por ejemplo, el cambio automático de día a noche).
+  - **El icono muestra la acción:** una **luna** en modo claro ("Activar modo oscuro") y un **sol** en modo oscuro ("Activar modo claro"). Esa acción va en el `aria-label` y en el `title`, que se actualizan al pulsar, al cambiar el sistema o si otra pestaña cambia el tema.
+  - **Foco visible** con el anillo `foco` en los dos modos. Mide 44 × 44 px.
+  - **El icono lo elige el CSS** (`app.css` → "Botón de tema") a partir del `<meta>` y de `prefers-color-scheme`, así que es el correcto desde el primer pintado, sin esperar al JavaScript. Dentro de un panel con `data-modo` muestra el de ese modo (así aparece en el catálogo).
+- **Sin parpadeo:** el parcial `layouts/partes/esquema-color` (en el `<head>` del layout y de la página 500, antes del CSS) aplica la elección guardada antes de pintar. Sin JavaScript el botón no aparece y la página sigue al sistema operativo.
+- **Navegadores antiguos:** Tailwind compila `light-dark()` con Lightning CSS en variables que funcionan aunque el navegador no lo soporte (siguen `prefers-color-scheme` y el botón de tema).
 - **Un trozo de página en un modo fijo:** `data-modo="claro"` o `data-modo="oscuro"` en un contenedor (lo usa el catálogo para enseñar los dos modos). No lo necesitan las pantallas normales.
 
 ### Gráficos de los CMI (specs 005 y 010)
@@ -120,7 +125,7 @@ Cómo funciona (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"):
 
 - Series: `primario`, `texto-secundario` y los semáforos (`semaforo-verde`, `semaforo-amarillo`, `semaforo-rojo`); ejes, rejilla y etiquetas: `borde`, `texto-secundario` y `texto`; fondo: `superficie`. Si hacen falta más colores para series, se proponen como tokens en un PR propio con su contraste en los dos modos.
 - En JavaScript, `colorDeToken()` de [`resources/js/tema.js`](../resources/js/tema.js) devuelve el color ya resuelto para el modo activo (`rgb(…)`, válido para cualquier librería). No leas `--color-…` con `getPropertyValue()`: devuelve la expresión sin resolver.
-- Repinta la gráfica cuando cambie el modo: el `document` emite el evento `tema:cambio` (al usar el selector o al cambiar el sistema operativo).
+- Repinta la gráfica cuando cambie el modo: el `document` emite el evento `tema:cambio` (al pulsar el botón de tema o al cambiar el sistema operativo).
 - El color nunca es lo único que distingue una serie o un estado: leyenda, etiquetas de datos o la forma del semáforo (● ▲ ■).
 
 ```js
@@ -173,7 +178,7 @@ El `<main>` del layout apila los bloques con `gap-bloque`: no hace falta poner m
 
 `layouts/app.blade.php` pinta:
 
-- Cabecera con el nombre de la aplicación, el selector de **tema** (Claro / Oscuro / Sistema), la persona con sesión y su **rol**, y el botón "Cerrar sesión".
+- Cabecera con el nombre de la aplicación, la persona con sesión y su **rol**, el botón "Cerrar sesión" y, en el extremo derecho, el botón de **tema** (sol / luna).
 - Menú principal (`<nav aria-label="Principal">`): el enlace activo lleva `aria-current="page"`, negrita y una barra inferior. El menú se reparte en varias líneas si no cabe (tableta).
 - Hueco del **indicador de progreso del ciclo de vida** (`@section('progreso-ciclo')`), debajo de la cabecera y solo si la vista lo rellena (spec 003).
 - Contenido con ancho máximo `max-w-contenido` y la zona de avisos de sesión (`session('status')`), que se anuncia a los lectores de pantalla sin mover el foco.
@@ -441,7 +446,7 @@ Si el texto se repite en una lista ("Editar", "Ver detalle"), complétalo para l
 
 ### Icono
 
-`x-ui.icono` · trazo decorativo de 24 × 24 en el color del texto (`currentColor`), oculto a los lectores de pantalla: siempre acompaña a un texto. Nombres: `usuarios`, `bitacora`, `estado`, `portafolio`, `cuadro-de-mando`, `proyectos`. Un icono nuevo se añade al componente en un PR del sistema de diseño.
+`x-ui.icono` · trazo decorativo de 24 × 24 en el color del texto (`currentColor`), oculto a los lectores de pantalla: siempre acompaña a un texto. Nombres: `usuarios`, `bitacora`, `estado`, `portafolio`, `cuadro-de-mando`, `proyectos`, `sol` y `luna` (los del botón de tema). Un icono nuevo se añade al componente en un PR del sistema de diseño.
 
 ```blade
 <x-ui.icono nombre="portafolio" class="size-5 text-primario" />
@@ -626,7 +631,7 @@ La salida dice `archivo:línea: motivo → fragmento`. Además, como la paleta p
 
 Antes de pedir revisión de una pantalla nueva o cambiada (Definición de Terminado: "sin regresiones de accesibilidad"):
 
-1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas. **En los dos modos**: cambia el selector "Tema" del encabezado a Claro y a Oscuro (o emula `prefers-color-scheme` en las herramientas de desarrollo, pestaña *Rendering*).
+1. **axe DevTools** (extensión del navegador) en la pantalla, también con errores de validación y en su estado vacío: 0 problemas. **En los dos modos**: pulsa el botón del sol y la luna del encabezado (o emula `prefers-color-scheme` en las herramientas de desarrollo, pestaña *Rendering*).
 2. **Teclado**, sin ratón: `Tab` y `Mayús+Tab` recorren todo en orden lógico y el foco se ve siempre; los formularios se completan y envían con el teclado; los radios cambian con las flechas; Esc cierra el diálogo y el foco vuelve al botón que lo abrió.
 3. **Tamaños**: escritorio (1440 px) y tableta (768 px) con las herramientas de desarrollo; nada se sale de la pantalla en horizontal (las tablas se desplazan dentro de su región).
 4. **Zoom al 200 %** y tamaño de letra grande del navegador: el contenido se reordena sin cortarse.

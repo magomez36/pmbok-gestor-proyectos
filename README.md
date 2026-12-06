@@ -106,7 +106,7 @@ Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/w
 
 ## Sistema de diseño
 
-Las pantallas se construyen con los tokens y componentes Blade descritos en [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md) (WCAG 2.2 AA, escritorio y tableta). Hay modo claro y oscuro: por defecto sigue al sistema operativo y se puede fijar con el selector "Tema" del encabezado. Con la aplicación levantada y sesión iniciada, el catálogo vivo, con cada componente en los dos modos, está en <http://localhost:8080/sistema-de-diseno>.
+Las pantallas se construyen con los tokens y componentes Blade descritos en [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md) (WCAG 2.2 AA, escritorio y tableta). Hay modo claro y oscuro: por defecto sigue al sistema operativo y se puede cambiar con el botón del sol y la luna del encabezado. Con la aplicación levantada y sesión iniciada, el catálogo vivo, con cada componente en los dos modos, está en <http://localhost:8080/sistema-de-diseno>.
 
 ## Estructura
 
