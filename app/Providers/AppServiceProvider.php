@@ -55,9 +55,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('proyecto.gestionar', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->gestionar($usuario, $recurso));
         Gate::define('proyecto.administrar', fn (User $usuario, AsignadoAGerente $recurso) => $this->app->make(AccesoProyectos::class)->administrar($usuario, $recurso));
 
-        Gate::after(function (?User $usuario, string $habilidad, mixed $resultado, array $argumentos): void {
-            $this->app->make(RegistroDenegaciones::class)->anotar($usuario, $habilidad, $resultado, $argumentos);
-        });
+        // Solo anota la última denegación para la bitácora; no devuelve nada, así que nunca cambia la
+        // decisión de la Policy o del Gate (research D-16).
+        Gate::after($this->app->make(RegistroDenegaciones::class)->anotar(...));
 
         $manejador = $this->app->make(ExceptionHandler::class);
 
