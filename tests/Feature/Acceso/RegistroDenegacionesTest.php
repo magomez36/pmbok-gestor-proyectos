@@ -93,3 +93,14 @@ it('explica en español que la sesión caducó (419)', function () {
         ->assertSeeText('Tu sesión ha caducado')
         ->assertSee(route('login'), false);
 });
+
+it('explica en español un error interno sin detalles técnicos y que se puede reintentar (500)', function () {
+    config(['app.debug' => false]);
+    Route::middleware('web')->get('/_prueba/fallo', fn () => throw new RuntimeException('MongoDB no responde'));
+
+    $this->get('/_prueba/fallo')->assertStatus(500)
+        ->assertSeeText('No hemos podido completar la acción')
+        ->assertSeeText('No se ha guardado ningún cambio')
+        ->assertDontSee('MongoDB no responde')
+        ->assertSee('lang="es"', false);
+});
