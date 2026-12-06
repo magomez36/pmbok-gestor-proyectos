@@ -102,7 +102,7 @@ docker compose --profile calidad up -d sonarqube   # http://localhost:9000 (admi
 
 ## Integración continua
 
-Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas y el estado del Quality Gate. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → 0 issues nuevos de SonarQube (`calidad:verificar-issues-sonar`, falla con uno solo) → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas, el estado del Quality Gate y la lista de issues nuevos. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
 
 ## Sistema de diseño
 

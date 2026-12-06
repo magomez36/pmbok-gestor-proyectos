@@ -21,11 +21,11 @@ Cada spec sigue este ciclo, sin saltarse pasos. Este orden es el que exigen las 
 | 6 | `/speckit-analyze` | Informe de consistencia entre spec, plan y tasks | Solo con `tasks.md` completo. No se implementa si hay inconsistencias críticas. |
 | 7 | `/speckit-implement` | Código y tests | Ejecuta las tareas de `tasks.md`. |
 | 8 | `/speckit-converge` | Tareas pendientes añadidas a `tasks.md` | Solo después de implement. Compara el código con spec, plan y tasks; si añade tareas, se vuelve al paso 7 hasta que no quede nada. |
-| 9 | Pull Request | PR contra `main` con la plantilla | El PR muestra el comentario automático del pipeline y el Quality Gate pasa. |
+| 9 | Pull Request | PR contra `main` con la plantilla | El PR muestra el comentario automático del pipeline, el Quality Gate pasa y hay 0 issues nuevos de SonarQube. |
 
 > **Nota sobre la numeración.** Con `feature_numbering: sequential`, `/speckit-specify` toma el siguiente número libre en `specs/`. Como las specs 004-011 salen de `main` a la vez, todas calcularían el mismo número. Por eso se indica siempre el directorio de forma explícita; por ejemplo: `/speckit-specify SPECIFY_FEATURE_DIRECTORY=specs/006-fase-planificacion <descripción>`.
 
-**Definición de terminado (DoD) de cada spec:** criterios de aceptación cubiertos por tests, cobertura ≥ 80 % en la lógica nueva, Quality Gate de SonarQube en verde, comentario del pipeline publicado en el PR, sin regresiones de accesibilidad, vistas construidas solo con los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`) y `CLAUDE.md` o el README actualizados si cambió algo relevante.
+**Definición de terminado (DoD) de cada spec:** criterios de aceptación cubiertos por tests, cobertura ≥ 80 % en la lógica nueva, Quality Gate de SonarQube en verde, 0 issues nuevos de SonarQube, comentario del pipeline publicado en el PR, sin regresiones de accesibilidad, vistas construidas solo con los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`) y `CLAUDE.md` o el README actualizados si cambió algo relevante.
 
 ---
 

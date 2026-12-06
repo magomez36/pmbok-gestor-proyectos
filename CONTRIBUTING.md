@@ -77,6 +77,7 @@ Una spec está terminada cuando cumple **todo** lo siguiente:
 - [ ] Los criterios de aceptación de `spec.md` están cubiertos por tests.
 - [ ] La cobertura es ≥ 80 % en la lógica nueva (Services y Policies).
 - [ ] El Quality Gate de SonarQube está en verde.
+- [ ] **0 issues nuevos de SonarQube** en el PR, de cualquier severidad o tipo (el paso "Issues nuevos de SonarQube" del CI falla con uno solo y los lista en el comentario del PR).
 - [ ] El comentario automático del pipeline está publicado en el PR.
 - [ ] No hay regresiones de accesibilidad: las pantallas nuevas o cambiadas pasan axe DevTools y se recorren con el teclado en escritorio y tableta, en modo claro y oscuro y con movimiento reducido ([guía](docs/sistema-de-diseno.md#cómo-verificar-la-accesibilidad)).
 - [ ] Las vistas usan solo los componentes y tokens del [sistema de diseño](docs/sistema-de-diseno.md), sin estilos ni colores propios ni cambios visuales, porque el diseño está congelado (`composer estilos` en verde).

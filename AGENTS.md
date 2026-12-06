@@ -64,6 +64,10 @@ Los comandos de Spec Kit 1.4.9 son skills con guion. El orden es el que exigen l
 - Un agente **nunca** afirma que algo funciona si no lo ha ejecutado. Si no puede comprobarlo, lo marca.
 - **Nada marcado como `[NO VERIFICADO]` se integra.** El PR no se aprueba mientras quede la marca, y desde la spec 001 el CI falla si el diff del PR la contiene (excepto en los documentos que definen la regla: `AGENTS.md`, `CONTRIBUTING.md`, `plan.md`, `CLAUDE.md`, `.github/`, `docs/`, `specs/001-base-y-ci/`, `.claude/` y `.specify/memory/`). Lo comprueba `php artisan calidad:verificar-marcas`, que puedes ejecutar en local antes de cada push.
 
+## Definición de Terminado
+
+La lista completa está en [`CONTRIBUTING.md`](CONTRIBUTING.md#definición-de-terminado-dod) y en `plan.md` §1. Entre otras cosas, el Quality Gate de SonarQube en verde y **0 issues nuevos de SonarQube**: el CI falla con un solo issue nuevo, de cualquier severidad, y lo lista en el comentario del PR.
+
 ## Límites entre specs
 
 - Cada spec modifica solo los archivos que le pertenecen según la tabla de abajo. Si necesita tocar un archivo de otra spec o un archivo compartido, se acuerda antes con su responsable.
