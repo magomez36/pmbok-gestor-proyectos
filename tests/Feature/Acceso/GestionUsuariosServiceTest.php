@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use Tests\Feature\Acceso\Dobles\CorreoCaido;
 use Tests\Support\TruncaMongo;
 
 uses(TruncaMongo::class);
@@ -213,4 +214,25 @@ it('cuenta los usuarios activos por rol', function () {
     User::factory()->gerente()->desactivado()->create();
 
     expect($this->servicio->contarActivosPorRol())->toBe(['superadmin' => 1, 'administrador' => 2]);
+});
+
+it('no da de alta al usuario si el correo para establecer la contraseña no sale', function () {
+    CorreoCaido::activar();
+
+    expect(fn () => $this->servicio->crear(['name' => 'Ana Torres', 'email' => 'ana@pmbok.local', 'rol' => 'administrador']))
+        ->toThrow(RuntimeException::class, 'El servidor de correo no responde');
+
+    expect(User::query()->where('email', 'ana@pmbok.local')->exists())->toBeFalse()
+        ->and(RegistroAuditoria::query()->where('accion', 'acceso.usuario.creado')->count())->toBe(0)
+        ->and(DB::connection('mongodb')->table('password_reset_tokens')->count())->toBe(0);
+});
+
+it('no registra el reenvío ni cambia el enlace si el correo no sale', function () {
+    $usuario = User::factory()->gerente()->create();
+    CorreoCaido::activar();
+
+    expect(fn () => $this->servicio->reenviarEnlace($usuario))->toThrow(RuntimeException::class);
+
+    expect(RegistroAuditoria::query()->where('accion', 'acceso.usuario.enlace_reenviado')->count())->toBe(0)
+        ->and(DB::connection('mongodb')->table('password_reset_tokens')->count())->toBe(0);
 });

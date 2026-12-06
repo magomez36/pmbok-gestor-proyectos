@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Tests\Feature\Acceso\Dobles\CorreoCaido;
 use Tests\Support\TruncaMongo;
 
 uses(TruncaMongo::class);
@@ -132,4 +133,15 @@ it('envía el enlace aunque la auditoría falle, y deja el error en el log (FR-0
 
     Notification::assertSentTo($this->usuario, RestablecerContrasena::class);
     Log::shouldHaveReceived('error')->once();
+});
+
+it('responde igual aunque el correo no salga, y lo deja en el log y en la bitácora (FR-007, FR-030)', function () {
+    Log::spy();
+    CorreoCaido::activar();
+
+    expect($this->servicio->solicitarEnlace('ana@pmbok.local'))->toBe(RecuperacionContrasenaService::ENVIADO);
+
+    Log::shouldHaveReceived('error')->once();
+    expect(RegistroAuditoria::query()->where('accion', 'acceso.contrasena.enlace_solicitado')->firstOrFail()->datos)
+        ->toMatchArray(['enviado' => false]);
 });
