@@ -235,7 +235,7 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 - [X] T086 Ejecutar en local los comandos del CI (`composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main`) y comprobar la cobertura ≥ 80 % de app/Services/Acceso y app/Policies/Acceso en el informe (SC-008). *Hecho el 2026-12-05: Pint (135 archivos), Larastan sin errores, 317 tests, cobertura total 99,5 % (Services y Policies de Acceso ≥ 95,2 %) y sin marcas*
 - [X] T087 Ejecutar `/speckit-converge` y, si añade tareas, volver a `/speckit-implement`. *Primera pasada: añadió T090-T093; segunda pasada, tras completarlas: sin tareas nuevas*
 - [X] T088 Revisar la rama con el subagente `revisor-spec` y corregir lo que encuentre. *Hecho el 2026-12-05: sin bloqueantes; los 2 hallazgos importantes (tiempo de respuesta del inicio de sesión y fallos del correo) y los menores se corrigieron con su test (research D-30)*
-- [ ] T089 Push de la rama y PR contra `main` con la plantilla (sin marcas de no verificado sin resolver; uso de IA declarado; archivos compartidos de research D-28 avisados)
+- [X] T089 Push de la rama y PR contra `main` con la plantilla (sin marcas de no verificado sin resolver; uso de IA declarado; archivos compartidos de research D-28 avisados). *PR #6 abierto el 2026-12-05; el CI pasa (calidad y Quality Gate de SonarQube Cloud)*
 
 ---
 
