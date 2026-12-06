@@ -1,3 +1,5 @@
+import { iniciarSelectorTema } from './tema';
+
 /*
  * Sistema de diseño (docs/sistema-de-diseno.md → "Confirmación").
  *
@@ -23,3 +25,6 @@ if (!('commandForElement' in HTMLButtonElement.prototype)) {
         }
     });
 }
+
+// Selector de tema del encabezado (Claro / Oscuro / Sistema): resources/js/tema.js.
+iniciarSelectorTema();

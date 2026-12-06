@@ -8,6 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partes.esquema-color')
     <title>No hemos podido completar la acción · {{ config('app.name') }}</title>
     @vite(['resources/css/app.css'])
 </head>

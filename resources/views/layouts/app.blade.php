@@ -12,6 +12,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partes.esquema-color')
     <title>@yield('titulo') · {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -37,19 +38,23 @@
                 @endauth
             </p>
 
-            @auth
-                {{-- Spec 002: persona con sesión, su rol y cierre de sesión (FR-005, FR-032). --}}
-                <div class="flex flex-wrap items-center gap-4">
-                    <p class="flex flex-col text-end leading-tight">
-                        <span class="font-semibold text-texto">{{ auth()->user()->name }}</span>
-                        <span class="text-pequeno text-texto-secundario"><span class="sr-only">Rol: </span>{{ auth()->user()->rol->etiqueta() }}</span>
-                    </p>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-formulario.boton variante="secundario">Cerrar sesión</x-formulario.boton>
-                    </form>
-                </div>
-            @endauth
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <x-ui.selector-tema />
+
+                @auth
+                    {{-- Spec 002: persona con sesión, su rol y cierre de sesión (FR-005, FR-032). --}}
+                    <div class="flex flex-wrap items-center gap-4">
+                        <p class="flex flex-col text-end leading-tight">
+                            <span class="font-semibold text-texto">{{ auth()->user()->name }}</span>
+                            <span class="text-pequeno text-texto-secundario"><span class="sr-only">Rol: </span>{{ auth()->user()->rol->etiqueta() }}</span>
+                        </p>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <x-formulario.boton variante="secundario">Cerrar sesión</x-formulario.boton>
+                        </form>
+                    </div>
+                @endauth
+            </div>
         </div>
 
         @auth

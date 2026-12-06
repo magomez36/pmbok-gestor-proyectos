@@ -6,58 +6,132 @@
  * ningún estilo. El check `php artisan calidad:verificar-estilos` (job calidad del CI) avisa además de los colores
  * literales y de las clases de la paleta por defecto en las vistas.
  *
- * Contraste comprobado (WCAG 2.2 AA): texto ≥ 4,5:1 sobre fondo, superficie, superficie-alterna y su fondo suave;
- * bordes de control, foco y colores de semáforo ≥ 3:1 sobre superficie. Los valores y las parejas están en la guía.
+ * Cada token tiene un valor claro y otro oscuro (light-dark()); el modo sigue al sistema operativo salvo que la persona
+ * elija otro en el selector de tema. Las vistas no hacen nada especial para el modo oscuro: basta con usar los tokens.
+ *
+ * Contraste comprobado en los dos modos (WCAG 2.2 AA): texto ≥ 4,5:1 sobre fondo, superficie, superficie-alterna y su
+ * fondo suave; bordes de control, foco y colores de semáforo ≥ 3:1 sobre las superficies. Las parejas están en la guía.
  * Un token nuevo o un cambio de valor va en un PR propio (AGENTS.md, "Sistema de diseño").
  */
 @import 'tailwindcss';
 
 @source '../../storage/framework/views/*.php';
 
-@theme {
+/*
+ * Valores de cada modo. No se usan directamente: las vistas usan los tokens --color-* (bg-fondo, text-texto…),
+ * que eligen el valor del modo activo. Contrastes de cada pareja en docs/sistema-de-diseno.md → "Color".
+ */
+:root {
+    --claro-fondo: #f8fafc;
+    --oscuro-fondo: #0b1120;
+    --claro-superficie: #ffffff;
+    --oscuro-superficie: #151e2f;
+    --claro-superficie-alterna: #f1f5f9;
+    --oscuro-superficie-alterna: #1e293b;
+    --claro-borde: #cbd5e1;
+    --oscuro-borde: #334155;
+    --claro-borde-control: #64748b;
+    --oscuro-borde-control: #8291a7;
+    --claro-texto: #0f172a;
+    --oscuro-texto: #f1f5f9;
+    --claro-texto-secundario: #334155;
+    --oscuro-texto-secundario: #cbd5e1;
+    --claro-texto-invertido: #ffffff;
+    --oscuro-texto-invertido: #0b1120;
+    --claro-primario: #1d4ed8;
+    --oscuro-primario: #8ab4f8;
+    --claro-primario-hover: #1e40af;
+    --oscuro-primario-hover: #aecbfa;
+    --claro-primario-suave: #eff6ff;
+    --oscuro-primario-suave: #172a4d;
+    --claro-enlace: #1e40af;
+    --oscuro-enlace: #93c5fd;
+    --claro-foco: #1d4ed8;
+    --oscuro-foco: #93c5fd;
+    --claro-exito: #166534;
+    --oscuro-exito: #4ade80;
+    --claro-exito-suave: #f0fdf4;
+    --oscuro-exito-suave: #0d2818;
+    --claro-advertencia: #92400e;
+    --oscuro-advertencia: #fbbf24;
+    --claro-advertencia-suave: #fffbeb;
+    --oscuro-advertencia-suave: #2a1f08;
+    --claro-error: #b91c1c;
+    --oscuro-error: #f87171;
+    --claro-error-hover: #991b1b;
+    --oscuro-error-hover: #fca5a5;
+    --claro-error-suave: #fef2f2;
+    --oscuro-error-suave: #2f1417;
+    --claro-informacion: #075985;
+    --oscuro-informacion: #38bdf8;
+    --claro-informacion-suave: #f0f9ff;
+    --oscuro-informacion-suave: #0b2638;
+    --claro-semaforo-verde: #15803d;
+    --oscuro-semaforo-verde: #22c55e;
+    --claro-semaforo-verde-suave: #dcfce7;
+    --oscuro-semaforo-verde-suave: #0f2e1c;
+    --claro-semaforo-verde-texto: #14532d;
+    --oscuro-semaforo-verde-texto: #86efac;
+    --claro-semaforo-amarillo: #a16207;
+    --oscuro-semaforo-amarillo: #eab308;
+    --claro-semaforo-amarillo-suave: #fef9c3;
+    --oscuro-semaforo-amarillo-suave: #2e2506;
+    --claro-semaforo-amarillo-texto: #713f12;
+    --oscuro-semaforo-amarillo-texto: #fde047;
+    --claro-semaforo-rojo: #b91c1c;
+    --oscuro-semaforo-rojo: #f87171;
+    --claro-semaforo-rojo-suave: #fee2e2;
+    --oscuro-semaforo-rojo-suave: #3a1619;
+    --claro-semaforo-rojo-texto: #7f1d1d;
+    --oscuro-semaforo-rojo-texto: #fca5a5;
+}
+
+@theme static {
     /* ---------- Color ---------- */
+    /* static: todos los tokens existen como variables CSS aunque ninguna clase los use (gráficos de los CMI). */
     --color-*: initial;
 
     /* Neutros */
-    --color-fondo: #f8fafc; /* fondo de la página */
-    --color-superficie: #ffffff; /* tarjetas, tablas, campos, diálogos */
-    --color-superficie-alterna: #f1f5f9; /* cabecera de tabla, zonas secundarias */
-    --color-borde: #cbd5e1; /* separadores y bordes decorativos (no delimitan controles) */
-    --color-borde-control: #64748b; /* borde de campos y botones secundarios: 4,76:1 */
-    --color-texto: #0f172a; /* 17:1 sobre fondo */
-    --color-texto-secundario: #334155; /* ayudas, descripciones, metadatos: 9,9:1 */
-    --color-texto-invertido: #ffffff; /* texto sobre primario y error */
+    --color-fondo: light-dark(var(--claro-fondo), var(--oscuro-fondo)); /* fondo de la página */
+    --color-superficie: light-dark(var(--claro-superficie), var(--oscuro-superficie)); /* tarjetas, tablas, campos, diálogos */
+    --color-superficie-alterna: light-dark(var(--claro-superficie-alterna), var(--oscuro-superficie-alterna)); /* cabecera de tabla, zonas secundarias */
+    --color-borde: light-dark(var(--claro-borde), var(--oscuro-borde)); /* separadores y bordes decorativos (no delimitan controles) */
+    --color-borde-control: light-dark(var(--claro-borde-control), var(--oscuro-borde-control)); /* borde de campos y botones secundarios: ≥ 3:1 */
+    --color-texto: light-dark(var(--claro-texto), var(--oscuro-texto)); /* texto principal */
+    --color-texto-secundario: light-dark(var(--claro-texto-secundario), var(--oscuro-texto-secundario)); /* ayudas, descripciones, metadatos */
+    --color-texto-invertido: light-dark(var(--claro-texto-invertido), var(--oscuro-texto-invertido)); /* texto sobre primario y error */
 
     /* Marca e interacción */
-    --color-primario: #1d4ed8; /* botón primario: 6,7:1 con texto-invertido */
-    --color-primario-hover: #1e40af;
-    --color-primario-suave: #eff6ff; /* fondo del elemento activo o seleccionado */
-    --color-enlace: #1e40af; /* 8,7:1 sobre superficie */
-    --color-foco: #1d4ed8; /* anillo de foco: 6,7:1 sobre superficie */
+    --color-primario: light-dark(var(--claro-primario), var(--oscuro-primario)); /* botón primario, elemento activo */
+    --color-primario-hover: light-dark(var(--claro-primario-hover), var(--oscuro-primario-hover));
+    --color-primario-suave: light-dark(var(--claro-primario-suave), var(--oscuro-primario-suave)); /* fondo del elemento activo o seleccionado */
+    --color-enlace: light-dark(var(--claro-enlace), var(--oscuro-enlace));
+    --color-foco: light-dark(var(--claro-foco), var(--oscuro-foco)); /* anillo de foco: ≥ 3:1 sobre fondo y superficies */
 
     /* Semánticos: el color fuerte sirve para texto, borde e icono; el suave, de fondo */
-    --color-exito: #166534;
-    --color-exito-suave: #f0fdf4;
-    --color-advertencia: #92400e;
-    --color-advertencia-suave: #fffbeb;
-    --color-error: #b91c1c; /* también el botón de peligro: 6,5:1 con texto-invertido */
-    --color-error-hover: #991b1b;
-    --color-error-suave: #fef2f2;
-    --color-informacion: #075985;
-    --color-informacion-suave: #f0f9ff;
+    --color-exito: light-dark(var(--claro-exito), var(--oscuro-exito));
+    --color-exito-suave: light-dark(var(--claro-exito-suave), var(--oscuro-exito-suave));
+    --color-advertencia: light-dark(var(--claro-advertencia), var(--oscuro-advertencia));
+    --color-advertencia-suave: light-dark(var(--claro-advertencia-suave), var(--oscuro-advertencia-suave));
+    --color-error: light-dark(var(--claro-error), var(--oscuro-error)); /* también el botón de peligro, con texto-invertido */
+    --color-error-hover: light-dark(var(--claro-error-hover), var(--oscuro-error-hover));
+    --color-error-suave: light-dark(var(--claro-error-suave), var(--oscuro-error-suave));
+    --color-informacion: light-dark(var(--claro-informacion), var(--oscuro-informacion));
+    --color-informacion-suave: light-dark(var(--claro-informacion-suave), var(--oscuro-informacion-suave));
 
-    /* Semáforo de los CMI (specs 005, 008 y 010): relleno (gráficos, puntos) ≥ 3:1 sobre superficie,
-       fondo suave para la insignia y texto ≥ 4,5:1 sobre ese fondo */
-    --color-semaforo-verde: #15803d;
-    --color-semaforo-verde-suave: #dcfce7;
-    --color-semaforo-verde-texto: #14532d;
-    --color-semaforo-amarillo: #a16207;
-    --color-semaforo-amarillo-suave: #fef9c3;
-    --color-semaforo-amarillo-texto: #713f12;
-    --color-semaforo-rojo: #b91c1c;
-    --color-semaforo-rojo-suave: #fee2e2;
-    --color-semaforo-rojo-texto: #7f1d1d;
+    /* Semáforo de los CMI (specs 005, 008 y 010): relleno ≥ 3:1 sobre las superficies; texto ≥ 4,5:1 sobre el fondo suave */
+    --color-semaforo-verde: light-dark(var(--claro-semaforo-verde), var(--oscuro-semaforo-verde));
+    --color-semaforo-verde-suave: light-dark(var(--claro-semaforo-verde-suave), var(--oscuro-semaforo-verde-suave));
+    --color-semaforo-verde-texto: light-dark(var(--claro-semaforo-verde-texto), var(--oscuro-semaforo-verde-texto));
+    --color-semaforo-amarillo: light-dark(var(--claro-semaforo-amarillo), var(--oscuro-semaforo-amarillo));
+    --color-semaforo-amarillo-suave: light-dark(var(--claro-semaforo-amarillo-suave), var(--oscuro-semaforo-amarillo-suave));
+    --color-semaforo-amarillo-texto: light-dark(var(--claro-semaforo-amarillo-texto), var(--oscuro-semaforo-amarillo-texto));
+    --color-semaforo-rojo: light-dark(var(--claro-semaforo-rojo), var(--oscuro-semaforo-rojo));
+    --color-semaforo-rojo-suave: light-dark(var(--claro-semaforo-rojo-suave), var(--oscuro-semaforo-rojo-suave));
+    --color-semaforo-rojo-texto: light-dark(var(--claro-semaforo-rojo-texto), var(--oscuro-semaforo-rojo-texto));
+}
 
+@theme {
     /* ---------- Tipografía ---------- */
     /* Fuentes del sistema: sin fuentes externas (privacidad y rendimiento). */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
@@ -103,8 +177,72 @@
 }
 
 @layer base {
-    html {
+    /*
+     * Modo claro u oscuro (Modern Web Guidance, "dark-mode" y "dark-mode-toggle"): por defecto sigue al sistema
+     * operativo. El selector de tema del encabezado cambia <meta name="color-scheme"> (light dark | light | dark)
+     * y estas reglas lo trasladan a la propiedad color-scheme, de la que dependen light-dark() y los controles nativos.
+     */
+    :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            color-scheme: dark;
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            color-scheme: light;
+        }
+    }
+
+    /*
+     * Un subárbol con un modo fijo (el catálogo enseña cada componente en los dos). Lleva su propio fondo y color.
+     * Tailwind compila light-dark() con Lightning CSS en variables que funcionan en cualquier navegador, pero que se
+     * resuelven donde se declara el token: por eso el subárbol vuelve a declarar los tokens.
+     */
+    [data-modo='claro'],
+    [data-modo='oscuro'] {
+        --color-fondo: light-dark(var(--claro-fondo), var(--oscuro-fondo));
+        --color-superficie: light-dark(var(--claro-superficie), var(--oscuro-superficie));
+        --color-superficie-alterna: light-dark(var(--claro-superficie-alterna), var(--oscuro-superficie-alterna));
+        --color-borde: light-dark(var(--claro-borde), var(--oscuro-borde));
+        --color-borde-control: light-dark(var(--claro-borde-control), var(--oscuro-borde-control));
+        --color-texto: light-dark(var(--claro-texto), var(--oscuro-texto));
+        --color-texto-secundario: light-dark(var(--claro-texto-secundario), var(--oscuro-texto-secundario));
+        --color-texto-invertido: light-dark(var(--claro-texto-invertido), var(--oscuro-texto-invertido));
+        --color-primario: light-dark(var(--claro-primario), var(--oscuro-primario));
+        --color-primario-hover: light-dark(var(--claro-primario-hover), var(--oscuro-primario-hover));
+        --color-primario-suave: light-dark(var(--claro-primario-suave), var(--oscuro-primario-suave));
+        --color-enlace: light-dark(var(--claro-enlace), var(--oscuro-enlace));
+        --color-foco: light-dark(var(--claro-foco), var(--oscuro-foco));
+        --color-exito: light-dark(var(--claro-exito), var(--oscuro-exito));
+        --color-exito-suave: light-dark(var(--claro-exito-suave), var(--oscuro-exito-suave));
+        --color-advertencia: light-dark(var(--claro-advertencia), var(--oscuro-advertencia));
+        --color-advertencia-suave: light-dark(var(--claro-advertencia-suave), var(--oscuro-advertencia-suave));
+        --color-error: light-dark(var(--claro-error), var(--oscuro-error));
+        --color-error-hover: light-dark(var(--claro-error-hover), var(--oscuro-error-hover));
+        --color-error-suave: light-dark(var(--claro-error-suave), var(--oscuro-error-suave));
+        --color-informacion: light-dark(var(--claro-informacion), var(--oscuro-informacion));
+        --color-informacion-suave: light-dark(var(--claro-informacion-suave), var(--oscuro-informacion-suave));
+        --color-semaforo-verde: light-dark(var(--claro-semaforo-verde), var(--oscuro-semaforo-verde));
+        --color-semaforo-verde-suave: light-dark(var(--claro-semaforo-verde-suave), var(--oscuro-semaforo-verde-suave));
+        --color-semaforo-verde-texto: light-dark(var(--claro-semaforo-verde-texto), var(--oscuro-semaforo-verde-texto));
+        --color-semaforo-amarillo: light-dark(var(--claro-semaforo-amarillo), var(--oscuro-semaforo-amarillo));
+        --color-semaforo-amarillo-suave: light-dark(var(--claro-semaforo-amarillo-suave), var(--oscuro-semaforo-amarillo-suave));
+        --color-semaforo-amarillo-texto: light-dark(var(--claro-semaforo-amarillo-texto), var(--oscuro-semaforo-amarillo-texto));
+        --color-semaforo-rojo: light-dark(var(--claro-semaforo-rojo), var(--oscuro-semaforo-rojo));
+        --color-semaforo-rojo-suave: light-dark(var(--claro-semaforo-rojo-suave), var(--oscuro-semaforo-rojo-suave));
+        --color-semaforo-rojo-texto: light-dark(var(--claro-semaforo-rojo-texto), var(--oscuro-semaforo-rojo-texto));
+
+        background-color: var(--color-fondo);
+        color: var(--color-texto);
+    }
+
+    [data-modo='claro'] {
         color-scheme: light;
+    }
+
+    [data-modo='oscuro'] {
+        color-scheme: dark;
     }
 
     /* Foco visible en todo elemento interactivo aunque una vista olvide las clases (WCAG 2.4.7 y 2.4.13). */
@@ -140,11 +278,16 @@
     dialog::backdrop {
         overflow: hidden;
         overscroll-behavior: contain;
-        background-color: color-mix(in oklab, var(--color-texto) 55%, transparent);
+        background-color: rgb(2 6 23 / 0.6); /* velo oscuro en los dos modos */
     }
 }
 
 @layer components {
+    /* El selector de tema solo funciona con JavaScript: sin él no se muestra (el inline del <head> pone data-js). */
+    :root:not([data-js]) [data-selector-tema] {
+        display: none;
+    }
+
     /* Migas de pan: el separador es decorativo y no lo leen los lectores de pantalla. */
     .migas > ol > li + li::before {
         content: '/' / '';
