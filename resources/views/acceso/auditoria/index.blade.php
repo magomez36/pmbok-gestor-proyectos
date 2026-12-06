@@ -4,7 +4,6 @@
 @section('titulo', 'Bitácora de auditoría')
 
 @php($hayFiltros = collect($filtros)->filter(fn ($valor) => filled($valor))->isNotEmpty())
-@php($zona = config('app.display_timezone'))
 
 @section('contenido')
     <x-ui.encabezado-pagina titulo="Bitácora de auditoría"
@@ -35,12 +34,12 @@
 
         @foreach ($registros as $registro)
             <tr>
-                <td class="whitespace-nowrap"><time datetime="{{ $registro->ocurrido_en->toIso8601ZuluString() }}">{{ $registro->ocurrido_en->timezone($zona)->format('d/m/Y H:i:s') }}</time></td>
+                <td class="whitespace-nowrap"><x-ui.fecha :valor="$registro->ocurrido_en" formato="fecha-hora-segundos" /></td>
                 <td>{{ $registro->actor_nombre }}@if ($registro->actor_correo)<br><span class="text-texto-secundario">{{ $registro->actor_correo }}</span>@endif</td>
                 <th scope="row">{{ $registro->descripcion_accion }}</th>
                 <td>@if ($registro->elemento_tipo){{ $registro->elemento_tipo }}: {{ $registro->elemento_descripcion ?? $registro->elemento_id }}@else<span class="text-texto-secundario">—</span>@endif</td>
                 <td>{{ $registro->ip ?? '—' }}</td>
-                <td><x-ui.enlace :href="route('auditoria.show', $registro)">Ver detalle<span class="sr-only"> de {{ $registro->descripcion_accion }} del {{ $registro->ocurrido_en->timezone($zona)->format('d/m/Y H:i:s') }}</span></x-ui.enlace></td>
+                <td><x-ui.enlace :href="route('auditoria.show', $registro)">Ver detalle<span class="sr-only"> de {{ $registro->descripcion_accion }} del {{ \App\Support\Fechas::formatear($registro->ocurrido_en, 'fecha-hora-segundos') }}</span></x-ui.enlace></td>
             </tr>
         @endforeach
 

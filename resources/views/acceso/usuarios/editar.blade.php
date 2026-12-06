@@ -25,7 +25,7 @@
                     La cuenta está
                     <x-ui.insignia :tipo="$usuario->activo ? 'exito' : 'neutro'">{{ $usuario->activo ? 'activa' : 'desactivada' }}</x-ui.insignia>
                     @if (! $usuario->activo && $usuario->desactivado_en)
-                        <span>desde el {{ $usuario->desactivado_en->timezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</span>
+                        <span>desde el <x-ui.fecha :valor="$usuario->desactivado_en" /></span>
                     @endif
                 </p>
                 <x-formulario.error id="campo-estado" :mensaje="$errors->first('estado')" />

@@ -40,8 +40,8 @@
                 <td>{{ $usuario->email }}</td>
                 <td>{{ $usuario->rol->etiqueta() }}</td>
                 <td><x-ui.insignia :tipo="$usuario->activo ? 'exito' : 'neutro'">{{ $usuario->activo ? 'Activo' : 'Desactivado' }}</x-ui.insignia></td>
-                <td>{{ $usuario->created_at?->timezone(config('app.display_timezone'))->format('d/m/Y') }}</td>
-                <td>{{ $usuario->ultimo_acceso_en?->timezone(config('app.display_timezone'))->format('d/m/Y H:i') ?? 'Nunca' }}</td>
+                <td><x-ui.fecha :valor="$usuario->created_at" formato="fecha" /></td>
+                <td><x-ui.fecha :valor="$usuario->ultimo_acceso_en" vacio="Nunca" /></td>
                 <td>
                     <x-ui.enlace :href="route('usuarios.edit', $usuario)">Editar<span class="sr-only"> a {{ $usuario->name }}</span></x-ui.enlace>
                 </td>

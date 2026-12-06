@@ -3,7 +3,6 @@
 
 @section('titulo', 'Detalle de la bitácora')
 
-@php($zona = config('app.display_timezone'))
 @php($volver = url()->previous() === url()->current() ? route('auditoria.index') : url()->previous())
 
 @section('contenido')
@@ -13,7 +12,7 @@
     <x-ui.tarjeta titulo="Datos de la acción" id="titulo-datos" class="max-w-lectura">
         <x-ui.datos>
             <dt>Fecha y hora</dt>
-            <dd><time datetime="{{ $registro->ocurrido_en->toIso8601ZuluString() }}">{{ $registro->ocurrido_en->timezone($zona)->format('d/m/Y H:i:s') }}</time> (Guayaquil)</dd>
+            <dd><x-ui.fecha :valor="$registro->ocurrido_en" formato="fecha-hora-segundos" /> (Guayaquil)</dd>
             <dt>Acción</dt>
             <dd>{{ $registro->descripcion_accion }} <code class="font-mono text-pequeno text-texto-secundario">{{ $registro->accion }}</code></dd>
             <dt>Persona</dt>

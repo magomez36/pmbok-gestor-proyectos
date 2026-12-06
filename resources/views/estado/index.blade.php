@@ -22,9 +22,7 @@
                 <dd>{{ $estado->entorno }}</dd>
                 <dt>Comprobado el</dt>
                 <dd>
-                    <time datetime="{{ $estado->comprobadoEn->toIso8601ZuluString() }}">
-                        {{ $estado->comprobadoEn->setTimezone($zonaHoraria)->format('d/m/Y H:i:s') }}
-                    </time>
+                    <x-ui.fecha :valor="$estado->comprobadoEn" formato="fecha-hora-segundos" />
                     <span class="text-texto-secundario">(hora de {{ $zonaHoraria }})</span>
                 </dd>
             </x-ui.datos>

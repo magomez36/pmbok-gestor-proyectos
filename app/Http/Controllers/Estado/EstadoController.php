@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Estado;
 
 use App\Http\Controllers\Controller;
 use App\Services\Estado\EstadoSistemaService;
+use App\Support\Fechas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -21,7 +22,7 @@ class EstadoController extends Controller
 
         return response()->view('estado.index', [
             'estado' => $estado,
-            'zonaHoraria' => (string) config('app.display_timezone'),
+            'zonaHoraria' => Fechas::zona(),
         ], $estado->codigoHttp());
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Acceso\Auditoria;
 
+use App\Support\Fechas;
 use Carbon\CarbonImmutable;
 
 /**
@@ -26,7 +27,7 @@ final readonly class FiltrosAuditoria
      */
     public static function desdeFormulario(array $valores): self
     {
-        $zona = config('app.display_timezone');
+        $zona = Fechas::zona();
         $fecha = fn (?string $valor) => $valor === null || $valor === '' ? null : CarbonImmutable::createFromFormat('Y-m-d', $valor, $zona)?->startOfDay();
 
         return new self(
