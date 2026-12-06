@@ -1,10 +1,161 @@
+/*
+ * Sistema de diseño (docs/sistema-de-diseno.md).
+ *
+ * Los tokens tienen nombres semánticos (primario, error, texto-secundario…) y son la ÚNICA paleta disponible:
+ * `--color-*: initial` elimina la paleta por defecto de Tailwind, así que una clase como `bg-blue-700` no genera
+ * ningún estilo. El check `php artisan calidad:verificar-estilos` (job calidad del CI) avisa además de los colores
+ * literales y de las clases de la paleta por defecto en las vistas.
+ *
+ * Contraste comprobado (WCAG 2.2 AA): texto ≥ 4,5:1 sobre fondo, superficie, superficie-alterna y su fondo suave;
+ * bordes de control, foco y colores de semáforo ≥ 3:1 sobre superficie. Los valores y las parejas están en la guía.
+ * Un token nuevo o un cambio de valor va en un PR propio (AGENTS.md, "Sistema de diseño").
+ */
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Tipografía del sistema: sin fuentes externas (privacidad y rendimiento). */
 @theme {
+    /* ---------- Color ---------- */
+    --color-*: initial;
+
+    /* Neutros */
+    --color-fondo: #f8fafc; /* fondo de la página */
+    --color-superficie: #ffffff; /* tarjetas, tablas, campos, diálogos */
+    --color-superficie-alterna: #f1f5f9; /* cabecera de tabla, zonas secundarias */
+    --color-borde: #cbd5e1; /* separadores y bordes decorativos (no delimitan controles) */
+    --color-borde-control: #64748b; /* borde de campos y botones secundarios: 4,76:1 */
+    --color-texto: #0f172a; /* 17:1 sobre fondo */
+    --color-texto-secundario: #334155; /* ayudas, descripciones, metadatos: 9,9:1 */
+    --color-texto-invertido: #ffffff; /* texto sobre primario y error */
+
+    /* Marca e interacción */
+    --color-primario: #1d4ed8; /* botón primario: 6,7:1 con texto-invertido */
+    --color-primario-hover: #1e40af;
+    --color-primario-suave: #eff6ff; /* fondo del elemento activo o seleccionado */
+    --color-enlace: #1e40af; /* 8,7:1 sobre superficie */
+    --color-foco: #1d4ed8; /* anillo de foco: 6,7:1 sobre superficie */
+
+    /* Semánticos: el color fuerte sirve para texto, borde e icono; el suave, de fondo */
+    --color-exito: #166534;
+    --color-exito-suave: #f0fdf4;
+    --color-advertencia: #92400e;
+    --color-advertencia-suave: #fffbeb;
+    --color-error: #b91c1c; /* también el botón de peligro: 6,5:1 con texto-invertido */
+    --color-error-hover: #991b1b;
+    --color-error-suave: #fef2f2;
+    --color-informacion: #075985;
+    --color-informacion-suave: #f0f9ff;
+
+    /* Semáforo de los CMI (specs 005, 008 y 010): relleno (gráficos, puntos) ≥ 3:1 sobre superficie,
+       fondo suave para la insignia y texto ≥ 4,5:1 sobre ese fondo */
+    --color-semaforo-verde: #15803d;
+    --color-semaforo-verde-suave: #dcfce7;
+    --color-semaforo-verde-texto: #14532d;
+    --color-semaforo-amarillo: #a16207;
+    --color-semaforo-amarillo-suave: #fef9c3;
+    --color-semaforo-amarillo-texto: #713f12;
+    --color-semaforo-rojo: #b91c1c;
+    --color-semaforo-rojo-suave: #fee2e2;
+    --color-semaforo-rojo-texto: #7f1d1d;
+
+    /* ---------- Tipografía ---------- */
+    /* Fuentes del sistema: sin fuentes externas (privacidad y rendimiento). */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* Escala semántica (rem: respeta el tamaño de letra del usuario). Úsala con text-titulo-pagina, etc. */
+    --text-titulo-pagina: 1.75rem;
+    --text-titulo-pagina--line-height: 1.25;
+    --text-titulo-seccion: 1.25rem;
+    --text-titulo-seccion--line-height: 1.4;
+    --text-titulo-tarjeta: 1.125rem;
+    --text-titulo-tarjeta--line-height: 1.4;
+    --text-cuerpo: 1rem;
+    --text-cuerpo--line-height: 1.5;
+    --text-pequeno: 0.875rem;
+    --text-pequeno--line-height: 1.45;
+    --text-cifra: 2rem; /* cifras destacadas de un panel o un KPI */
+    --text-cifra--line-height: 1.2;
+
+    /* ---------- Espaciado ---------- */
+    /* La escala numérica de Tailwind (gap-2, p-4…) sigue disponible; estos nombres fijan los ritmos del diseño. */
+    --spacing-campo: 1.25rem; /* entre campos de un formulario */
+    --spacing-bloque: 1.5rem; /* entre bloques de una sección (encabezado, filtros, tabla) */
+    --spacing-seccion: 2.5rem; /* entre secciones de una página */
+
+    /* ---------- Anchos máximos ---------- */
+    --container-contenido: 80rem; /* contenido de la página (1280 px) */
+    --container-lectura: 45rem; /* textos largos y paneles de confirmación */
+    --container-formulario: 36rem; /* formularios de una columna */
+    --container-acceso: 28rem; /* inicio de sesión y recuperación */
+
+    /* ---------- Radios ---------- */
+    --radius-*: initial;
+    --radius-control: 0.375rem; /* botones y campos */
+    --radius-tarjeta: 0.5rem; /* tarjetas, tablas, alertas, diálogos */
+    --radius-insignia: 9999px; /* insignias y semáforos */
+
+    /* ---------- Sombras ---------- */
+    --shadow-*: initial;
+    --shadow-tarjeta: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.08);
+    --shadow-dialogo: 0 10px 25px -5px rgb(15 23 42 / 0.25), 0 8px 10px -6px rgb(15 23 42 / 0.15);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    /* Foco visible en todo elemento interactivo aunque una vista olvide las clases (WCAG 2.4.7 y 2.4.13). */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--color-foco);
+        outline-offset: 2px;
+    }
+
+    /* Los controles heredan la tipografía y nunca bajan de 16 px (evita el zoom de iOS). */
+    :where(input, select, textarea, button) {
+        font: inherit;
+    }
+
+    :where(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        font-size: max(1rem, 1em);
+    }
+
+    :where(input[type='checkbox'], input[type='radio']) {
+        accent-color: var(--color-primario);
+    }
+
+    /* Diálogo modal nativo (Modern Web Guidance, "dialog"): sin desplazamiento de la página de fondo. */
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: color-mix(in oklab, var(--color-texto) 55%, transparent);
+    }
+}
+
+@layer components {
+    /* Migas de pan: el separador es decorativo y no lo leen los lectores de pantalla. */
+    .migas > ol > li + li::before {
+        content: '/' / '';
+        margin-inline-end: 0.5rem;
+        color: var(--color-texto-secundario);
+    }
+}
+
+/* Modo de colores forzados (Windows): los fondos desaparecen, así que el estado se marca con bordes y subrayado. */
+@media (forced-colors: active) {
+    [aria-current='page'],
+    [aria-current='step'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+    }
+
+    .insignia {
+        border: 1px solid CanvasText;
+    }
 }
