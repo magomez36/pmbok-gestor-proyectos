@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use MongoDB\Laravel\Eloquent\Model;
 use MongoDB\Laravel\Relations\BelongsTo;
 use MongoDB\Laravel\Relations\HasMany;
+use MongoDB\Laravel\Relations\HasOne;
 
 /**
  * Proyecto del portafolio (spec 003, data-model.md → proyectos; research D-07, D-10).
@@ -119,5 +120,125 @@ class Proyecto extends Model implements AsignadoAGerente
     public function entregables(): HasMany
     {
         return $this->hasMany(EntregableProyecto::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<MedicionKpi, $this> */
+    public function mediciones(): HasMany
+    {
+        return $this->hasMany(MedicionKpi::class, 'proyecto_id');
+    }
+
+    /** @return HasOne<ActaConstitucion, $this> */
+    public function acta(): HasOne
+    {
+        return $this->hasOne(ActaConstitucion::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Interesado, $this> */
+    public function interesados(): HasMany
+    {
+        return $this->hasMany(Interesado::class, 'proyecto_id');
+    }
+
+    /** @return HasOne<PlanProyecto, $this> */
+    public function plan(): HasOne
+    {
+        return $this->hasOne(PlanProyecto::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<MiembroEquipo, $this> */
+    public function miembros(): HasMany
+    {
+        return $this->hasMany(MiembroEquipo::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<ElementoAlcance, $this> */
+    public function elementosAlcance(): HasMany
+    {
+        return $this->hasMany(ElementoAlcance::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Actividad, $this> */
+    public function actividades(): HasMany
+    {
+        return $this->hasMany(Actividad::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<PartidaPresupuesto, $this> */
+    public function partidas(): HasMany
+    {
+        return $this->hasMany(PartidaPresupuesto::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<AsignacionRaci, $this> */
+    public function asignacionesRaci(): HasMany
+    {
+        return $this->hasMany(AsignacionRaci::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Riesgo, $this> */
+    public function riesgos(): HasMany
+    {
+        return $this->hasMany(Riesgo::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Comunicacion, $this> */
+    public function comunicaciones(): HasMany
+    {
+        return $this->hasMany(Comunicacion::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<LineaBase, $this> */
+    public function lineasBase(): HasMany
+    {
+        return $this->hasMany(LineaBase::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Tarea, $this> */
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(Tarea::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<RegistroHoras, $this> */
+    public function registrosHoras(): HasMany
+    {
+        return $this->hasMany(RegistroHoras::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<CostoReal, $this> */
+    public function costos(): HasMany
+    {
+        return $this->hasMany(CostoReal::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<Incidente, $this> */
+    public function incidentes(): HasMany
+    {
+        return $this->hasMany(Incidente::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<EntregableProducto, $this> */
+    public function entregablesProducto(): HasMany
+    {
+        return $this->hasMany(EntregableProducto::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<SolicitudCambio, $this> */
+    public function solicitudesCambio(): HasMany
+    {
+        return $this->hasMany(SolicitudCambio::class, 'proyecto_id');
+    }
+
+    /** @return HasMany<LeccionAprendida, $this> */
+    public function lecciones(): HasMany
+    {
+        return $this->hasMany(LeccionAprendida::class, 'proyecto_id');
+    }
+
+    /** @return HasOne<InformeCierre, $this> */
+    public function informeCierre(): HasOne
+    {
+        return $this->hasOne(InformeCierre::class, 'proyecto_id');
     }
 }
