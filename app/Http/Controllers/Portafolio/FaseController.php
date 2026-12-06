@@ -7,6 +7,7 @@ use App\Http\Requests\Portafolio\AvanzarFaseRequest;
 use App\Http\Requests\Portafolio\RetrocederFaseRequest;
 use App\Models\Proyecto;
 use App\Services\Portafolio\Fases\MotorFases;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -38,17 +39,13 @@ class FaseController extends Controller
         $esCierre = $proyecto->fase->siguiente() === null;
 
         if ($esCierre && $request->boolean('revisar')) {
-            $validador = Validator::make($request->except('revisar'), AvanzarFaseRequest::reglas(), AvanzarFaseRequest::mensajes(), AvanzarFaseRequest::atributos());
-
-            if ($validador->fails()) {
-                return redirect()->route('proyectos.fase.avanzar.formulario', $proyecto)->withErrors($validador)->withInput($request->except('revisar'));
-            }
-
-            return view('portafolio.fases.confirmar-cierre', [
+            return $this->revisar($request, $proyecto, 'proyectos.fase.avanzar.formulario', [
+                AvanzarFaseRequest::reglas(), AvanzarFaseRequest::mensajes(), AvanzarFaseRequest::atributos(),
+            ], fn (array $datos) => view('portafolio.fases.confirmar-cierre', [
                 'proyecto' => $proyecto,
-                'datos' => $validador->validated(),
-                'aprobacion' => AvanzarFaseRequest::aprobacionDe($validador->validated()),
-            ]);
+                'datos' => $datos,
+                'aprobacion' => AvanzarFaseRequest::aprobacionDe($datos),
+            ]));
         }
 
         return view('portafolio.fases.avanzar', [
@@ -80,13 +77,9 @@ class FaseController extends Controller
         }
 
         if ($request->boolean('revisar')) {
-            $validador = Validator::make($request->except('revisar'), RetrocederFaseRequest::reglas(), RetrocederFaseRequest::mensajes(), ['motivo' => 'motivo']);
-
-            if ($validador->fails()) {
-                return redirect()->route('proyectos.fase.retroceder.confirmar', $proyecto)->withErrors($validador)->withInput($request->except('revisar'));
-            }
-
-            return view('portafolio.fases.confirmar-retroceso', ['proyecto' => $proyecto, 'datos' => $validador->validated()]);
+            return $this->revisar($request, $proyecto, 'proyectos.fase.retroceder.confirmar', [
+                RetrocederFaseRequest::reglas(), RetrocederFaseRequest::mensajes(), ['motivo' => 'motivo'],
+            ], fn (array $datos) => view('portafolio.fases.confirmar-retroceso', ['proyecto' => $proyecto, 'datos' => $datos]));
         }
 
         return view('portafolio.fases.retroceder', ['proyecto' => $proyecto]);
@@ -101,6 +94,25 @@ class FaseController extends Controller
         }
 
         return redirect()->route('proyectos.show', $proyecto)->with('status', "El proyecto volvió a {$proyecto->fase->etiqueta()}.");
+    }
+
+    /**
+     * Revisión de un formulario enviado por GET con `revisar=1` (research D-28): si los datos no son
+     * válidos, vuelve al formulario con los errores; si lo son, muestra la confirmación.
+     *
+     * @param  array{0: array<string, list<mixed>>, 1: array<string, string>, 2: array<string, string>}  $validacion  reglas, mensajes y atributos
+     * @param  Closure(array<string, mixed>): View  $confirmacion
+     */
+    private function revisar(Request $request, Proyecto $proyecto, string $rutaFormulario, array $validacion, Closure $confirmacion): View|RedirectResponse
+    {
+        $datos = $request->except('revisar');
+        $validador = Validator::make($datos, ...$validacion);
+
+        if ($validador->fails()) {
+            return redirect()->route($rutaFormulario, $proyecto)->withErrors($validador)->withInput($datos);
+        }
+
+        return $confirmacion($validador->validated());
     }
 
     private function alDetalle(Proyecto $proyecto, string $mensaje): RedirectResponse

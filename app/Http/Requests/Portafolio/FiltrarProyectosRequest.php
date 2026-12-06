@@ -50,9 +50,12 @@ class FiltrarProyectosRequest extends FormRequest
     /** @return array{buscar?: string|null, fase?: string|null, estado?: string|null, gerente?: string|null} */
     public function filtros(): array
     {
-        /** @var array{buscar?: string|null, fase?: string|null, estado?: string|null, gerente?: string|null} $filtros */
-        $filtros = array_filter($this->safe()->only(['buscar', 'fase', 'estado', 'gerente']), fn ($valor) => filled($valor));
-
-        return $filtros;
+        // Solo los filtros con valor (ya validados): el resto no se aplica ni se conserva al paginar.
+        return array_filter([
+            'buscar' => $this->string('buscar')->trim()->value(),
+            'fase' => $this->string('fase')->value(),
+            'estado' => $this->string('estado')->value(),
+            'gerente' => $this->string('gerente')->value(),
+        ], fn (string $valor) => $valor !== '');
     }
 }

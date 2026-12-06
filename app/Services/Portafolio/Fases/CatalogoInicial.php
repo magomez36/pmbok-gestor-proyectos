@@ -73,23 +73,29 @@ class CatalogoInicial
     {
         $mayor = SentidoIndicador::MayorEsMejor;
         $menor = SentidoIndicador::MenorEsMejor;
-        $i = fn (string $clave, string $nombre, string $descripcion, P $perspectiva, U $unidad, SentidoIndicador $sentido, float $meta, float $umbral_verde, float $umbral_amarillo) => compact('clave', 'nombre', 'descripcion', 'perspectiva', 'unidad', 'sentido', 'meta', 'umbral_verde', 'umbral_amarillo');
+        // $valores: meta, umbral verde y umbral amarillo, en ese orden.
+        $i = fn (string $clave, string $nombre, string $descripcion, P $perspectiva, U $unidad, SentidoIndicador $sentido, array $valores) => [
+            ...compact('clave', 'nombre', 'descripcion', 'perspectiva', 'unidad', 'sentido'),
+            'meta' => (float) $valores[0],
+            'umbral_verde' => (float) $valores[1],
+            'umbral_amarillo' => (float) $valores[2],
+        ];
 
         return [
-            $i('cpi', 'Índice de desempeño del costo (CPI)', 'Valor ganado entre costo real: cuánto valor se obtiene por cada dólar gastado.', P::Financiera, U::Indice, $mayor, 1.0, 0.95, 0.85),
-            $i('desviacion_presupuesto', 'Desviación del presupuesto', 'Diferencia porcentual entre el costo real y el valor ganado.', P::Financiera, U::Porcentaje, $menor, 0.0, 5.0, 15.0),
-            $i('eac_frente_bac', 'Estimación a la conclusión frente al presupuesto', 'EAC entre BAC: cuánto costará el proyecto respecto a lo presupuestado.', P::Financiera, U::Indice, $menor, 1.0, 1.05, 1.15),
-            $i('entregables_aceptados', 'Entregables aceptados', 'Porcentaje de los entregables presentados que el cliente aceptó.', P::Cliente, U::Porcentaje, $mayor, 100.0, 90.0, 70.0),
-            $i('satisfaccion_sponsor', 'Satisfacción del sponsor', 'Valoración del sponsor de 1 a 5.', P::Cliente, U::Puntuacion, $mayor, 5.0, 4.0, 3.0),
-            $i('incidentes_cliente_abiertos', 'Incidentes del cliente abiertos', 'Incidentes reportados por el cliente que siguen abiertos.', P::Cliente, U::Cantidad, $menor, 0.0, 2.0, 5.0),
-            $i('spi', 'Índice de desempeño del cronograma (SPI)', 'Valor ganado entre valor planificado: avance real frente al previsto.', P::Procesos, U::Indice, $mayor, 1.0, 0.95, 0.85),
-            $i('hitos_cumplidos', 'Hitos cumplidos', 'Porcentaje de los hitos vencidos que se cumplieron.', P::Procesos, U::Porcentaje, $mayor, 100.0, 90.0, 70.0),
-            $i('cambios_aprobados', 'Cambios aprobados', 'Solicitudes de cambio aprobadas.', P::Procesos, U::Cantidad, $menor, 0.0, 3.0, 6.0),
-            $i('cambios_rechazados', 'Cambios rechazados', 'Solicitudes de cambio rechazadas.', P::Procesos, U::Cantidad, $menor, 0.0, 2.0, 4.0),
-            $i('riesgos_altos_abiertos', 'Riesgos altos abiertos', 'Riesgos con severidad 15 o más que no están cerrados.', P::Procesos, U::Cantidad, $menor, 0.0, 1.0, 3.0),
-            $i('lecciones_registradas', 'Lecciones aprendidas registradas', 'Lecciones aprendidas registradas en el proyecto.', P::Aprendizaje, U::Cantidad, $mayor, 5.0, 3.0, 1.0),
-            $i('horas_capacitacion', 'Horas de capacitación', 'Horas de capacitación por miembro del equipo.', P::Aprendizaje, U::Horas, $mayor, 16.0, 8.0, 4.0),
-            $i('rotacion_equipo', 'Rotación del equipo', 'Porcentaje de miembros que dejaron el equipo.', P::Aprendizaje, U::Porcentaje, $menor, 0.0, 10.0, 25.0),
+            $i('cpi', 'Índice de desempeño del costo (CPI)', 'Valor ganado entre costo real: cuánto valor se obtiene por cada dólar gastado.', P::Financiera, U::Indice, $mayor, [1.0, 0.95, 0.85]),
+            $i('desviacion_presupuesto', 'Desviación del presupuesto', 'Diferencia porcentual entre el costo real y el valor ganado.', P::Financiera, U::Porcentaje, $menor, [0.0, 5.0, 15.0]),
+            $i('eac_frente_bac', 'Estimación a la conclusión frente al presupuesto', 'EAC entre BAC: cuánto costará el proyecto respecto a lo presupuestado.', P::Financiera, U::Indice, $menor, [1.0, 1.05, 1.15]),
+            $i('entregables_aceptados', 'Entregables aceptados', 'Porcentaje de los entregables presentados que el cliente aceptó.', P::Cliente, U::Porcentaje, $mayor, [100.0, 90.0, 70.0]),
+            $i('satisfaccion_sponsor', 'Satisfacción del sponsor', 'Valoración del sponsor de 1 a 5.', P::Cliente, U::Puntuacion, $mayor, [5.0, 4.0, 3.0]),
+            $i('incidentes_cliente_abiertos', 'Incidentes del cliente abiertos', 'Incidentes reportados por el cliente que siguen abiertos.', P::Cliente, U::Cantidad, $menor, [0.0, 2.0, 5.0]),
+            $i('spi', 'Índice de desempeño del cronograma (SPI)', 'Valor ganado entre valor planificado: avance real frente al previsto.', P::Procesos, U::Indice, $mayor, [1.0, 0.95, 0.85]),
+            $i('hitos_cumplidos', 'Hitos cumplidos', 'Porcentaje de los hitos vencidos que se cumplieron.', P::Procesos, U::Porcentaje, $mayor, [100.0, 90.0, 70.0]),
+            $i('cambios_aprobados', 'Cambios aprobados', 'Solicitudes de cambio aprobadas.', P::Procesos, U::Cantidad, $menor, [0.0, 3.0, 6.0]),
+            $i('cambios_rechazados', 'Cambios rechazados', 'Solicitudes de cambio rechazadas.', P::Procesos, U::Cantidad, $menor, [0.0, 2.0, 4.0]),
+            $i('riesgos_altos_abiertos', 'Riesgos altos abiertos', 'Riesgos con severidad 15 o más que no están cerrados.', P::Procesos, U::Cantidad, $menor, [0.0, 1.0, 3.0]),
+            $i('lecciones_registradas', 'Lecciones aprendidas registradas', 'Lecciones aprendidas registradas en el proyecto.', P::Aprendizaje, U::Cantidad, $mayor, [5.0, 3.0, 1.0]),
+            $i('horas_capacitacion', 'Horas de capacitación', 'Horas de capacitación por miembro del equipo.', P::Aprendizaje, U::Horas, $mayor, [16.0, 8.0, 4.0]),
+            $i('rotacion_equipo', 'Rotación del equipo', 'Porcentaje de miembros que dejaron el equipo.', P::Aprendizaje, U::Porcentaje, $menor, [0.0, 10.0, 25.0]),
         ];
     }
 

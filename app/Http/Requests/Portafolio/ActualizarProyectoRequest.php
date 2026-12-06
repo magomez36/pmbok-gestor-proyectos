@@ -50,10 +50,12 @@ class ActualizarProyectoRequest extends CrearProyectoRequest
      */
     public function datosDeEdicion(): array
     {
-        /** @var array{nombre: string, descripcion: string|null, gerente_id: string, estado: string} $datos */
-        $datos = [...['descripcion' => null], ...$this->safe()->only(['nombre', 'descripcion', 'gerente_id', 'estado'])];
-
-        return $datos;
+        return [
+            'nombre' => $this->string('nombre')->value(),
+            'descripcion' => $this->filled('descripcion') ? $this->string('descripcion')->value() : null,
+            'gerente_id' => $this->string('gerente_id')->value(),
+            'estado' => $this->string('estado')->value(),
+        ];
     }
 
     private function proyecto(): Proyecto

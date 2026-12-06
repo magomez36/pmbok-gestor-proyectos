@@ -9,6 +9,8 @@ final class ResumenPr
 {
     public const MARCADOR = '<!-- pmbok-ci-resumen -->';
 
+    private const NO_DISPONIBLE = '⚪ No disponible';
+
     /** @var array<string, string> paso => texto de la tabla */
     public const PASOS = [
         'pint' => 'Formato (Pint)',
@@ -76,30 +78,20 @@ final class ResumenPr
     private function resultadoPaso(string $paso, ResultadoPipeline $resultado): string
     {
         $estado = $resultado->pasos[$paso] ?? null;
+        $marcas = count($resultado->marcas);
+        $issues = $resultado->issuesSonar;
+        $ejecutado = ! in_array($estado, ['skipped', 'cancelled'], true);
 
-        if ($paso === 'issues' && ! in_array($estado, ['skipped', 'cancelled'], true)) {
-            return match (true) {
-                $resultado->issuesSonar === null => '⚪ No disponible',
-                $resultado->issuesSonar->total === 0 => '✅ 0',
-                default => '❌ '.$resultado->issuesSonar->total,
-            };
-        }
-
-        if ($paso === 'marcas' && $estado === 'success') {
-            return '✅ Sin apariciones';
-        }
-
-        if ($paso === 'marcas' && $estado === 'failure' && $resultado->marcas !== []) {
-            $n = count($resultado->marcas);
-
-            return "❌ {$n} ".($n === 1 ? 'aparición' : 'apariciones');
-        }
-
-        return match ($estado) {
-            'success' => '✅ Correcto',
-            'failure' => '❌ Falló',
-            'skipped', 'cancelled' => '⏭️ No ejecutado',
-            default => '⚪ No disponible',
+        return match (true) {
+            $paso === 'issues' && $ejecutado && $issues === null => self::NO_DISPONIBLE,
+            $paso === 'issues' && $ejecutado && $issues->total === 0 => '✅ 0',
+            $paso === 'issues' && $ejecutado => '❌ '.$issues->total,
+            $paso === 'marcas' && $estado === 'success' => '✅ Sin apariciones',
+            $paso === 'marcas' && $estado === 'failure' && $marcas > 0 => "❌ {$marcas} ".($marcas === 1 ? 'aparición' : 'apariciones'),
+            $estado === 'success' => '✅ Correcto',
+            $estado === 'failure' => '❌ Falló',
+            ! $ejecutado => '⏭️ No ejecutado',
+            default => self::NO_DISPONIBLE,
         };
     }
 
@@ -136,7 +128,7 @@ final class ResumenPr
         $texto = match ($resultado->qualityGate) {
             'OK' => '✅ Aprobado',
             'ERROR' => '❌ No aprobado',
-            default => '⚪ No disponible',
+            default => self::NO_DISPONIBLE,
         };
 
         if ($resultado->enlaceSonar === null) {

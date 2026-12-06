@@ -12,7 +12,7 @@ use Illuminate\Auth\Access\Response;
  * Autorización sobre el modelo Proyecto (spec 003, research D-14; prompt.md §2), sobre la regla de
  * acceso de la 002:
  *
- * - El Superadmin ve todo y solo administra los datos generales y el gerente (crear, editar, pausar).
+ * - El Superadmin ve todos los proyectos y solo administra los datos generales y el gerente (crear, editar, pausar).
  * - El gerente asignado gestiona su proyecto: cambia de fase y marca entregables.
  * - Un gerente ajeno recibe 404.
  */

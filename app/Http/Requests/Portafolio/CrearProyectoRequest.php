@@ -112,9 +112,11 @@ class CrearProyectoRequest extends FormRequest
      */
     public function datos(): array
     {
-        /** @var array{codigo: string, nombre: string, descripcion: string|null, gerente_id: string} $datos */
-        $datos = [...['descripcion' => null], ...$this->safe()->only(['codigo', 'nombre', 'descripcion', 'gerente_id'])];
-
-        return $datos;
+        return [
+            'codigo' => $this->string('codigo')->value(),
+            'nombre' => $this->string('nombre')->value(),
+            'descripcion' => $this->filled('descripcion') ? $this->string('descripcion')->value() : null,
+            'gerente_id' => $this->string('gerente_id')->value(),
+        ];
     }
 }

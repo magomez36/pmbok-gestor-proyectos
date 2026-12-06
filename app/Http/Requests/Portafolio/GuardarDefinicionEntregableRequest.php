@@ -15,6 +15,8 @@ use Illuminate\Validation\Rule;
  */
 class GuardarDefinicionEntregableRequest extends FormRequest
 {
+    public const MENSAJE_DOMINIOS = 'Elige al menos un dominio de desempeño.';
+
     public function authorize(): bool
     {
         $definicion = $this->route('definicion');
@@ -56,9 +58,9 @@ class GuardarDefinicionEntregableRequest extends FormRequest
         return [
             'fase.required' => 'Elige la fase del entregable.',
             'fase.enum' => 'Elige la fase del entregable.',
-            'dominios.required' => 'Elige al menos un dominio de desempeño.',
-            'dominios.min' => 'Elige al menos un dominio de desempeño.',
-            'dominios.array' => 'Elige al menos un dominio de desempeño.',
+            'dominios.required' => self::MENSAJE_DOMINIOS,
+            'dominios.min' => self::MENSAJE_DOMINIOS,
+            'dominios.array' => self::MENSAJE_DOMINIOS,
             'dominios.*.enum' => 'Elige dominios de desempeño de la lista.',
             'obligatorio.required' => 'Indica si el entregable es obligatorio para avanzar.',
             'obligatorio.in' => 'Indica si el entregable es obligatorio para avanzar.',

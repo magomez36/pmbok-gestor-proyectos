@@ -2,7 +2,6 @@
 
 namespace App\Policies\Portafolio;
 
-use App\Models\DefinicionEntregable;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
@@ -24,7 +23,8 @@ class DefinicionEntregablePolicy
         return $this->soloSuperadmin($usuario);
     }
 
-    public function update(User $usuario, DefinicionEntregable $definicion): Response
+    /** El Gate pasa también la definición; no hace falta: la regla es la misma para todas. */
+    public function update(User $usuario): Response
     {
         return $this->soloSuperadmin($usuario);
     }
