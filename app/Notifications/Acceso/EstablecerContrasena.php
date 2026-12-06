@@ -33,6 +33,7 @@ class EstablecerContrasena extends Notification
             ->line('Para entrar, primero establece tu contraseña con el botón de abajo.')
             ->action('Establecer mi contraseña', route('password.reset', ['token' => $this->token, 'email' => $usuario->email]))
             ->line("El enlace caduca en {$minutos} minutos. Si caduca, pide otro desde \"¿Olvidaste tu contraseña?\" en la pantalla de inicio de sesión o pídeselo a la PMO.")
+            ->line('Si no esperabas este correo, ignóralo y avisa a la PMO.')
             ->salutation('Un saludo, la PMO');
     }
 }

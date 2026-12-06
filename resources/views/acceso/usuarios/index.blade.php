@@ -64,7 +64,7 @@
                         <th scope="col" class="px-4 py-2">Correo</th>
                         <th scope="col" class="px-4 py-2">Rol</th>
                         <th scope="col" class="px-4 py-2">Estado</th>
-                        <th scope="col" class="px-4 py-2">Alta</th>
+                        <th scope="col" class="px-4 py-2">Fecha de alta</th>
                         <th scope="col" class="px-4 py-2">Último acceso</th>
                         <th scope="col" class="px-4 py-2"><span class="sr-only">Acciones</span></th>
                     </tr>

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Acceso;
 
 use App\Models\User;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -22,7 +23,15 @@ class RestablecerContrasenaRequest extends FormRequest
         return [
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email', 'max:254'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8), 'different:email'],
+            'password' => [
+                'required', 'string', 'confirmed', Password::min(8),
+                // FR-009: distinta del correo sin distinguir mayúsculas (el correo ya llega normalizado).
+                function (string $atributo, mixed $valor, Closure $fallar): void {
+                    if (is_string($valor) && User::normalizarCorreo($valor) === $this->input('email')) {
+                        $fallar('La contraseña no puede ser igual a tu correo.');
+                    }
+                },
+            ],
         ];
     }
 
