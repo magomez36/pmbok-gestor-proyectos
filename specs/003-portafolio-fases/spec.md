@@ -167,7 +167,7 @@ El equipo necesita que toda la información de un proyecto tenga una estructura 
 ### Casos límite
 
 - **Código de proyecto con mayúsculas, minúsculas o espacios**: se normaliza (mayúsculas, sin espacios alrededor) para que `pry-001` y `PRY-001` sean el mismo código.
-- **Gerente desactivado con proyectos asignados**: los proyectos siguen asignados y visibles para el Superadmin, que puede reasignarlos; el formulario de edición avisa de que el gerente actual está desactivado.
+- **Gerente desactivado con proyectos asignados**: los proyectos siguen asignados y visibles para el Superadmin, que puede reasignarlos; el formulario de edición avisa de que el gerente actual está desactivado. Mientras no se cambie, el Superadmin puede guardar otros datos del proyecto sin reasignarlo; un gerente nuevo siempre debe estar activo.
 - **Entregable que se reabre mientras el gerente rellena el paso de fase**: al registrar el paso se vuelven a comprobar los entregables obligatorios y no se avanza si falta alguno.
 - **Entregable obligatorio desactivado o marcado opcional durante la fase**: deja de bloquear el paso desde ese momento.
 - **Fase sin entregables obligatorios activos**: se puede avanzar directamente (el registro de la aprobación sigue siendo necesario).
