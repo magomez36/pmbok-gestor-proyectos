@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Portafolio\Fases\MotorFases;
 use App\Support\Fechas;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -52,13 +53,27 @@ class ResumenPortafolio
     }
 
     /**
-     * Los proyectos que cambiaron de fase (o se crearon) más recientemente, con su gerente.
+     * Los proyectos con el cambio de fase más reciente (alta, avance, retroceso o cierre), con su
+     * gerente. El cierre no cambia `fase_iniciada_en`, así que los cerrados se buscan aparte por
+     * `cerrado_en` y se mezclan.
      *
      * @return Collection<int, Proyecto>
      */
     public function cambiosRecientes(int $cuantos = self::RECIENTES): Collection
     {
-        return Proyecto::query()->with('gerente')->orderByDesc('fase_iniciada_en')->limit($cuantos)->get();
+        $porFase = Proyecto::query()->with('gerente')->orderByDesc('fase_iniciada_en')->limit($cuantos)->get();
+        $cerrados = Proyecto::query()->with('gerente')->where('estado', EstadoProyecto::Cerrado->value)
+            ->orderByDesc('cerrado_en')->limit($cuantos)->get();
+
+        return $porFase->concat($cerrados)->unique(fn (Proyecto $p) => $p->id)
+            ->sortByDesc(fn (Proyecto $p) => self::ultimoCambio($p)->getTimestamp())
+            ->take($cuantos)->values();
+    }
+
+    /** Fecha del último cambio de fase del proyecto: su cierre o el inicio de la fase actual. */
+    public static function ultimoCambio(Proyecto $proyecto): CarbonImmutable
+    {
+        return CarbonImmutable::instance($proyecto->cerrado_en ?? $proyecto->fase_iniciada_en);
     }
 
     /**

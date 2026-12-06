@@ -137,7 +137,7 @@ final class ConstructorDemostracion
             $fase = $hacia ?? $fase;
         }
 
-        $this->proyecto = Proyecto::query()->create([
+        $this->proyecto = Proyecto::query()->forceCreate([
             'codigo' => $codigo,
             'nombre' => $nombre,
             'descripcion' => $descripcion,

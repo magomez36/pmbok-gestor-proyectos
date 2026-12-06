@@ -2,6 +2,7 @@
 
 use App\Models\DefinicionEntregable;
 use App\Models\EntregableProyecto;
+use App\Models\Enums\Fase;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
@@ -84,6 +85,7 @@ it('rechaza entregables inactivos o inexistentes, proyectos cerrados y estados q
             return $this->entregables->completarManual($proyecto, $clave, 'Otra vez.');
         },
         'no completo' => fn () => $this->entregables->reabrirManual($proyecto, $clave, 'Motivo.'),
+        'de otra fase' => fn () => $this->entregables->completarManual($proyecto, DefinicionEntregable::factory()->manual()->deFase(Fase::Planificacion)->create()->clave, 'Hecho.'),
     };
 
     expect(erroresDeEntregable($accion))->toBe(['entregable' => [$mensaje]]);
@@ -93,6 +95,7 @@ it('rechaza entregables inactivos o inexistentes, proyectos cerrados y estados q
     ['cerrado', 'El proyecto está cerrado: ya no admite cambios.'],
     ['ya completo', 'Este entregable ya está completo.'],
     ['no completo', 'Este entregable no está completo.'],
+    ['de otra fase', 'Este entregable es de la fase Planificación: solo se marcan a mano los de la fase actual.'],
 ]);
 
 it('exige el comentario o el motivo', function () {

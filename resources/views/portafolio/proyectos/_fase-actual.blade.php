@@ -72,7 +72,7 @@
                                 {{ $entregable->completado ? 'Reabrir' : 'Marcar como completo' }}<span class="sr-only">: {{ $entregable->definicion->nombre }}</span>
                             </x-ui.enlace>
                         @else
-                            <span class="text-texto-secundario">Automático</span>
+                            <span class="text-texto-secundario">Automático: {{ $entregable->definicion->descripcion }}</span>
                         @endif
                     </td>
                 @endif

@@ -187,3 +187,16 @@ it('ofrece como gerentes solo a los gerentes de proyecto activos, por nombre', f
         (string) $this->bruno->getKey() => 'Bruno Díaz',
     ]);
 });
+
+it('no reabre un proyecto que su gerente cerró mientras el Superadmin lo editaba', function () {
+    $proyecto = Proyecto::factory()->create();
+    $copiaVieja = Proyecto::query()->findOrFail($proyecto->id);
+    $proyecto->forceFill(['estado' => EstadoProyecto::Cerrado, 'fase' => Fase::Cierre, 'cerrado_en' => now()])->save();
+
+    expect(fn () => app(GestionProyectosService::class)->actualizar($copiaVieja, [
+        'nombre' => 'Otro nombre', 'gerente_id' => $copiaVieja->gerente_id, 'estado' => 'en_pausa',
+    ]))->toThrow(ValidationException::class);
+
+    expect($proyecto->fresh()->estado)->toBe(EstadoProyecto::Cerrado)
+        ->and($proyecto->fresh()->nombre)->not->toBe('Otro nombre');
+});

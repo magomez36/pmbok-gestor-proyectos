@@ -37,6 +37,16 @@ it('lista los cambios de fase más recientes primero, como mucho cinco', functio
         ->and($recientes->first()->relationLoaded('gerente'))->toBeTrue();
 });
 
+it('cuenta el cierre como el cambio de fase más reciente', function () {
+    $cerrado = Proyecto::factory()->cerrado()->create(['codigo' => 'PRY-901', 'fase_iniciada_en' => now()->subYear(), 'cerrado_en' => now()->addMinute()]);
+
+    $recientes = $this->resumen->cambiosRecientes();
+
+    expect($recientes->first()->is($cerrado))->toBeTrue()
+        ->and($recientes)->toHaveCount(5)
+        ->and($recientes->pluck('id')->unique())->toHaveCount(5);
+});
+
 it('muestra al Superadmin el portafolio por fase y los cambios recientes con enlace', function () {
     $html = $this->actingAs(($this->usuario)('pmo@pmbok.local'))->get('/')->assertOk()->getContent();
     $pry003 = Proyecto::query()->where('codigo', 'PRY-003')->firstOrFail();

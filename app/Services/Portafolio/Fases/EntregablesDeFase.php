@@ -155,6 +155,7 @@ class EntregablesDeFase
             ! $definicion->esManual() => "Este entregable se completa automáticamente cuando se cumple: {$definicion->descripcion}",
             ! $definicion->activo => 'Este entregable está desactivado.',
             $proyecto->estaCerrado() => ProyectoPolicy::MENSAJE_CERRADO,
+            $definicion->fase !== $proyecto->fase => "Este entregable es de la fase {$definicion->fase->etiqueta()}: solo se marcan a mano los de la fase actual.",
             $completar && $this->registro($proyecto, $definicion)->completado => self::MENSAJE_YA_COMPLETO,
             ! $completar && ! $this->registro($proyecto, $definicion)->completado => self::MENSAJE_NO_COMPLETO,
             default => null,

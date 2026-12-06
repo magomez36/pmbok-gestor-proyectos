@@ -46,11 +46,13 @@ class Proyecto extends Model implements AsignadoAGerente
 
     protected $table = 'proyectos';
 
-    /** @var list<string> */
-    protected $fillable = [
-        'codigo', 'nombre', 'descripcion', 'gerente_id', 'estado', 'fase',
-        'fase_iniciada_en', 'transiciones', 'cerrado_en',
-    ];
+    /**
+     * La fase, su inicio, el historial y la fecha de cierre no se asignan en bloque: solo los escribe
+     * MotorFases (y el alta, con forceCreate). Así nadie los cambia sin querer con update() (FR-021).
+     *
+     * @var list<string>
+     */
+    protected $fillable = ['codigo', 'nombre', 'descripcion', 'gerente_id', 'estado'];
 
     /** @var array<string, mixed> */
     protected $attributes = [

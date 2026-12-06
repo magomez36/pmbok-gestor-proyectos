@@ -68,3 +68,13 @@ it('crea proyectos en cualquier fase y estado con los estados de la factory', fu
         ->and($cerrado->cerrado_en)->not->toBeNull()
         ->and(collect($cerrado->transiciones)->last()['tipo'])->toBe('cierre');
 });
+
+it('no deja asignar en bloque la fase, su inicio, el historial ni el cierre', function () {
+    $proyecto = Proyecto::factory()->create();
+    $antes = $proyecto->only(['fase', 'fase_iniciada_en', 'transiciones', 'cerrado_en']);
+
+    $proyecto->update(['nombre' => 'Nuevo', 'fase' => 'cierre', 'fase_iniciada_en' => now()->addYear(), 'transiciones' => [['tipo' => 'avance']], 'cerrado_en' => now()]);
+
+    expect($proyecto->fresh()->only(['fase', 'fase_iniciada_en', 'transiciones', 'cerrado_en']))->toEqual($antes)
+        ->and($proyecto->fresh()->nombre)->toBe('Nuevo');
+});

@@ -50,7 +50,7 @@
                             <th scope="row"><x-ui.enlace :href="route('proyectos.show', $proyecto)">{{ $proyecto->descripcionCorta() }}</x-ui.enlace></th>
                             <td>{{ $proyecto->estaCerrado() ? 'Cerrado' : $proyecto->fase->etiqueta() }}</td>
                             <td>{{ $proyecto->gerente?->name ?? 'Sin gerente' }}</td>
-                            <td><x-ui.fecha :valor="$proyecto->fase_iniciada_en" formato="fecha" /></td>
+                            <td><x-ui.fecha :valor="App\Services\Portafolio\ResumenPortafolio::ultimoCambio($proyecto)" formato="fecha" /></td>
                         </tr>
                     @endforeach
                 </x-ui.tabla>

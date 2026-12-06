@@ -143,7 +143,7 @@ describe('entregables manuales', function () {
             ->assertOk()
             ->assertSee(route('proyectos.entregables.completar.formulario', [$this->proyecto, $this->manual->clave]), false)
             ->assertDontSee(route('proyectos.entregables.completar.formulario', [$this->proyecto, 'inicio.acta_constitucion']), false)
-            ->assertSeeText('Automático');
+            ->assertSeeText('Automático: Se completa cuando el sponsor aprueba el acta de constitución del proyecto.');
     });
 
     it('el Superadmin no ve acciones sobre los entregables', function () {

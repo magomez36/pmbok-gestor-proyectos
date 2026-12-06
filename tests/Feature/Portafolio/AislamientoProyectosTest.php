@@ -28,7 +28,7 @@ beforeEach(function () {
  *
  * @return array<string, array{0: string, 1: string, 2: array<string, mixed>, 3: string}>
  */
-function rutasDeProyecto(): array
+function portafolioRutasDeProyecto(): array
 {
     $edicion = ['nombre' => 'Cambiado por otro', 'descripcion' => '', 'gerente_id' => '0123456789abcdef01234567', 'estado' => 'en_pausa'];
 
@@ -48,7 +48,7 @@ function rutasDeProyecto(): array
 }
 
 /** URL de una ruta de proyecto; las de entregables llevan además la clave de uno manual. */
-function urlDeProyecto(string $ruta, Proyecto $proyecto): string
+function portafolioUrlDeProyecto(string $ruta, Proyecto $proyecto): string
 {
     return str_contains($ruta, '.entregables.')
         ? route($ruta, [$proyecto, 'personalizado.manual'])
@@ -58,7 +58,7 @@ function urlDeProyecto(string $ruta, Proyecto $proyecto): string
 it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo registra', function (string $metodo, string $ruta, array $datos) {
     $antes = $this->ajeno->fresh()->getAttributes();
 
-    $this->actingAs($this->gerente1)->call($metodo, urlDeProyecto($ruta, $this->ajeno), [...$datos, '_token' => csrf_token()])
+    $this->actingAs($this->gerente1)->call($metodo, portafolioUrlDeProyecto($ruta, $this->ajeno), [...$datos, '_token' => csrf_token()])
         ->assertNotFound()
         ->assertDontSee($this->ajeno->nombre);
 
@@ -66,10 +66,10 @@ it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo regist
     expect($registro->actor_id)->toBe((string) $this->gerente1->getKey())
         ->and($registro->datos['codigo'])->toBe(404)
         ->and($this->ajeno->fresh()->getAttributes())->toEqual($antes);
-})->with(rutasDeProyecto());
+})->with(portafolioRutasDeProyecto());
 
 it('deja al gerente ver y gestionar su proyecto pero no administrarlo', function (string $metodo, string $ruta, array $datos, string $habilidad) {
-    $respuesta = $this->actingAs($this->gerente1)->call($metodo, urlDeProyecto($ruta, $this->propio), $datos);
+    $respuesta = $this->actingAs($this->gerente1)->call($metodo, portafolioUrlDeProyecto($ruta, $this->propio), $datos);
 
     // Gestionar no da 403 ni 404: la respuesta es la de las reglas del ciclo de vida (PRY-001 no puede avanzar ni
     // retroceder, y el entregable manual de la URL no existe).
@@ -78,23 +78,25 @@ it('deja al gerente ver y gestionar su proyecto pero no administrarlo', function
         in_array($habilidad, ['cambiarFase', 'gestionarEntregables'], true) => $respuesta->assertRedirect(),
         default => $respuesta->assertOk(),
     };
-})->with(rutasDeProyecto());
+})->with(portafolioRutasDeProyecto());
 
 it('deja al Superadmin ver y administrar cualquier proyecto, y le responde 403 al gestionar su contenido', function (string $metodo, string $ruta, array $datos, string $habilidad) {
     $datos = $ruta === 'proyectos.update' ? [...$datos, 'gerente_id' => $this->ajeno->gerente_id] : $datos;
-    $respuesta = $this->actingAs($this->superadmin)->call($metodo, urlDeProyecto($ruta, $this->ajeno), $datos);
+    $respuesta = $this->actingAs($this->superadmin)->call($metodo, portafolioUrlDeProyecto($ruta, $this->ajeno), $datos);
 
     match ($habilidad) {
         'view', 'administrar' => $metodo === 'GET' ? $respuesta->assertOk() : $respuesta->assertRedirect(),
         default => $respuesta->assertForbidden()->assertSee('Como Superadmin tienes acceso de solo lectura al contenido de los proyectos.'),
     };
-})->with(rutasDeProyecto());
+})->with(portafolioRutasDeProyecto());
 
 it('ninguna ruta del área queda fuera del test de aislamiento', function () {
+    // Solo las rutas del área Portafolio: las specs 004-009 prueban el aislamiento de las suyas en su área.
     $conProyecto = collect(app('router')->getRoutes()->getRoutes())
-        ->filter(fn ($ruta) => in_array('proyecto', $ruta->parameterNames(), true))
+        ->filter(fn ($ruta) => in_array('proyecto', $ruta->parameterNames(), true)
+            && str_starts_with((string) $ruta->getControllerClass(), 'App\\Http\\Controllers\\Portafolio\\'))
         ->map(fn ($ruta) => $ruta->getName())
         ->sort()->values()->all();
 
-    expect($conProyecto)->toBe(collect(rutasDeProyecto())->pluck(1)->sort()->values()->all());
+    expect($conProyecto)->toBe(collect(portafolioRutasDeProyecto())->pluck(1)->sort()->values()->all());
 });

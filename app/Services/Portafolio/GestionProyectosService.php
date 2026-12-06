@@ -60,7 +60,7 @@ class GestionProyectosService
 
         try {
             return $this->transaccion(function () use ($datos, $gerente, $codigo) {
-                $proyecto = Proyecto::query()->create([
+                $proyecto = Proyecto::query()->forceCreate([
                     'codigo' => $codigo,
                     'nombre' => $datos['nombre'],
                     'descripcion' => $this->textoOpcional($datos['descripcion'] ?? null),
@@ -111,6 +111,12 @@ class GestionProyectosService
         $gerenteNuevo = $datos['gerente_id'] === $proyecto->gerente_id ? $gerenteAnterior : $this->gerenteActivo($datos['gerente_id']);
 
         return $this->transaccion(function () use ($proyecto, $datos, $estado, $gerenteAnterior, $gerenteNuevo) {
+            // Se relee dentro de la transacción: si el gerente lo cerró mientras tanto, no se reabre (FR-020).
+            $proyecto = Proyecto::query()->whereKey($proyecto->getKey())->firstOrFail();
+            if ($proyecto->estaCerrado()) {
+                throw ValidationException::withMessages(['estado' => ProyectoPolicy::MENSAJE_CERRADO]);
+            }
+
             $antes = $proyecto->only([...self::CAMPOS_DE_DATOS, 'gerente_id', 'estado']);
             $proyecto->fill([
                 'nombre' => $datos['nombre'],
