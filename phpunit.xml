@@ -26,7 +26,8 @@
         <env name="DB_CONNECTION" value="mongodb"/>
         <env name="DB_DATABASE" value="pmbok_testing"/>
         <env name="DB_TIMEOUT_MS" value="2000"/>
-        <env name="MAIL_MAILER" value="array"/>
+        <!-- force: las variables del contenedor (compose.yaml) tienen prioridad si no se fuerza (spec 002, D-11). -->
+        <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

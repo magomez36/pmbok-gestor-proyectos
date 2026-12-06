@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Acceso\UsuariosDePruebaSeeder;
 use Illuminate\Database\Seeder;
 
 /**
@@ -12,6 +13,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        //
+        // Spec 002: usuarios de prueba, solo en local y testing (research D-26).
+        $this->call(UsuariosDePruebaSeeder::class);
     }
 }

@@ -15,13 +15,13 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
 | R-2.1 | El Superadmin crea proyectos y les asigna un gerente | 003 | pendiente | |
-| R-2.2 | El Superadmin gestiona usuarios y roles | 002 | pendiente | |
+| R-2.2 | El Superadmin gestiona usuarios y roles | 002 | cumplido | 002: alta, edición, cambio de rol, desactivación y reactivación solo por el Superadmin, con auditoría ([`GestionUsuariosServiceTest`](../tests/Feature/Acceso/GestionUsuariosServiceTest.php), [`UsuariosHttpTest`](../tests/Feature/Acceso/UsuariosHttpTest.php), [`UsuarioPolicyTest`](../tests/Feature/Acceso/UsuarioPolicyTest.php)) |
 | R-2.3 | El Superadmin ve todos los proyectos en modo lectura | 003 | pendiente | |
 | R-2.4 | El Superadmin ve el CMI consolidado del portafolio | 005, 010 | pendiente | |
 | R-2.5 | El Superadmin define plantillas, umbrales de KPI y catálogos | 003, 010 | pendiente | |
-| R-2.6 | El Administrador gestiona de forma completa solo sus proyectos asignados y ve su CMI | 002, 003, 005 | pendiente | |
-| R-2.7 | Aislamiento: cada consulta y acción se autoriza por proyecto (Policies/Gates) con tests | 002 | pendiente | |
-| R-2.8 | Bitácora de auditoría (quién, qué, cuándo, valor anterior y nuevo) | 002 | pendiente | |
+| R-2.6 | El Administrador gestiona de forma completa solo sus proyectos asignados y ve su CMI | 002, 003, 005 | en curso | 002: regla de acceso por proyecto (el gerente gestiona solo lo asignado) probada con un doble ([`AccesoProyectosTest`](../tests/Feature/Acceso/Proyectos/AccesoProyectosTest.php)); la 003 la aplica a los proyectos reales y la 005 añade el CMI |
+| R-2.7 | Aislamiento: cada consulta y acción se autoriza por proyecto (Policies/Gates) con tests | 002 | en curso | 002: `AccesoProyectos`, Policy base `PoliticaDeProyecto`, Gates `proyecto.*` y filtro de listados con tests base sobre un doble ([`AccesoProyectosTest`](../tests/Feature/Acceso/Proyectos/AccesoProyectosTest.php), [`LimitarConsultaTest`](../tests/Feature/Acceso/Proyectos/LimitarConsultaTest.php), [`PoliticaDeProyectoTest`](../tests/Feature/Acceso/Proyectos/PoliticaDeProyectoTest.php)). Pasa a `cumplido` cuando la 003 la aplique al modelo `Proyecto` real (research D-15 de la 002) |
+| R-2.8 | Bitácora de auditoría (quién, qué, cuándo, valor anterior y nuevo) | 002 | cumplido | 002: servicio reutilizable `Auditoria`, inmutable y transaccional, consultable y filtrable por el Superadmin ([`AuditoriaTest`](../tests/Feature/Acceso/Auditoria/AuditoriaTest.php), [`CatalogoAccionesTest`](../tests/Feature/Acceso/Auditoria/CatalogoAccionesTest.php), [`AuditoriaHttpTest`](../tests/Feature/Acceso/AuditoriaHttpTest.php), [`RendimientoAuditoriaTest`](../tests/Feature/Acceso/Auditoria/RendimientoAuditoriaTest.php)) |
 
 ## §3. Flujo del proyecto
 
@@ -59,7 +59,7 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
-| R-6.1 | Laravel (última estable) con MVC: Policies, Form Requests y Services | 001, 002, 003 | en curso | 001: Laravel 13 con controladores delgados y Services ([`app/Services/Estado/`](../app/Services/Estado/)); las Policies y Form Requests llegan con la 002 y la 003 |
+| R-6.1 | Laravel (última estable) con MVC: Policies, Form Requests y Services | 001, 002, 003 | en curso | 001: Laravel 13 con controladores delgados y Services ([`app/Services/Estado/`](../app/Services/Estado/)). 002: Policies ([`app/Policies/Acceso/`](../app/Policies/Acceso/)), Form Requests ([`app/Http/Requests/Acceso/`](../app/Http/Requests/Acceso/)) y Services ([`app/Services/Acceso/`](../app/Services/Acceso/)) con controladores delgados. Falta la 003 |
 | R-6.2 | Blade con Tailwind CSS y librería de gráficos en JavaScript para el CMI | 001, 005 | en curso | |
 | R-6.3 | MongoDB con `mongodb/laravel-mongodb`; modelo de documentos e índices documentados | 001, 003 | en curso | |
 | R-6.4 | Pest o PHPUnit, unitarios e integración; cobertura ≥ 80 % en lógica de negocio y Policies | 001, todas | en curso | Pest con `--coverage --min=80` en [`composer.json`](../composer.json) (`composer test`) y en [`ci.yml`](../.github/workflows/ci.yml); tests en [`tests/Unit/`](../tests/Unit/) y [`tests/Feature/`](../tests/Feature/). Se cumple cuando las specs con Policies (002 en adelante) mantengan el umbral |
@@ -82,7 +82,7 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 
 | ID | Requisito | Spec | Estado | Evidencia |
 |---|---|---|---|---|
-| R-8.1 | Un gerente no puede ver ni modificar proyectos no asignados (con tests) | 002, 003 | pendiente | |
+| R-8.1 | Un gerente no puede ver ni modificar proyectos no asignados (con tests) | 002, 003 | en curso | 002: la regla responde 404 al gerente con un proyecto ajeno y lo registra en la bitácora, probado con un doble ([`PoliticaDeProyectoTest`](../tests/Feature/Acceso/Proyectos/PoliticaDeProyectoTest.php)); el test "un gerente no ve proyectos ajenos" sobre el modelo `Proyecto` real se completa en la 003 (research D-15 de la 002) |
 | R-8.2 | No se avanza de fase sin entregables obligatorios y aprobación registrada | 003 | pendiente | |
 | R-8.3 | Los cambios aprobados actualizan la línea base y quedan en la auditoría | 008 | pendiente | |
 | R-8.4 | Los CMI calculan bien los KPIs de §4, con tests sobre el cálculo de EVM | 008, 010 | pendiente | |
