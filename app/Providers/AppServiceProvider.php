@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\DefinicionEntregable;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use App\Policies\Acceso\RegistroAuditoriaPolicy;
 use App\Policies\Acceso\UsuarioPolicy;
+use App\Policies\Portafolio\DefinicionEntregablePolicy;
 use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
@@ -76,5 +78,6 @@ class AppServiceProvider extends ServiceProvider
     private function configurarPortafolio(): void
     {
         Gate::policy(Proyecto::class, ProyectoPolicy::class);
+        Gate::policy(DefinicionEntregable::class, DefinicionEntregablePolicy::class);
     }
 }

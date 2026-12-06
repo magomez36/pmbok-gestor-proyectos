@@ -6,10 +6,13 @@ use App\Models\DefinicionEntregable;
 use App\Models\EntregableProyecto;
 use App\Models\Proyecto;
 use App\Models\User;
+use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\Cambio;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -22,6 +25,10 @@ use LogicException;
  */
 class EntregablesDeFase
 {
+    public const MENSAJE_YA_COMPLETO = 'Este entregable ya está completo.';
+
+    public const MENSAJE_NO_COMPLETO = 'Este entregable no está completo.';
+
     public function __construct(private readonly Auditoria $auditoria) {}
 
     /**
@@ -37,6 +44,27 @@ class EntregablesDeFase
     public function reabrir(Proyecto $proyecto, string $clave, string $motivo): EntregableProyecto
     {
         return $this->marcarPendiente($proyecto, $this->automatico($proyecto, $clave), $motivo);
+    }
+
+    /**
+     * Marca como completo un entregable manual, a petición del gerente (FR-015). Abre su propia
+     * transacción; los errores de uso se devuelven como errores de validación en `entregable`.
+     */
+    public function completarManual(Proyecto $proyecto, string $clave, string $comentario): EntregableProyecto
+    {
+        $comentario = self::texto($comentario);
+        $definicion = $this->manual($proyecto, $clave, completar: true);
+
+        return DB::connection('mongodb')->transaction(fn () => $this->marcarCompleto($proyecto, $definicion, $comentario, null));
+    }
+
+    /** Vuelve a pendiente un entregable manual con el motivo (FR-015). Abre su propia transacción. */
+    public function reabrirManual(Proyecto $proyecto, string $clave, string $motivo): EntregableProyecto
+    {
+        $motivo = self::texto($motivo);
+        $definicion = $this->manual($proyecto, $clave, completar: false);
+
+        return DB::connection('mongodb')->transaction(fn () => $this->marcarPendiente($proyecto, $definicion, $motivo));
     }
 
     protected function marcarCompleto(Proyecto $proyecto, DefinicionEntregable $definicion, string $comentario, ?ReferenciaEntregable $referencia): EntregableProyecto
@@ -112,6 +140,47 @@ class EntregablesDeFase
         return $usuario instanceof User
             ? ['id' => (string) $usuario->getKey(), 'nombre' => $usuario->name]
             : ['id' => null, 'nombre' => 'Sistema'];
+    }
+
+    /**
+     * Por qué no se puede completar (o reabrir) a mano este entregable ahora mismo, o null si se puede.
+     * Lo usan también las pantallas para no mostrar un formulario que fallaría.
+     */
+    public function impedimentoManual(Proyecto $proyecto, string $clave, bool $completar): ?string
+    {
+        $definicion = DefinicionEntregable::query()->where('clave', $clave)->first();
+
+        return match (true) {
+            $definicion === null => 'Este entregable no existe.',
+            ! $definicion->esManual() => "Este entregable se completa automáticamente cuando se cumple: {$definicion->descripcion}",
+            ! $definicion->activo => 'Este entregable está desactivado.',
+            $proyecto->estaCerrado() => ProyectoPolicy::MENSAJE_CERRADO,
+            $completar && $this->registro($proyecto, $definicion)->completado => self::MENSAJE_YA_COMPLETO,
+            ! $completar && ! $this->registro($proyecto, $definicion)->completado => self::MENSAJE_NO_COMPLETO,
+            default => null,
+        };
+    }
+
+    private function manual(Proyecto $proyecto, string $clave, bool $completar): DefinicionEntregable
+    {
+        $impedimento = $this->impedimentoManual($proyecto, $clave, $completar);
+
+        if ($impedimento !== null) {
+            throw ValidationException::withMessages(['entregable' => $impedimento]);
+        }
+
+        return DefinicionEntregable::query()->where('clave', $clave)->firstOrFail();
+    }
+
+    private static function texto(string $texto): string
+    {
+        $texto = trim($texto);
+
+        if ($texto === '') {
+            throw ValidationException::withMessages(['comentario' => 'Escribe un comentario.']);
+        }
+
+        return $texto;
     }
 
     private function automatico(Proyecto $proyecto, string $clave): DefinicionEntregable

@@ -40,13 +40,25 @@ function rutasDeProyecto(): array
         'pasar de fase' => ['POST', 'proyectos.fase.avanzar', ['fase' => 'inicio', 'fecha_aprobacion' => '2026-01-01', 'aprobado_por' => 'X', 'rol_aprobador' => 'Y', 'comentario' => 'Z'], 'cambiarFase'],
         'confirmar el retroceso' => ['GET', 'proyectos.fase.retroceder.confirmar', [], 'cambiarFase'],
         'retroceder de fase' => ['POST', 'proyectos.fase.retroceder', ['fase' => 'inicio', 'motivo' => 'X'], 'cambiarFase'],
+        'formulario para completar un entregable' => ['GET', 'proyectos.entregables.completar.formulario', [], 'gestionarEntregables'],
+        'completar un entregable' => ['POST', 'proyectos.entregables.completar', ['comentario' => 'X'], 'gestionarEntregables'],
+        'formulario para reabrir un entregable' => ['GET', 'proyectos.entregables.reabrir.formulario', [], 'gestionarEntregables'],
+        'reabrir un entregable' => ['POST', 'proyectos.entregables.reabrir', ['comentario' => 'X'], 'gestionarEntregables'],
     ];
+}
+
+/** URL de una ruta de proyecto; las de entregables llevan además la clave de uno manual. */
+function urlDeProyecto(string $ruta, Proyecto $proyecto): string
+{
+    return str_contains($ruta, '.entregables.')
+        ? route($ruta, [$proyecto, 'personalizado.manual'])
+        : route($ruta, $proyecto);
 }
 
 it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo registra', function (string $metodo, string $ruta, array $datos) {
     $antes = $this->ajeno->fresh()->getAttributes();
 
-    $this->actingAs($this->gerente1)->call($metodo, route($ruta, $this->ajeno), [...$datos, '_token' => csrf_token()])
+    $this->actingAs($this->gerente1)->call($metodo, urlDeProyecto($ruta, $this->ajeno), [...$datos, '_token' => csrf_token()])
         ->assertNotFound()
         ->assertDontSee($this->ajeno->nombre);
 
@@ -57,19 +69,20 @@ it('responde 404 a un gerente en cualquier ruta de un proyecto ajeno y lo regist
 })->with(rutasDeProyecto());
 
 it('deja al gerente ver y gestionar su proyecto pero no administrarlo', function (string $metodo, string $ruta, array $datos, string $habilidad) {
-    $respuesta = $this->actingAs($this->gerente1)->call($metodo, route($ruta, $this->propio), $datos);
+    $respuesta = $this->actingAs($this->gerente1)->call($metodo, urlDeProyecto($ruta, $this->propio), $datos);
 
-    // Gestionar no da 403 ni 404: la respuesta es la de las reglas del ciclo de vida (PRY-001 no puede avanzar ni retroceder).
+    // Gestionar no da 403 ni 404: la respuesta es la de las reglas del ciclo de vida (PRY-001 no puede avanzar ni
+    // retroceder, y el entregable manual de la URL no existe).
     match (true) {
         $habilidad === 'administrar' => $respuesta->assertForbidden(),
-        $habilidad === 'cambiarFase' => $respuesta->assertRedirect(),
+        in_array($habilidad, ['cambiarFase', 'gestionarEntregables'], true) => $respuesta->assertRedirect(),
         default => $respuesta->assertOk(),
     };
 })->with(rutasDeProyecto());
 
 it('deja al Superadmin ver y administrar cualquier proyecto, y le responde 403 al gestionar su contenido', function (string $metodo, string $ruta, array $datos, string $habilidad) {
     $datos = $ruta === 'proyectos.update' ? [...$datos, 'gerente_id' => $this->ajeno->gerente_id] : $datos;
-    $respuesta = $this->actingAs($this->superadmin)->call($metodo, route($ruta, $this->ajeno), $datos);
+    $respuesta = $this->actingAs($this->superadmin)->call($metodo, urlDeProyecto($ruta, $this->ajeno), $datos);
 
     match ($habilidad) {
         'view', 'administrar' => $metodo === 'GET' ? $respuesta->assertOk() : $respuesta->assertRedirect(),

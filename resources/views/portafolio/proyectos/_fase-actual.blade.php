@@ -2,12 +2,17 @@
     Fase actual del proyecto y sus acciones (spec 003; contracts/motor-fases.md → "Acciones en la pantalla").
     Las acciones combinan el ciclo de vida ($estado->puede*) con el permiso (@can('cambiarFase')): el Superadmin solo lee.
 --}}
+@php
+    $gestionaEntregables = ! $proyecto->estaCerrado() && Gate::allows('gestionarEntregables', $proyecto);
+@endphp
+
 <x-ui.tarjeta :titulo="'Fase actual: '.$proyecto->fase->etiqueta()" id="titulo-fase">
     <p class="flex flex-wrap items-center gap-2">
         <x-ui.insignia :tipo="$estado->puedeAvanzar || $proyecto->estaCerrado() ? 'exito' : 'advertencia'">{{ $estado->resumen }}</x-ui.insignia>
         <span>En esta fase desde el <x-ui.fecha :valor="$proyecto->fase_iniciada_en" formato="fecha" />.</span>
     </p>
     <x-formulario.error id="campo-fase" :mensaje="$errors->first('fase')" />
+    <x-formulario.error id="campo-entregable" :mensaje="$errors->first('entregable')" />
 
     @if ($proyecto->estaCerrado())
         <x-ui.alerta titulo="Proyecto cerrado">El proyecto está cerrado: ya no admite cambios ni cambios de fase.</x-ui.alerta>
@@ -32,6 +37,9 @@
             <th scope="col">Dominios de desempeño</th>
             <th scope="col">Tipo</th>
             <th scope="col">Estado</th>
+            @if ($gestionaEntregables)
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+            @endif
         </x-slot:cabecera>
 
         @foreach ($estado->entregables as $entregable)
@@ -57,6 +65,17 @@
                         @endif
                     @endif
                 </td>
+                @if ($gestionaEntregables)
+                    <td>
+                        @if ($entregable->definicion->esManual())
+                            <x-ui.enlace :href="route($entregable->completado ? 'proyectos.entregables.reabrir.formulario' : 'proyectos.entregables.completar.formulario', [$proyecto, $entregable->definicion->clave])">
+                                {{ $entregable->completado ? 'Reabrir' : 'Marcar como completo' }}<span class="sr-only">: {{ $entregable->definicion->nombre }}</span>
+                            </x-ui.enlace>
+                        @else
+                            <span class="text-texto-secundario">Automático</span>
+                        @endif
+                    </td>
+                @endif
             </tr>
         @endforeach
 

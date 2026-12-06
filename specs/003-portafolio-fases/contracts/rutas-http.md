@@ -32,7 +32,9 @@ Todas las rutas de esta sección usan la habilidad `cambiarFase` (`AccesoProyect
 
 | Método | Ruta | Nombre | Habilidad | Respuesta |
 |---|---|---|---|---|
+| GET | `/proyectos/{proyecto}/entregables/{clave}/completar` | `proyectos.entregables.completar.formulario` | `gestionarEntregables` | Página con el campo `comentario` (research D-29). Si no se puede completar a mano, `302` al detalle con el error en `entregable`. |
 | POST | `/proyectos/{proyecto}/entregables/{clave}/completar` | `proyectos.entregables.completar` | `gestionarEntregables` | Campo `comentario` (obligatorio, ≤ 1000). Solo entregables manuales y activos. `302` con aviso "Entregable completado." Clave automática → error "Este entregable se completa automáticamente cuando se cumple: {descripción}." |
+| GET | `/proyectos/{proyecto}/entregables/{clave}/reabrir` | `proyectos.entregables.reabrir.formulario` | `gestionarEntregables` | Página con el campo `comentario` (el motivo; research D-29). Si no se puede reabrir, `302` al detalle con el error en `entregable`. |
 | POST | `/proyectos/{proyecto}/entregables/{clave}/reabrir` | `proyectos.entregables.reabrir` | `gestionarEntregables` | Campo `comentario` (motivo, obligatorio). `302` con aviso "Entregable reabierto." |
 
 ## Configuración de entregables por fase (solo Superadmin; `DefinicionEntregablePolicy`)
