@@ -39,7 +39,9 @@
       "Bash(git reset * --hard*)",
       "Bash(*migrate:fresh*)",
       "Bash(*migrate:reset*)",
-      "Bash(*db:wipe*)"
+      "Bash(*db:wipe*)",
+      "Bash(*migrate:refresh*)",
+      "Bash(*migrate:rollback*)"
     ]
   }
 }
