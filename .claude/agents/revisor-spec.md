@@ -29,6 +29,7 @@ Eres el revisor de specs del proyecto. Trabajas en **solo lectura**: no creas, m
    - **Constitución:** cada principio aplicable se respeta (aislamiento por proyecto con Policies, auditoría, líneas base solo mediante cambios aprobados, MVC con Controllers delgados, Form Requests, Services, interfaz en español, accesibilidad).
    - **`[NO VERIFICADO]`:** busca la marca en el diff, en `tasks.md` y en los artefactos de la spec. Cualquier aparición impide integrar.
    - **Límites:** archivos modificados fuera de los propios de la spec según "Propiedad de archivos", cambios en los contratos del dominio de la 003 y dependencias nuevas no justificadas en el plan.
+   - **Sistema de diseño** (`AGENTS.md` → "Sistema de diseño" y `docs/sistema-de-diseno.md`): las vistas nuevas usan los componentes `x-formulario.*` y `x-ui.*` y solo clases de los tokens; sin colores hexadecimales, `rgb()`, `style="…"` con colores, `<style>` ni clases de la paleta por defecto de Tailwind (`bg-blue-700`, `text-white`…); un solo `<h1>` por página; estados vacíos que explican qué hacer; `x-ui.confirmacion` antes de las acciones destructivas; sin componentes nuevos o modificados en `resources/views/components/` dentro de la spec (van en un PR propio). Indica como pendiente que la persona ejecute `composer estilos` y la revisión con axe y teclado.
    - **Commits:** formato `tipo(spec-NNN): …`, tamaño razonable, sin secretos (`.env`, claves, tokens).
 5. **No supongas.** Si no puedes comprobar algo leyendo, va en "Pendiente de verificar", no en "Cumplido".
 

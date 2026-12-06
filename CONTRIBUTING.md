@@ -78,7 +78,8 @@ Una spec está terminada cuando cumple **todo** lo siguiente:
 - [ ] La cobertura es ≥ 80 % en la lógica nueva (Services y Policies).
 - [ ] El Quality Gate de SonarQube está en verde.
 - [ ] El comentario automático del pipeline está publicado en el PR.
-- [ ] No hay regresiones de accesibilidad.
+- [ ] No hay regresiones de accesibilidad: las pantallas nuevas o cambiadas pasan axe DevTools y se recorren con el teclado en escritorio y tableta ([guía](docs/sistema-de-diseno.md#cómo-verificar-la-accesibilidad)).
+- [ ] Las vistas usan solo los componentes y tokens del [sistema de diseño](docs/sistema-de-diseno.md), sin estilos ni colores propios (`composer estilos` en verde).
 - [ ] `CLAUDE.md`, `AGENTS.md` o el README están actualizados si cambió algo relevante.
 - [ ] **Se hizo la verificación manual** (se usó la funcionalidad en la aplicación levantada en local) y **está evidenciada** en el PR con capturas, un vídeo corto o los pasos y su resultado.
 - [ ] No queda ninguna marca `[NO VERIFICADO]` en el diff, en `tasks.md` ni en la descripción del PR.
