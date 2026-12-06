@@ -53,25 +53,13 @@ class RecuperacionContrasenaService
         RateLimiter::hit($clave, self::SEGUNDOS_ENTRE_ENVIOS);
         $usuario = User::query()->where('email', $correo)->where('activo', true)->first();
 
-        if (! $usuario instanceof User) {
-            $this->registrarSinBloquear($correo);
-
-            return self::ENVIADO;
+        // Una petición de enlace no concede nada por sí misma: se completa siempre y, si la bitácora
+        // falla, el error queda en el log (FR-030).
+        if ($usuario instanceof User) {
+            $usuario->notify(new RestablecerContrasena($this->broker()->createToken($usuario)));
         }
 
-        $token = DB::connection('mongodb')->transaction(function () use ($usuario, $correo) {
-            $this->auditoria->registrar(
-                'acceso.contrasena.enlace_solicitado',
-                'Petición de enlace de recuperación',
-                ElementoAuditado::deUsuario($usuario),
-                datos: ['enviado' => true],
-                correoIntentado: $correo,
-            );
-
-            return $this->broker()->createToken($usuario);
-        });
-
-        $usuario->notify(new RestablecerContrasena($token));
+        $this->registrarSinBloquear($correo, $usuario);
 
         return self::ENVIADO;
     }
@@ -118,13 +106,14 @@ class RecuperacionContrasenaService
         return $usuario;
     }
 
-    private function registrarSinBloquear(string $correo): void
+    private function registrarSinBloquear(string $correo, ?User $usuario): void
     {
         try {
             $this->auditoria->registrar(
                 'acceso.contrasena.enlace_solicitado',
                 'Petición de enlace de recuperación',
-                datos: ['enviado' => false],
+                $usuario === null ? null : ElementoAuditado::deUsuario($usuario),
+                datos: ['enviado' => $usuario !== null],
                 correoIntentado: $correo,
             );
         } catch (Throwable $error) {
