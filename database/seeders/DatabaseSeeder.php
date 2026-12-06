@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Database\Seeders\Acceso\UsuariosDePruebaSeeder;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
+use Database\Seeders\Portafolio\ProyectosDemostracionSeeder;
 use Illuminate\Database\Seeder;
 
 /**
@@ -19,5 +20,8 @@ class DatabaseSeeder extends Seeder
 
         // Spec 003: catálogo inicial de entregables, indicadores y valores, en todos los entornos (research D-12).
         $this->call(CatalogoInicialSeeder::class);
+
+        // Spec 003: 5 proyectos de demostración, solo en local y testing (research D-18).
+        $this->call(ProyectosDemostracionSeeder::class);
     }
 }
