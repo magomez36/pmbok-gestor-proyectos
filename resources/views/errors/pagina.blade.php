@@ -4,14 +4,10 @@
 @section('titulo', $titulo)
 
 @section('contenido')
-    <div class="max-w-xl">
-        <p class="text-sm font-semibold text-slate-700">Error {{ $codigo }}</p>
-        <h1 class="mt-1 text-2xl font-bold text-slate-900">{{ $titulo }}</h1>
-        <p class="mt-3 text-slate-800">{{ $mensaje }}</p>
-        <p class="mt-6">
-            <a href="{{ $enlace }}" class="inline-flex min-h-11 items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                {{ $textoEnlace }}
-            </a>
-        </p>
+    <div class="flex max-w-lectura flex-col gap-3">
+        <p class="text-pequeno font-semibold text-texto-secundario">Error {{ $codigo }}</p>
+        <h1 class="text-titulo-pagina font-bold text-texto">{{ $titulo }}</h1>
+        <p class="text-texto">{{ $mensaje }}</p>
+        <p class="mt-3"><x-formulario.boton :href="$enlace">{{ $textoEnlace }}</x-formulario.boton></p>
     </div>
 @endsection

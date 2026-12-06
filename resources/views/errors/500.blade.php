@@ -11,25 +11,26 @@
     <title>No hemos podido completar la acción · {{ config('app.name') }}</title>
     @vite(['resources/css/app.css'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-5xl px-4 py-4 sm:px-6">
-            <p class="text-lg font-semibold text-slate-900">{{ config('app.name') }}</p>
+<body class="min-h-screen bg-fondo font-sans text-cuerpo text-texto antialiased">
+    <header class="border-b border-borde bg-superficie">
+        <div class="mx-auto w-full max-w-contenido px-4 py-3 sm:px-6 lg:px-8">
+            <p class="inline-flex min-h-11 items-center gap-2 text-titulo-tarjeta font-bold text-texto">
+                <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-control bg-primario text-pequeno text-texto-invertido">GP</span>
+                {{ config('app.name') }}
+            </p>
         </div>
     </header>
 
-    <main id="contenido" class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <div class="max-w-xl">
-            <p class="text-sm font-semibold text-slate-700">Error 500</p>
-            <h1 class="mt-1 text-2xl font-bold text-slate-900">No hemos podido completar la acción</h1>
-            <p class="mt-3 text-slate-800">
+    <main id="contenido" class="mx-auto w-full max-w-contenido px-4 py-8 sm:px-6 lg:px-8">
+        <div class="flex max-w-lectura flex-col gap-3">
+            <p class="text-pequeno font-semibold text-texto-secundario">Error 500</p>
+            <h1 class="text-titulo-pagina font-bold text-texto">No hemos podido completar la acción</h1>
+            <p class="text-texto">
                 Ha ocurrido un problema en el sistema. Vuelve atrás y comprueba si el cambio aparece; si no,
                 inténtalo de nuevo en unos minutos. Si el problema continúa, avisa a la PMO.
             </p>
-            <p class="mt-6">
-                <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                    Ir a la pantalla de inicio
-                </a>
+            <p class="mt-3">
+                <x-formulario.boton :href="url('/')">Ir a la pantalla de inicio</x-formulario.boton>
             </p>
         </div>
     </main>

@@ -4,33 +4,32 @@
 @section('titulo', 'Panel de la PMO')
 
 @section('contenido')
-    <h1 class="mb-6 text-2xl font-bold text-slate-900">Panel de la PMO</h1>
+    <x-ui.encabezado-pagina titulo="Panel de la PMO" />
 
-    <section aria-labelledby="titulo-accesos" class="mb-8">
-        <h2 id="titulo-accesos" class="mb-3 text-xl font-semibold text-slate-900">Accesos</h2>
-        <ul class="grid gap-4 sm:grid-cols-3">
+    <section aria-labelledby="titulo-accesos" class="flex flex-col gap-3">
+        <h2 id="titulo-accesos" class="text-titulo-seccion font-semibold text-texto">Accesos</h2>
+        <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-4">
             @foreach ([
                 [route('usuarios.index'), 'Usuarios', 'Crea cuentas, asigna roles y desactiva accesos.'],
                 [route('auditoria.index'), 'Bitácora', 'Consulta quién hizo qué y cuándo.'],
                 [route('estado'), 'Estado del sistema', 'Versión, entorno y conexión con la base de datos.'],
             ] as [$enlace, $titulo, $descripcion])
-                <li class="rounded-md border border-slate-300 bg-white p-4">
-                    <a href="{{ $enlace }}" class="font-semibold text-blue-800 underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">{{ $titulo }}</a>
-                    <p class="mt-1 text-sm text-slate-700">{{ $descripcion }}</p>
+                <li class="flex">
+                    <x-ui.tarjeta class="flex-1">
+                        <x-ui.enlace :href="$enlace" class="text-titulo-tarjeta font-semibold">{{ $titulo }}</x-ui.enlace>
+                        <p class="text-pequeno text-texto-secundario">{{ $descripcion }}</p>
+                    </x-ui.tarjeta>
                 </li>
             @endforeach
         </ul>
     </section>
 
-    <section aria-labelledby="titulo-usuarios">
-        <h2 id="titulo-usuarios" class="mb-3 text-xl font-semibold text-slate-900">Usuarios activos por rol</h2>
-        <dl class="grid max-w-md grid-cols-2 gap-4">
+    <section aria-labelledby="titulo-usuarios" class="flex flex-col gap-3">
+        <h2 id="titulo-usuarios" class="text-titulo-seccion font-semibold text-texto">Usuarios activos por rol</h2>
+        <x-ui.indicadores class="max-w-lectura">
             @foreach ($roles as $rol)
-                <div class="rounded-md border border-slate-300 bg-white p-4">
-                    <dt class="text-sm text-slate-700">{{ $rol->etiqueta() }}</dt>
-                    <dd class="text-3xl font-bold text-slate-900">{{ $activosPorRol[$rol->value] ?? 0 }}</dd>
-                </div>
+                <x-ui.indicador :etiqueta="$rol->etiqueta()" :valor="$activosPorRol[$rol->value] ?? 0" />
             @endforeach
-        </dl>
+        </x-ui.indicadores>
     </section>
 @endsection

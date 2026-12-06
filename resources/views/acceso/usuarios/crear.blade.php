@@ -4,15 +4,19 @@
 @section('titulo', 'Nuevo usuario')
 
 @section('contenido')
-    <p class="mb-2"><a href="{{ route('usuarios.index') }}" class="font-medium text-blue-800 underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700">← Volver a usuarios</a></p>
-    <h1 id="titulo-formulario" class="mb-2 text-2xl font-bold text-slate-900">Nuevo usuario</h1>
-    <p class="mb-6 text-slate-700">La persona recibirá un correo para establecer su contraseña. Tú no la conocerás.</p>
+    <x-ui.encabezado-pagina titulo="Nuevo usuario" id="titulo-formulario"
+        descripcion="La persona recibirá un correo para establecer su contraseña. Tú no la conocerás."
+        :migas="[['Usuarios', route('usuarios.index')], ['Nuevo usuario']]" />
 
     <x-formulario.resumen-errores />
 
-    <form method="POST" action="{{ route('usuarios.store') }}" aria-labelledby="titulo-formulario" class="max-w-xl">
-        @csrf
-        @include('acceso.usuarios._campos', ['usuario' => null])
-        <x-formulario.boton>Crear usuario y enviar el correo</x-formulario.boton>
-    </form>
+    <x-ui.tarjeta class="max-w-formulario">
+        <x-formulario.formulario :action="route('usuarios.store')" titulo="titulo-formulario">
+            @include('acceso.usuarios._campos', ['usuario' => null])
+            <x-formulario.acciones>
+                <x-formulario.boton>Crear usuario y enviar el correo</x-formulario.boton>
+                <x-ui.enlace :href="route('usuarios.index')">Cancelar</x-ui.enlace>
+            </x-formulario.acciones>
+        </x-formulario.formulario>
+    </x-ui.tarjeta>
 @endsection
