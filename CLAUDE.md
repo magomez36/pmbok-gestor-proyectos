@@ -13,6 +13,12 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
 - **Spec 002 (usuarios, roles, aislamiento y auditoría):** inicio y cierre de sesión, recuperación de contraseña con Mailpit, gestión de usuarios por el Superadmin, regla de acceso por proyecto (`AccesoProyectos`, `PoliticaDeProyecto`, Gates `proyecto.*`) y bitácora de auditoría inmutable y transaccional (MongoDB como réplica de un nodo). Usuarios de prueba con `php artisan db:seed` (credenciales en el README).
 - **Sistema de diseño** (rama `chore/sistema-de-diseno`): tokens semánticos en `resources/css/app.css` (la paleta por defecto de Tailwind está eliminada), componentes `x-formulario.*` y `x-ui.*`, layout con el hueco `@section('progreso-ciclo')`, modo oscuro (tokens con valor claro y oscuro y botón de tema sol / luna en el encabezado, que por defecto sigue al sistema), pantalla de inicio con bienvenida y accesos rápidos, fechas visibles con `x-ui.fecha` / `App\Support\Fechas`, catálogo vivo en `/sistema-de-diseno` (cada componente en los dos modos) y pulido final "Degradado contenido" (degradados con AA en todo su recorrido, microinteracciones de 300 ms como mucho con movimiento reducido, botón cargando con `aria-busy` y cambio de tema en círculo con View Transitions). **El diseño visual queda congelado** hasta la entrega. Guía en `docs/sistema-de-diseno.md`; reglas en `AGENTS.md` → "Sistema de diseño"; check `composer estilos` en el CI.
 - **Spec 003 (portafolio, fases y contratos del dominio)** (rama `feature/spec-003-portafolio-fases`, en revisión): portafolio con filtros (`/proyectos`), alta y edición de proyectos por el Superadmin, motor de fases (`MotorFases`: el gerente avanza con la aprobación registrada, retrocede con motivo y cierra; actualización condicional contra cambios simultáneos), entregables por fase automáticos (`EntregablesDeFase::completar()` para las specs 004-009) y manuales, configuración de entregables (`/configuracion/entregables`), indicador del ciclo de vida (`portafolio.partes.progreso-ciclo`), portada con datos reales, contratos del dominio (todos los modelos, factories, enums, interfaz `ServicioIndicadores` y su doble en `tests/Dobles/`), 5 proyectos de demostración y el paso de CI que falla con issues nuevos de SonarQube. Guía para el equipo: `docs/contratos.md`.
+- **Spec 011 (observabilidad)** (rama `feature/spec-011-observabilidad`, en curso):
+  - Métricas Prometheus en `/metrics` con *bearer token*: `RegistroMetricas` sobre APCu y *middleware* global `MedirPeticiones`.
+  - En cada PR: entorno temporal (`docker/efimero/`) con la imagen de producción (`docker/produccion/`), prueba de carga k6, métricas (`observabilidad:metricas-pr`) y captura del panel en el comentario; reglas de alerta probadas con `promtool`.
+  - En cada merge a `main`: GHCR, Render Free con prueba de humo, y panel y alertas en Grafana Cloud (`docker/grafana/sincronizar-cloud.sh`).
+  - Datos de demostración desplegados con `despliegue:demostracion`.
+  - Guía: `docs/despliegue.md`.
 - **Siguiente:** Ola 2 (specs 004-012) en paralelo sobre los contratos de la 003 (ADR 0001). Actualiza esta sección cuando cambie el estado.
 
 ## Comandos habituales
@@ -28,7 +34,11 @@ docker compose exec app npm run build                  # recompila CSS y JS tras
 docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
 docker compose exec app vendor/bin/pint                # corrige el formato
 docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
+docker compose --profile monitoreo up -d               # Prometheus (:9090) y Grafana (:3000) con el panel y las alertas
+docker run --rm --entrypoint promtool -v "$PWD/docker/prometheus:/reglas:ro" prom/prometheus:v3.16.0 test rules /reglas/alertas.test.yml
 ```
+
+El entorno temporal del PR se reproduce en local con `specs/011-observabilidad/quickstart.md` §3. La prueba de carga (`docker/k6/carga.js`) nunca se lanza contra producción.
 
 ## Configuración compartida de Claude Code
 

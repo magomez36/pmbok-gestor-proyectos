@@ -64,7 +64,7 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 | R-6.3 | MongoDB con `mongodb/laravel-mongodb`; modelo de documentos e índices documentados | 001, 003 | cumplido | 001: conexión y página de estado. 003: modelo de documentos con lo que se embebe y lo que se referencia, e índices justificados ([`data-model.md`](../specs/003-portafolio-fases/data-model.md)); índices comprobados ([`IndicesPortafolioTest`](../tests/Feature/Portafolio/IndicesPortafolioTest.php), [`IndicesContratosTest`](../tests/Feature/Portafolio/Contratos/IndicesContratosTest.php), [`RendimientoPortafolioTest`](../tests/Feature/Portafolio/RendimientoPortafolioTest.php)) |
 | R-6.4 | Pest o PHPUnit, unitarios e integración; cobertura ≥ 80 % en lógica de negocio y Policies | 001, todas | en curso | Pest con `--coverage --min=80` en [`composer.json`](../composer.json) (`composer test`) y en [`ci.yml`](../.github/workflows/ci.yml); tests en [`tests/Unit/`](../tests/Unit/) y [`tests/Feature/`](../tests/Feature/). Se cumple cuando las specs con Policies (002 en adelante) mantengan el umbral |
 | R-6.5 | Docker Compose con la aplicación, MongoDB y SonarQube | 001 | cumplido | [`compose.yaml`](../compose.yaml) (SonarQube en el perfil `calidad`); arranque desde un clon limpio en 35 s (spec 001, T059) |
-| R-6.6 | Docker Compose con Prometheus y Grafana | 011 | pendiente | |
+| R-6.6 | Docker Compose con Prometheus y Grafana | 011 | cumplido | 011: perfil `monitoreo` de [`compose.yaml`](../compose.yaml) con el mismo panel y las mismas reglas que el PR y producción; entorno temporal en [`docker/efimero/compose.yaml`](../docker/efimero/compose.yaml) ([`PanelYAlertasTest`](../tests/Feature/Observabilidad/PanelYAlertasTest.php), [quickstart §3](../specs/011-observabilidad/quickstart.md)) |
 
 ## §7. Pipeline de CI/CD
 
@@ -73,10 +73,10 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 | R-7.1 | Build y análisis estático (Pint, Larastan) en cada PR | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) |
 | R-7.2 | Tests con informe de cobertura en cada PR | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) |
 | R-7.3 | SonarQube con cobertura y Quality Gate que bloquea el merge | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) (Quality Gate aprobado) y [PR #5](https://github.com/magomez36/pmbok-gestor-proyectos/pull/5) (Quality Gate fallido, merge bloqueado) |
-| R-7.4 | Monitoreo: entorno efímero, prueba de carga y métricas con Prometheus; panel de Grafana | 011 | pendiente | |
+| R-7.4 | Monitoreo: entorno efímero, prueba de carga y métricas con Prometheus; panel de Grafana | 011 | en curso | 011: pasos 8a-8j del job `calidad` ([`ci.yml`](../.github/workflows/ci.yml)), k6 ([`carga.js`](../docker/k6/carga.js)) y `observabilidad:metricas-pr` ([`MetricasPrCommandTest`](../tests/Feature/Observabilidad/MetricasPrCommandTest.php), [`ConsultaMetricasPrTest`](../tests/Unit/Observabilidad/ConsultaMetricasPrTest.php)); falta la primera ejecución en el PR |
 | R-7.5 | Comentario automático en el PR: tests, cobertura y Quality Gate con enlace | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) (comentario sticky) |
-| R-7.6 | Comentario automático en el PR: métricas de Prometheus y panel de Grafana | 011 | pendiente | |
-| R-7.7 | Al hacer merge a `main`: imagen, despliegue, paneles y alertas en producción | 011 | pendiente | |
+| R-7.6 | Comentario automático en el PR: métricas de Prometheus y panel de Grafana | 011 | en curso | 011: sección "Monitoreo del entorno temporal" del comentario ([`ResumenPrTest`](../tests/Unit/Calidad/ResumenPrTest.php), [`LectorMonitoreoTest`](../tests/Unit/Calidad/LectorMonitoreoTest.php)); falta verlo en el PR |
+| R-7.7 | Al hacer merge a `main`: imagen, despliegue, paneles y alertas en producción | 011 | en curso | 011: jobs `imagen`, `desplegar` y `grafana-cloud` ([`ci.yml`](../.github/workflows/ci.yml), [`docs/despliegue.md`](despliegue.md)); falta el primer despliegue en Render y Grafana Cloud |
 
 ## §8. Criterios de aceptación
 
@@ -97,5 +97,5 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 | R-9.1 | Código fuente con README (instalación, Docker Compose, variables de entorno) | 001, 012 | en curso | |
 | R-9.2 | Diagrama de arquitectura y modelo de datos de MongoDB | 003, 012 | en curso | 003: modelo de datos de MongoDB con su mapa de entidades en Mermaid ([`data-model.md`](../specs/003-portafolio-fases/data-model.md)). Falta el diagrama de arquitectura de la 012 |
 | R-9.3 | Configuración del pipeline y de SonarQube | 001 | cumplido | [PR #4](https://github.com/magomez36/pmbok-gestor-proyectos/pull/4) y [`ci.yml`](../.github/workflows/ci.yml) y [`sonar-project.properties`](../sonar-project.properties) |
-| R-9.4 | Configuración de Prometheus y de los paneles de Grafana | 011 | pendiente | |
+| R-9.4 | Configuración de Prometheus y de los paneles de Grafana | 011 | cumplido | 011: [`docker/prometheus/`](../docker/prometheus/) (configuración, reglas y sus casos de `promtool`) y [`docker/grafana/`](../docker/grafana/) (aprovisionamiento, panel y sincronización con Grafana Cloud) ([`PanelYAlertasTest`](../tests/Feature/Observabilidad/PanelYAlertasTest.php)) |
 | R-9.5 | Usuarios de prueba y guía breve de uso por rol | 012 | pendiente | |
