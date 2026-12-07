@@ -345,6 +345,24 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - `/metrics` contó exactamente 1 501 (1 500 de la carga y 1 anterior) y no contó `/up`.
     - Memoria del contenedor: 64 MiB.
     - El plan B (un hilo) no hace falta.
+  - **Entorno temporal en local (T045, 2026-12-07):**
+    - Arranque con `up --wait`: 37 s (imagen ya construida; construirla sin caché tarda 1 min 48 s).
+    - k6: 64 s, 787 peticiones, 99,2 % de comprobaciones.
+    - `metricas.json` en estado `correcto`: p95 de 58,3 ms, 0,4 % de errores, 11,2 peticiones por segundo y 137,8 MB de memoria máxima.
+    - Captura PNG de 1600 × 1200 en 9 s, con datos.
+    - `/metrics` responde 401 sin token y 200 con él; el objetivo de Prometheus está `up`.
+    - Cambios necesarios respecto al plan:
+      - Prometheus monta la configuración en `/etc/prometheus/config`, porque Docker no puede montar el token dentro de un directorio de solo lectura ya montado.
+      - Grafana 13 exige un `RENDERER_TOKEN` propio, generado como los demás secretos de un solo uso.
+      - k6 necesita `noCookiesReset: true` para conservar la sesión entre iteraciones.
+      - La captura usa `kiosk=1` y termina en `hasta` para que los indicadores muestren la carga.
+      - Los puertos del host se pueden cambiar (`EFIMERO_PUERTO_*`) para convivir con el entorno de desarrollo.
+  - **Sobrecarga del *middleware* (T047, SC-009):**
+    - Imagen de producción frente a una variante sin `MedirPeticiones` (no integrada), con 1 000 peticiones secuenciales a `/estado.json` tras 100 de calentamiento, en dos rondas.
+    - Media con medición: 10,68 y 10,74 ms. Sin medición: 10,40 y 10,55 ms. Diferencia: 0,2-0,3 ms, menos de 5 ms.
+  - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
+    - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
+    - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.
   - **Hallazgo fuera de la spec:** la imagen de **desarrollo** (`docker/app/Dockerfile`, con pcov) se cae por violación de segmento (código 139) con 20-25 peticiones simultáneas, también en `/up` y sin el *middleware* de métricas. Por lo tanto, no lo causa esta spec. No afecta a producción ni al entorno temporal, que usan la imagen de producción sin pcov. Se avisa en el PR para investigarlo aparte (`chore/`).
 - **Justificación:** el principio X: lo que no se ejecute queda marcado como no verificado, con su motivo, y bloquea la integración.
 - **Alternativas descartadas:** probar las alertas solo en Grafana Cloud (no sería repetible ni automático).

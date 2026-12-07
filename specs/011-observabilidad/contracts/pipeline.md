@@ -25,11 +25,11 @@ Los pasos marcados ★ son nuevos. El orden respeta `prompt.md` §7: build y an�
 | 6b ★ | **Reglas de alerta (promtool)** (`id: reglas`) | `!cancelled()` | `docker run --rm --entrypoint promtool -v $PWD/docker/prometheus:/reglas:ro prom/prometheus:<versión> test rules /reglas/alertas.test.yml`; `continue-on-error: true` |
 | 7-7c | SonarQube, lectura del Quality Gate e issues nuevos | (sin cambios) | |
 | 8a ★ | Construir la imagen de producción | PR, instalación y tests correctos | `docker/build-push-action` con `load: true`, `tags: pmbok-app:produccion`, `build-args: APP_COMMIT=${{ github.sha }}`, `cache-from/to: type=gha,scope=produccion`; `timeout-minutes: 6` |
-| 8b ★ | Preparar el entorno temporal | igual | Genera `APP_KEY` (`base64:` + 32 bytes), `METRICAS_TOKEN` y `DEMO_CONTRASENA` con `openssl rand`, los oculta con `::add-mask::` y los escribe en `build/efimero/.env` y `build/efimero/metricas-token` (fuera del repositorio) |
+| 8b ★ | Preparar el entorno temporal | igual | Genera `APP_KEY` (`base64:` + 32 bytes), `METRICAS_TOKEN`, `DEMO_CONTRASENA` y `RENDERER_TOKEN` con `openssl rand`, los oculta con `::add-mask::` y los escribe en `build/efimero/.env` y `build/efimero/metricas-token` (fuera del repositorio); `chmod 777 build/monitoreo` para el resumen de k6 |
 | 8c ★ | Levantar el entorno temporal | igual | `docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env up -d --wait --wait-timeout 240`; `timeout-minutes: 5` |
 | 8d ★ | Prueba de carga (k6) | igual | Guarda `DESDE` y `HASTA` (epoch) en `GITHUB_ENV`; `docker compose … run --rm k6`; resumen en `build/monitoreo/k6-resumen.json`; `timeout-minutes: 3` |
 | 8e ★ | Métricas de Prometheus | igual | `sleep 10` (última lectura) y `php artisan observabilidad:metricas-pr --prometheus=http://127.0.0.1:9090 --desde=$DESDE --hasta=$HASTA --salida=build/monitoreo/metricas.json` |
-| 8f ★ | Captura del panel de Grafana | `always()` dentro del PR si 8c fue correcto | `curl -fsS "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=<ms>&to=<ms>&width=1600&height=1300&kiosk&tz=America%2FGuayaquil" -o build/monitoreo/panel-grafana.png`; `continue-on-error: true` (no hace fallar el monitoreo) |
+| 8f ★ | Captura del panel de Grafana | `always()` dentro del PR si 8c fue correcto | `curl -fsS "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=<(DESDE−30)·1000>&to=<HASTA·1000>&width=1600&height=1200&kiosk=1&tz=America%2FGuayaquil" -o build/monitoreo/panel-grafana.png`; `continue-on-error: true` (no hace fallar el monitoreo) |
 | 8g ★ | Registros del entorno | si falló 8c, 8d u 8e | `docker compose … logs --no-color > build/monitoreo/registros.txt` |
 | 8h ★ | Subir el artefacto (`id: artefacto`) | si existe `build/monitoreo/` | `actions/upload-artifact`, nombre `monitoreo-pr-<n>`, `retention-days: 14`; da `artifact-url` |
 | 8i ★ | Resultado del monitoreo (`id: monitoreo`) | PR | Falla si 8a, 8b, 8c, 8d u 8e fallaron; `skipped` si no se ejecutaron; `continue-on-error: true` |
@@ -47,9 +47,9 @@ Los pasos marcados ★ son nuevos. El orden respeta `prompt.md` §7: build y an�
 |---|---|---|
 | `mongodb` | `mongo:8` | `--replSet rs0 --bind_ip_all`; *healthcheck* que inicia la réplica con `host: mongodb:27017` |
 | `app` | `pmbok-app:produccion` | `APP_KEY`, `APP_URL=http://app:8000`, `DB_HOST=mongodb`, `METRICAS_TOKEN`, `DEMO_HABILITADA=true`, `DEMO_CONTRASENA`, `PORT=8000`; `mem_limit: 512m`; *healthcheck* en `/up`; `127.0.0.1:8080:8000` |
-| `prometheus` | `prom/prometheus:<versión>` | Monta `docker/prometheus/` (configuración y reglas) y el token en `/etc/prometheus/secretos/metricas-token`; `--web.enable-lifecycle` no; `127.0.0.1:9090:9090` |
-| `grafana` | `grafana/grafana:<versión>` | *Provisioning* de `docker/grafana/provisioning/` y panel de `docker/grafana/paneles/`; `GF_AUTH_ANONYMOUS_ENABLED=true` (rol Viewer); `GF_RENDERING_SERVER_URL=http://renderer:8081/render`; `GF_RENDERING_CALLBACK_URL=http://grafana:3000/`; `127.0.0.1:3000:3000` |
-| `renderer` | `grafana/grafana-image-renderer:<versión>` | Solo en la red interna |
+| `prometheus` | `prom/prometheus:<versión>` | Monta `docker/prometheus/` en `/etc/prometheus/config` (configuración y reglas; `--config.file` apunta allí) y el token en `/etc/prometheus/secretos/metricas-token`; `--web.enable-lifecycle` no; `127.0.0.1:9090:9090` |
+| `grafana` | `grafana/grafana:<versión>` | *Provisioning* de `docker/grafana/provisioning/` y panel de `docker/grafana/paneles/`; `GF_AUTH_ANONYMOUS_ENABLED=true` (rol Viewer); `GF_RENDERING_SERVER_URL=http://renderer:8081/render`; `GF_RENDERING_CALLBACK_URL=http://grafana:3000/`; `GF_RENDERING_RENDERER_TOKEN=${RENDERER_TOKEN}`; `127.0.0.1:3000:3000` |
+| `renderer` | `grafana/grafana-image-renderer:<versión>` | Solo en la red interna; `AUTH_TOKEN=${RENDERER_TOKEN}` (Grafana 13 no acepta el token por defecto) |
 | `k6` | `grafana/k6:<versión>` (perfil `carga`) | Monta `docker/k6/`; `BASE_URL=http://app:8000`; `DEMO_CONTRASENA`; `--summary-export=/resultados/k6-resumen.json` |
 
 Ningún servicio usa secretos del repositorio ni de producción. Los PR desde un fork funcionan igual.

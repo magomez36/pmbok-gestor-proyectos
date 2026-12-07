@@ -34,20 +34,34 @@ curl -s http://localhost:8080/metrics | grep pmbok_          # abierta en local 
 
 ```bash
 docker build -f docker/produccion/Dockerfile --build-arg APP_COMMIT=$(git rev-parse HEAD) -t pmbok-app:produccion .
-mkdir -p build/efimero build/monitoreo
-# Genera APP_KEY, METRICAS_TOKEN y DEMO_CONTRASENA como en contracts/pipeline.md (paso 8b) en build/efimero/.env
-docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env up -d --wait
-DESDE=$(date +%s); docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env run --rm k6; HASTA=$(date +%s)
+mkdir -p build/efimero build/monitoreo && chmod 777 build/monitoreo   # k6 escribe su resumen con otro usuario
+# Secretos de un solo uso (nunca los de producción). EFIMERO_PUERTO_APP evita chocar con el 8080 de desarrollo.
+( umask 077; {
+  echo "APP_KEY=base64:$(openssl rand -base64 32)"
+  echo "METRICAS_TOKEN=$(openssl rand -hex 32)"
+  echo "DEMO_CONTRASENA=$(openssl rand -base64 18 | tr -d '/+=')"
+  echo "RENDERER_TOKEN=$(openssl rand -hex 24)"
+  echo "EFIMERO_PUERTO_APP=8091"
+} > build/efimero/.env )
+grep METRICAS_TOKEN build/efimero/.env | cut -d= -f2 | tr -d '\n' > build/efimero/metricas-token && chmod 644 build/efimero/metricas-token
+
+EFIMERO="docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env"
+$EFIMERO up -d --wait --wait-timeout 240
+DESDE=$(date +%s); $EFIMERO --profile carga run --rm k6; HASTA=$(date +%s)
 sleep 10
-docker compose exec app php artisan observabilidad:metricas-pr --prometheus=http://host.docker.internal:9090 --desde=$DESDE --hasta=$HASTA --salida=build/monitoreo/metricas.json
-docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env down -v
+# El comando corre en el contenedor de desarrollo, conectado un momento a la red del entorno temporal.
+docker network connect pmbok-efimero_default pmbok-app-1
+docker compose exec app php artisan observabilidad:metricas-pr --prometheus=http://prometheus:9090 --desde=$DESDE --hasta=$HASTA --salida=build/monitoreo/metricas.json
+docker network disconnect pmbok-efimero_default pmbok-app-1
+curl -s -o build/monitoreo/panel-grafana.png "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=$(( (DESDE-30)*1000 ))&to=$(( HASTA*1000 ))&width=1600&height=1200&kiosk=1&tz=America%2FGuayaquil"
+$EFIMERO down -v
 ```
 
 Se espera:
 
 - Las comprobaciones de k6 superan el 95 %.
 - `metricas.json` tiene `estado: correcto`, con p95 < 1 000 ms, errores < 1 % y memoria < 512 MB.
-- `curl http://127.0.0.1:8080/metrics` sin token devuelve 401; con `-H "Authorization: Bearer <token>"`, 200.
+- `curl http://127.0.0.1:8091/metrics` sin token devuelve 401; con `-H "Authorization: Bearer <token>"`, 200.
 - La imagen no tiene `composer`, `node` ni `pcov`, y corre como no root: `docker run --rm --entrypoint sh pmbok-app:produccion -c 'id -u; which composer node; php -m | grep -i pcov'`.
 
 ## 4. Pipeline del PR (historia 1)

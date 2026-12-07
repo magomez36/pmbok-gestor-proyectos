@@ -143,7 +143,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T030 [P] [US1] Respuestas de Prometheus de prueba en tests/Fixtures/Observabilidad/ (`prometheus-vector.json`, `prometheus-vacio.json`, `prometheus-nan.json` y `prometheus-error.json`) y tests unitarios en tests/Unit/Observabilidad/ConsultaMetricasPrTest.php con `Http::fake`. Cubren:
+- [X] T030 [P] [US1] Respuestas de Prometheus de prueba en tests/Fixtures/Observabilidad/ (`prometheus-vector.json`, `prometheus-vacio.json`, `prometheus-nan.json` y `prometheus-error.json`) y tests unitarios en tests/Unit/Observabilidad/ConsultaMetricasPrTest.php con `Http::fake`. Cubren:
   - Las cinco consultas de contracts/comandos.md con la ventana `V = hasta − desde + 10`.
   - Conversión a ms, % y MB con redondeo a 1 decimal.
   - Sin series 5xx → 0 % gracias a `or vector(0)`.
@@ -152,22 +152,22 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - 0 peticiones → `sin_datos`.
 
   Todo según data-model.md §2 (`estado`, `motivo`, `metricas.*.valor`, `metricas.*.resultado`) y research D-01 y D-14.
-- [ ] T031 [P] [US1] Tests en tests/Feature/Observabilidad/MetricasPrCommandTest.php: escribe el JSON de data-model.md §2 (`version`, `estado`, `ventana`, `peticiones`, `metricas`); sale con 0, 1 o 2 según contracts/comandos.md; faltan opciones → 2
-- [ ] T032 [P] [US1] Tests unitarios en tests/Unit/Calidad/LectorMonitoreoTest.php: lee el JSON de data-model.md §2; un archivo ausente o mal formado devuelve `null`
-- [ ] T033 [P] [US1] Ampliar tests/Unit/Calidad/ResumenPrTest.php con el formato de contracts/comandos.md → "calidad:resumen-pr":
+- [X] T031 [P] [US1] Tests en tests/Feature/Observabilidad/MetricasPrCommandTest.php: escribe el JSON de data-model.md §2 (`version`, `estado`, `ventana`, `peticiones`, `metricas`); sale con 0, 1 o 2 según contracts/comandos.md; faltan opciones → 2
+- [X] T032 [P] [US1] Tests unitarios en tests/Unit/Calidad/LectorMonitoreoTest.php: lee el JSON de data-model.md §2; un archivo ausente o mal formado devuelve `null`
+- [X] T033 [P] [US1] Ampliar tests/Unit/Calidad/ResumenPrTest.php con el formato de contracts/comandos.md → "calidad:resumen-pr":
   - Fila "Monitoreo (Prometheus y Grafana)" con sus cuatro estados.
   - Sección "Monitoreo del entorno temporal" con la tabla, el formato numérico, "ℹ️ Informativa", "❌ Fuera" y "⚪ No disponible".
   - Línea con el número de peticiones, la duración y los enlaces; "Captura del panel no disponible" sin enlace.
   - Mensaje sin JSON y línea de `motivo`.
   - Los textos existentes no cambian.
-- [ ] T034 [P] [US1] Ampliar tests/Feature/Calidad/ResumenPrCommandTest.php: las opciones `--monitoreo`, `--paso-monitoreo`, `--enlace-captura` y `--enlace-ejecucion` llegan al comentario
-- [ ] T035 [P] [US1] Tests de coherencia del panel en tests/Feature/Observabilidad/PanelYAlertasTest.php: docker/grafana/paneles/pmbok-aplicacion.json es JSON válido; `uid = pmbok-aplicacion`; existe la variable `datasource`; ningún `datasource.uid` es distinto de `${datasource}`; cada `pmbok_…` del panel existe en `RegistroMetricas::SERIES` o es una de sus derivadas `_bucket`, `_sum` o `_count` (contracts/panel-y-alertas.md; FR-024)
+- [X] T034 [P] [US1] Ampliar tests/Feature/Calidad/ResumenPrCommandTest.php: las opciones `--monitoreo`, `--paso-monitoreo`, `--enlace-captura` y `--enlace-ejecucion` llegan al comentario
+- [X] T035 [P] [US1] Tests de coherencia del panel en tests/Feature/Observabilidad/PanelYAlertasTest.php: docker/grafana/paneles/pmbok-aplicacion.json es JSON válido; `uid = pmbok-aplicacion`; existe la variable `datasource`; ningún `datasource.uid` es distinto de `${datasource}`; cada `pmbok_…` del panel existe en `RegistroMetricas::SERIES` o es una de sus derivadas `_bucket`, `_sum` o `_count` (contracts/panel-y-alertas.md; FR-024)
 
 ### Implementación
 
-- [ ] T036 [US1] Crear app/Services/Observabilidad/ConsultaPrometheus.php (cliente HTTP de Laravel con tiempo máximo de 10 s), app/Services/Observabilidad/ConsultaMetricasPr.php y los objetos de valor app/Services/Observabilidad/MetricasPr.php y app/Services/Observabilidad/MetricaPr.php (data-model.md §2; research D-14)
-- [ ] T037 [US1] Crear app/Console/Commands/Observabilidad/MetricasPrCommand.php (`observabilidad:metricas-pr`, delgado) (contracts/comandos.md)
-- [ ] T038 [US1] Crear app/Services/Calidad/LectorMonitoreo.php y ampliar app/Services/Calidad/ResultadoPipeline.php, app/Services/Calidad/ResumenPr.php (paso `monitoreo` y sección nueva) y app/Console/Commands/Calidad/ResumenPrCommand.php con las opciones nuevas (research D-16)
+- [X] T036 [US1] Crear app/Services/Observabilidad/ConsultaPrometheus.php (cliente HTTP de Laravel con tiempo máximo de 10 s), app/Services/Observabilidad/ConsultaMetricasPr.php y los objetos de valor app/Services/Observabilidad/MetricasPr.php y app/Services/Observabilidad/MetricaPr.php (data-model.md §2; research D-14)
+- [X] T037 [US1] Crear app/Console/Commands/Observabilidad/MetricasPrCommand.php (`observabilidad:metricas-pr`, delgado) (contracts/comandos.md)
+- [X] T038 [US1] Crear app/Services/Calidad/LectorMonitoreo.php y ampliar app/Services/Calidad/ResultadoPipeline.php, app/Services/Calidad/ResumenPr.php (paso `monitoreo` y sección nueva) y app/Console/Commands/Calidad/ResumenPrCommand.php con las opciones nuevas (research D-16)
 - [X] T039 [US1] Crear la imagen de producción (research D-19 y D-20):
   - docker/produccion/Dockerfile: etapas `base`, `dependencias`, `assets` y `final`; carpetas explícitas; usuario `app` (UID 10001); `ARG APP_COMMIT`; `ENV` no secretas de D-19.
   - docker/produccion/Caddyfile: `num_threads {$FRANKENPHP_HILOS}` y HTTP en `{$SERVER_NAME}`.
@@ -180,11 +180,11 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - `id -u` ≠ 0; `composer`, `node` y `pcov` no existen; `php -m` incluye `apcu`, `mongodb` y `Zend OPcache`.
   - Con la MongoDB de compose y `APP_ENV=production`, arranca, migra, ejecuta `route:cache` sin errores, `/up` responde 200 y `/estado.json` muestra el commit.
   - Anotar el resultado aquí (D-33). Si `route:cache` falla, registrar la causa y la solución en research.md
-- [ ] T041 [P] [US1] Crear docker/prometheus/prometheus.yml: *job* `pmbok-app`, `app:8000/metrics` cada 5 s, `authorization.credentials_file: /etc/prometheus/secretos/metricas-token`, sin `rule_files` todavía (contracts/pipeline.md)
-- [ ] T042 [P] [US1] Crear docker/grafana/provisioning/datasources/prometheus.yaml (uid `prometheus`, `http://prometheus:9090`, por defecto), docker/grafana/provisioning/dashboards/pmbok.yaml (carpeta "PMBOK") y docker/grafana/paneles/pmbok-aplicacion.json con los 9 paneles y la variable `datasource` de contracts/panel-y-alertas.md (research D-17)
-- [ ] T043 [P] [US1] Crear docker/k6/carga.js con los escenarios `publico`, `pmo` y `gerente`, el inicio de sesión con `_token`, el detalle tomado del listado, las comprobaciones y el umbral `checks: rate>0.95` (contracts/pipeline.md → "Prueba de carga"; research D-13). El guion **se niega a ejecutarse** (aborta en `setup()` con un mensaje claro) si `BASE_URL` apunta a un host que no sea `app`, `localhost` o `127.0.0.1`, y en particular a `*.onrender.com` (FR-029)
-- [ ] T044 [US1] Crear docker/efimero/compose.yaml con `mongodb`, `app` (512 MB), `prometheus`, `grafana`, `renderer` y `k6` (perfil `carga`), con las variables y puertos de contracts/pipeline.md → "Entorno temporal" (research D-12)
-- [ ] T045 [US1] Verificar el entorno temporal en local siguiendo quickstart.md §3:
+- [X] T041 [P] [US1] Crear docker/prometheus/prometheus.yml: *job* `pmbok-app`, `app:8000/metrics` cada 5 s, `authorization.credentials_file: /etc/prometheus/secretos/metricas-token`, sin `rule_files` todavía (contracts/pipeline.md)
+- [X] T042 [P] [US1] Crear docker/grafana/provisioning/datasources/prometheus.yaml (uid `prometheus`, `http://prometheus:9090`, por defecto), docker/grafana/provisioning/dashboards/pmbok.yaml (carpeta "PMBOK") y docker/grafana/paneles/pmbok-aplicacion.json con los 9 paneles y la variable `datasource` de contracts/panel-y-alertas.md (research D-17)
+- [X] T043 [P] [US1] Crear docker/k6/carga.js con los escenarios `publico`, `pmo` y `gerente`, el inicio de sesión con `_token`, el detalle tomado del listado, las comprobaciones y el umbral `checks: rate>0.95` (contracts/pipeline.md → "Prueba de carga"; research D-13). El guion **se niega a ejecutarse** (aborta en `setup()` con un mensaje claro) si `BASE_URL` apunta a un host que no sea `app`, `localhost` o `127.0.0.1`, y en particular a `*.onrender.com` (FR-029)
+- [X] T044 [US1] Crear docker/efimero/compose.yaml con `mongodb`, `app` (512 MB), `prometheus`, `grafana`, `renderer` y `k6` (perfil `carga`), con las variables y puertos de contracts/pipeline.md → "Entorno temporal" (research D-12)
+- [X] T045 [US1] Verificar el entorno temporal en local siguiendo quickstart.md §3:
   - `up --wait` termina.
   - Las comprobaciones de k6 superan el 95 %.
   - `metricas.json` tiene `estado: correcto`.
@@ -192,7 +192,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - El PNG del *renderer* muestra datos de la prueba.
   - Medir el tiempo de cada fase. Anotar aquí los valores y ajustar quickstart.md §3 si un comando necesita cambios
 - [ ] T046 [US1] Ampliar .github/workflows/ci.yml con los pasos 8a-8j de contracts/pipeline.md: concurrencia `cancel-in-progress` solo en PR, `timeout-minutes: 25`, las opciones nuevas de `calidad:resumen-pr` y `Monitoreo` en "Resultado final". Las acciones de terceros van fijadas por SHA (T002)
-- [ ] T047 [US1] Verificación de la sobrecarga (SC-009): en el entorno temporal, 1 000 peticiones a `/estado.json` con y sin `MedirPeticiones` (una imagen construida sin el *middleware* solo para la medida, que no se integra). La diferencia media debe ser menor de 5 ms. Anotar aquí los valores
+- [X] T047 [US1] Verificación de la sobrecarga (SC-009): en el entorno temporal, 1 000 peticiones a `/estado.json` con y sin `MedirPeticiones` (una imagen construida sin el *middleware* solo para la medida, que no se integra). La diferencia media debe ser menor de 5 ms. Anotar aquí los valores
 - [ ] T048 [US1] Punto de control: T030-T035 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/ y en el código nuevo de app/Services/Calidad/
 
 ---
