@@ -60,7 +60,7 @@ Según el enfoque, el gerente descompone el alcance: en un proyecto **predictivo
 **Escenarios de aceptación**:
 
 1. **Dado** un proyecto con enfoque elegido, **cuando** el gerente crea el primer elemento del alcance, **entonces** el elemento queda guardado, el entregable "Alcance desglosado (EDT/WBS o backlog)" queda completo y ambas cosas quedan en la bitácora en la misma operación.
-2. **Dado** un proyecto predictivo, **cuando** el gerente abre el alcance, **entonces** ve la EDT como un árbol con la jerarquía de cada elemento (código, nombre, tipo y nivel), en el orden de sus códigos; en un proyecto ágil ve el backlog con las épicas y sus historias por prioridad y la suma de puntos.
+2. **Dado** un proyecto predictivo, **cuando** el gerente abre el alcance, **entonces** ve la EDT como un árbol con la jerarquía de cada elemento (código, nombre, tipo y nivel), con los hermanos en su orden; en un proyecto ágil ve el backlog con las épicas y sus historias por prioridad y la suma de puntos de cada épica.
 3. **Dado** el formulario de un elemento, **cuando** el gerente repite un código del proyecto, elige un tipo que no corresponde al enfoque, cuelga el elemento de un paquete de trabajo o de una historia (que no tienen hijos), supera los 4 niveles o elige como padre al propio elemento o a uno de sus descendientes, **entonces** el formulario muestra el error junto al campo.
 4. **Dado** un elemento con hijos, actividades del cronograma o asignaciones RACI, **cuando** el gerente intenta eliminarlo, **entonces** el sistema no lo permite y explica qué lo impide; un elemento sin referencias se elimina tras confirmarlo y, si era el último, el entregable del alcance se reabre.
 5. **Dado** un proyecto sin enfoque, **cuando** el gerente abre el alcance, **entonces** ve un estado vacío que le pide elegir antes el enfoque.
@@ -250,7 +250,7 @@ Un gerente solo ve y gestiona la planificación de sus proyectos; para él, la d
 
 - **FR-007**: El gerente MUST poder crear, editar y eliminar elementos del alcance: tipo, código (obligatorio, único en el proyecto, máximo 20 caracteres, letras, números, puntos y guiones), nombre (obligatorio, máximo 150), descripción (opcional, máximo 2000), elemento padre (opcional, del mismo proyecto), orden (entero positivo; la prioridad en el backlog), estimación en puntos (opcional, solo en historias, entero de 1 a 100) y criterios de aceptación (opcionales, hasta 20, cada uno de máximo 500 caracteres).
 - **FR-008**: Los tipos permitidos MUST depender del enfoque: Entregable y Paquete de trabajo en el predictivo; Épica e Historia de usuario en el ágil; los cuatro en el híbrido. Los paquetes de trabajo y las historias MUST NOT tener hijos. El árbol MUST tener como máximo 4 niveles y MUST NOT contener ciclos. El nivel MUST calcularse a partir del padre.
-- **FR-009**: La pantalla del alcance MUST mostrar la EDT como un árbol jerárquico accesible (código, nombre, tipo, nivel y criterios) en un proyecto predictivo o híbrido, y el backlog por prioridad con la suma de puntos de cada épica en un proyecto ágil.
+- **FR-009**: La pantalla del alcance MUST mostrar el alcance como un árbol jerárquico accesible (código, nombre, tipo y nivel; cada hermano en su orden, que en el backlog es la prioridad) y, en las épicas, la suma de puntos de sus historias.
 - **FR-010**: MUST NOT poder eliminarse un elemento que tiene hijos, actividades del cronograma, asignaciones RACI, tareas o entregables de la ejecución; el sistema MUST explicar el motivo.
 
 **Cronograma**
@@ -274,7 +274,7 @@ Un gerente solo ve y gestiona la planificación de sus proyectos; para él, la d
 **Riesgos**
 
 - **FR-020**: El gerente MUST poder registrar, editar y eliminar riesgos: descripción (obligatoria, máximo 1000), tipo (obligatorio, del catálogo de tipos de riesgo activos), probabilidad (entero de 1 a 5), impacto (entero de 1 a 5), estrategia (Evitar, Mitigar, Transferir, Escalar o Aceptar para amenazas; Explotar, Mejorar, Compartir, Escalar o Aceptar para oportunidades), plan de respuesta (obligatorio, máximo 2000), responsable (obligatorio, miembro del equipo del proyecto) y disparadores (opcionales, hasta 10, de máximo 500 caracteres cada uno).
-- **FR-021**: El sistema MUST asignar a cada riesgo un código único en el proyecto (R-01, R-02…, sin reutilizar los de riesgos eliminados), MUST calcular su severidad como probabilidad × impacto y su nivel: **alta** de 15 a 25, **media** de 8 a 14 y **baja** de 1 a 7. Un riesgo nuevo queda en estado Identificado; el estado y el seguimiento son de la spec 008.
+- **FR-021**: El sistema MUST asignar a cada riesgo un código único en el proyecto (R-01, R-02…: el siguiente al mayor que existe), MUST calcular su severidad como probabilidad × impacto y su nivel: **alta** de 15 a 25, **media** de 8 a 14 y **baja** de 1 a 7. Un riesgo nuevo queda en estado Identificado; el estado y el seguimiento son de la spec 008.
 - **FR-022**: El registro MUST listar los riesgos de mayor a menor severidad, con su nivel en texto, y el número de riesgos de cada nivel. MUST NOT poder eliminarse un riesgo con seguimiento registrado.
 
 **Comunicaciones**
