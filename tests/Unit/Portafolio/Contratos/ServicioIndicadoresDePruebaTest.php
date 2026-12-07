@@ -5,9 +5,9 @@ use App\Contracts\Indicadores\KpisProyecto;
 use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Contracts\Indicadores\ValorGanado;
 use App\Models\Proyecto;
+use App\Services\Control\Indicadores\CalculadoraIndicadores;
 use App\Services\Portafolio\Fases\CatalogoInicial;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Container\BindingResolutionException;
 use Tests\Dobles\Indicadores\CasosConocidos;
 use Tests\Dobles\Indicadores\ServicioIndicadoresDePrueba;
 
@@ -109,6 +109,6 @@ it('agrega el portafolio sumando BAC, AC y EV y recalculando los índices', func
         ->and($doble->llamadas()[0]['proyectoId'])->toBeNull();
 });
 
-it('no tiene implementación registrada en la 003: la registra la spec 008', function () {
-    app(ServicioIndicadores::class);
-})->throws(BindingResolutionException::class);
+it('tiene registrada la implementación de la spec 008', function () {
+    expect(app(ServicioIndicadores::class))->toBeInstanceOf(CalculadoraIndicadores::class);
+});

@@ -32,7 +32,7 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 | R-3.3 | Inicio: acta de constitución, registro de interesados (poder/interés), aprobación del sponsor | 004 | pendiente | |
 | R-3.4 | Planificación: enfoque, alcance y EDT/backlog, cronograma Gantt, presupuesto y línea base, RACI, riesgos, comunicaciones, calidad y aceptación | 006 | pendiente | |
 | R-3.5 | Ejecución: tareas en Kanban, horas y costos reales, incidentes, entregables con aceptación del cliente | 007 | pendiente | |
-| R-3.6 | Seguimiento y control: valor ganado, semáforos, solicitudes de cambio que actualizan la línea base, riesgos y lecciones en curso | 008 | pendiente | |
+| R-3.6 | Seguimiento y control: valor ganado, semáforos, solicitudes de cambio que actualizan la línea base, riesgos y lecciones en curso | 008 | cumplido | 008: valor ganado con fecha de corte, semáforos y mediciones guardadas ([`CalculoValorGanadoTest`](../tests/Unit/Control/CalculoValorGanadoTest.php), [`SemaforoIndicadorTest`](../tests/Unit/Control/SemaforoIndicadorTest.php), [`ValorGanadoTest`](../tests/Feature/Control/ValorGanadoTest.php)), solicitudes de cambio que crean versiones de las líneas base ([`CambiosServiceTest`](../tests/Feature/Control/CambiosServiceTest.php), [`CambiosHttpTest`](../tests/Feature/Control/CambiosHttpTest.php), [`LineasBaseTest`](../tests/Feature/Control/LineasBaseTest.php)), riesgos y lecciones ([`RiesgosTest`](../tests/Feature/Control/RiesgosTest.php), [`LeccionesTest`](../tests/Feature/Control/LeccionesTest.php)) |
 | R-3.7 | Cierre: aceptación formal, informe final frente a la línea base, lecciones aprendidas, archivo en solo lectura | 009 | pendiente | |
 
 ## §4. Cuadros de mando integrales
@@ -84,8 +84,8 @@ Relaciona cada requisito de [`prompt.md`](../prompt.md) (§2 a §9) con la spec 
 |---|---|---|---|---|
 | R-8.1 | Un gerente no puede ver ni modificar proyectos no asignados (con tests) | 002, 003 | cumplido | 002: la regla responde 404 al gerente con un proyecto ajeno y lo registra ([`PoliticaDeProyectoTest`](../tests/Feature/Acceso/Proyectos/PoliticaDeProyectoTest.php)). 003: probado sobre el modelo `Proyecto` real en cada ruta del área ([`AislamientoProyectosTest`](../tests/Feature/Portafolio/AislamientoProyectosTest.php), [`ListadoProyectosTest`](../tests/Feature/Portafolio/ListadoProyectosTest.php)) |
 | R-8.2 | No se avanza de fase sin entregables obligatorios y aprobación registrada | 003 | cumplido | 003: [`MotorFasesTest`](../tests/Feature/Portafolio/Fases/MotorFasesTest.php), [`FasesHttpTest`](../tests/Feature/Portafolio/FasesHttpTest.php), [`EstadoFaseTest`](../tests/Feature/Portafolio/Fases/EstadoFaseTest.php) |
-| R-8.3 | Los cambios aprobados actualizan la línea base y quedan en la auditoría | 008 | pendiente | |
-| R-8.4 | Los CMI calculan bien los KPIs de §4, con tests sobre el cálculo de EVM | 008, 010 | pendiente | |
+| R-8.3 | Los cambios aprobados actualizan la línea base y quedan en la auditoría | 008 | cumplido | 008: la aprobación crea la versión nueva, conserva la anterior y registra la decisión y cada versión en la bitácora, en una transacción ([`CambiosServiceTest`](../tests/Feature/Control/CambiosServiceTest.php)) |
+| R-8.4 | Los CMI calculan bien los KPIs de §4, con tests sobre el cálculo de EVM | 008, 010 | en curso | 008: cálculo del valor ganado y de los 14 KPIs con casos conocidos ([`CalculoValorGanadoTest`](../tests/Unit/Control/CalculoValorGanadoTest.php), [`CalculadoraIndicadoresTest`](../tests/Feature/Control/CalculadoraIndicadoresTest.php)). Falta mostrarlos en el CMI completo (010) |
 | R-8.5 | Cada PR muestra el comentario de §7.5 y el Quality Gate bloquea el merge si falla | 001, 011 | en curso | |
 | R-8.6 | La aplicación pasa una revisión WCAG 2.2 AA | 012 | pendiente | |
 | R-8.7 | Datos de demostración: 1 superadmin, 3 gerentes y 5 proyectos en distintas fases y salud | 012 | pendiente | |
