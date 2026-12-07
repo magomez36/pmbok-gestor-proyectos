@@ -259,8 +259,8 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 **Prueba independiente**: quickstart.md §2.
 
-- [ ] T062 [US6] Añadir `prometheus` y `grafana` al perfil `monitoreo` de compose.yaml, con los mismos archivos de docker/prometheus/ y docker/grafana/, un archivo de token local no secreto, Grafana con acceso anónimo de lectura y puertos en 127.0.0.1 (research D-28)
-- [ ] T063 [US6] Verificar quickstart.md §2:
+- [X] T062 [US6] Añadir `prometheus` y `grafana` al perfil `monitoreo` de compose.yaml, con los mismos archivos de docker/prometheus/ y docker/grafana/, un archivo de token local no secreto, Grafana con acceso anónimo de lectura y puertos en 127.0.0.1 (research D-28)
+- [X] T063 [US6] Verificar quickstart.md §2:
   - Las peticiones aparecen en el panel local en menos de un minuto (SC-008).
   - Las direcciones inexistentes quedan agrupadas en `sin_ruta`.
   - `docker compose up -d` sin el perfil no arranca Prometheus ni Grafana.

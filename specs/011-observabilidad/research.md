@@ -366,6 +366,10 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - La API de conversión usa `X-Grafana-Alerting-Folder-UID` como carpeta **padre** y el espacio de nombres de la ruta como subcarpeta, así que las reglas van a "PMBOK / Alertas".
     - Las reglas importadas quedan con "sin datos" y "error" en OK, así que no notifican sin tráfico.
     - Falta comprobarlo en Grafana Cloud (T061).
+  - **Monitoreo local (T063, 2026-12-07):** con `docker compose --profile monitoreo up -d`:
+    - Las peticiones aparecen en Prometheus a los 3 s; las 5 direcciones inexistentes cuentan en una sola serie `sin_ruta`.
+    - Las dos reglas están cargadas y el panel `pmbok-aplicacion` existe en el Grafana local.
+    - Sin el perfil, `docker compose up -d` solo levanta `app`, `mongodb` y `mailpit`.
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.
