@@ -191,7 +191,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - `/metrics` sin token → 401.
   - El PNG del *renderer* muestra datos de la prueba.
   - Medir el tiempo de cada fase. Anotar aquí los valores y ajustar quickstart.md §3 si un comando necesita cambios
-- [ ] T046 [US1] Ampliar .github/workflows/ci.yml con los pasos 8a-8j de contracts/pipeline.md: concurrencia `cancel-in-progress` solo en PR, `timeout-minutes: 25`, las opciones nuevas de `calidad:resumen-pr` y `Monitoreo` en "Resultado final". Las acciones de terceros van fijadas por SHA (T002)
+- [X] T046 [US1] Ampliar .github/workflows/ci.yml con los pasos 8a-8j de contracts/pipeline.md: concurrencia `cancel-in-progress` solo en PR, `timeout-minutes: 25`, las opciones nuevas de `calidad:resumen-pr` y `Monitoreo` en "Resultado final". Las acciones de terceros van fijadas por SHA (T002)
 - [X] T047 [US1] Verificación de la sobrecarga (SC-009): en el entorno temporal, 1 000 peticiones a `/estado.json` con y sin `MedirPeticiones` (una imagen construida sin el *middleware* solo para la medida, que no se integra). La diferencia media debe ser menor de 5 ms. Anotar aquí los valores
 - [ ] T048 [US1] Punto de control: T030-T035 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/ y en el código nuevo de app/Services/Calidad/
 
@@ -203,7 +203,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 **Prueba independiente**: una ejecución del disparador temporal de la rama termina con los jobs `imagen` y `desplegar` en verde y con producción en el commit.
 
-- [ ] T049 [US3] Añadir a .github/workflows/ci.yml los jobs `imagen` y `desplegar`, según contracts/pipeline.md → "Jobs de despliegue":
+- [X] T049 [US3] Añadir a .github/workflows/ci.yml los jobs `imagen` y `desplegar`, según contracts/pipeline.md → "Jobs de despliegue":
   - Permisos mínimos; entorno `produccion`; concurrencia `despliegue-produccion` sin cancelación (FR-021).
   - `imgURL` codificado (FR-018).
   - Prueba de humo de 60 intentos sobre `estado` y `commit` (FR-019).
@@ -235,14 +235,14 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T055 [P] [US4] Crear docker/prometheus/alertas.test.yml con los seis casos de contracts/panel-y-alertas.md → "Casos de prueba". Ejecutarlo con `promtool` y comprobar que **falla** porque aún no existen las reglas (FR-026, SC-004)
-- [ ] T056 [P] [US4] Ampliar tests/Feature/Observabilidad/PanelYAlertasTest.php: cada `pmbok_…` de docker/prometheus/alertas.yml existe en `RegistroMetricas::SERIES` o en sus derivadas, y las reglas `PmbokTasaErroresAlta` y `PmbokLatenciaP95Alta` están definidas
+- [X] T055 [P] [US4] Crear docker/prometheus/alertas.test.yml con los seis casos de contracts/panel-y-alertas.md → "Casos de prueba". Ejecutarlo con `promtool` y comprobar que **falla** porque aún no existen las reglas (FR-026, SC-004)
+- [X] T056 [P] [US4] Ampliar tests/Feature/Observabilidad/PanelYAlertasTest.php: cada `pmbok_…` de docker/prometheus/alertas.yml existe en `RegistroMetricas::SERIES` o en sus derivadas, y las reglas `PmbokTasaErroresAlta` y `PmbokLatenciaP95Alta` están definidas
 
 ### Implementación
 
-- [ ] T057 [US4] Crear docker/prometheus/alertas.yml con el grupo `pmbok-produccion` de contracts/panel-y-alertas.md (data-model.md §5; research D-02 y D-18) y añadir `rule_files` a docker/prometheus/prometheus.yml. T055 pasa a verde
-- [ ] T058 [US4] Añadir a .github/workflows/ci.yml el paso 6b "Reglas de alerta (promtool)" (`id: reglas`). Llevar `--paso-reglas` a `calidad:resumen-pr` (fila "Reglas de alerta (promtool)" en app/Services/Calidad/ResumenPr.php, con su test en tests/Unit/Calidad/ResumenPrTest.php escrito antes) y añadir `Reglas` a "Resultado final"
-- [ ] T059 [US4] Crear docker/grafana/sincronizar-cloud.sh (pasos 1-5 de contracts/panel-y-alertas.md → "Sincronización con Grafana Cloud"; nunca imprime el token) y el job `grafana-cloud` en .github/workflows/ci.yml (contracts/pipeline.md)
+- [X] T057 [US4] Crear docker/prometheus/alertas.yml con el grupo `pmbok-produccion` de contracts/panel-y-alertas.md (data-model.md §5; research D-02 y D-18) y añadir `rule_files` a docker/prometheus/prometheus.yml. T055 pasa a verde
+- [X] T058 [US4] Añadir a .github/workflows/ci.yml el paso 6b "Reglas de alerta (promtool)" (`id: reglas`). Llevar `--paso-reglas` a `calidad:resumen-pr` (fila "Reglas de alerta (promtool)" en app/Services/Calidad/ResumenPr.php, con su test en tests/Unit/Calidad/ResumenPrTest.php escrito antes) y añadir `Reglas` a "Resultado final"
+- [X] T059 [US4] Crear docker/grafana/sincronizar-cloud.sh (pasos 1-5 de contracts/panel-y-alertas.md → "Sincronización con Grafana Cloud"; nunca imprime el token) y el job `grafana-cloud` en .github/workflows/ci.yml (contracts/pipeline.md)
 - [ ] T060 [US4] **(Manuel)** En Grafana Cloud: crear la cuenta de servicio y su token, configurar el punto de contacto de correo y crear el *scrape job* Metrics Endpoint `pmbok-render` (pasos 7 a 9 del punto de control 1)
 - [ ] T061 [US4] Verificar Grafana Cloud según quickstart.md §6:
   - El job `grafana-cloud` en verde y su repetición sin cambios (idempotencia).

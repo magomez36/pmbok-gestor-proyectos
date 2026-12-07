@@ -360,6 +360,12 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
   - **Sobrecarga del *middleware* (T047, SC-009):**
     - Imagen de producción frente a una variante sin `MedirPeticiones` (no integrada), con 1 000 peticiones secuenciales a `/estado.json` tras 100 de calentamiento, en dos rondas.
     - Media con medición: 10,68 y 10,74 ms. Sin medición: 10,40 y 10,55 ms. Diferencia: 0,2-0,3 ms, menos de 5 ms.
+  - **Reglas y sincronización (T055-T059, 2026-12-07):**
+    - `promtool test rules` (Prometheus v3.16.0) supera los seis casos.
+    - `sincronizar-cloud.sh`, ejecutado dos veces contra un Grafana 13.3.2 local con una cuenta de servicio Editor, crea la carpeta, el panel y las dos reglas, y la segunda ejecución no duplica nada.
+    - La API de conversión usa `X-Grafana-Alerting-Folder-UID` como carpeta **padre** y el espacio de nombres de la ruta como subcarpeta, así que las reglas van a "PMBOK / Alertas".
+    - Las reglas importadas quedan con "sin datos" y "error" en OK, así que no notifican sin tráfico.
+    - Falta comprobarlo en Grafana Cloud (T061).
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.
