@@ -95,3 +95,41 @@ Decisiones de la spec 004. Modo autónomo autorizado por Valentina: en cada duda
 ### D-17. Validación y textos
 - **Decisión:** Form Requests en `app/Http/Requests/Inicio/` con `attributes()` en español; mensajes estándar de `lang/es/` (de la 002, sin cambiarlos). Si hace falta un mensaje propio, va en `messages()` del Form Request, no en `lang/`.
 - **Justificación:** propiedad de archivos (`lang/es/` es de la 002; solo se pueden añadir claves y no hace falta).
+
+## Verificación automática de accesibilidad (T044, 07/12/2026)
+
+Parte automática de la T044, hecha por el agente. El recorrido con el teclado y el lector de pantalla en la matriz, los accesos del detalle y el formulario del acta lo hace una persona (ver la descripción del PR).
+
+**Cómo se hizo:**
+
+- axe-core 4.14.1 con Playwright 1.65.2 (Chromium de la imagen `mcr.microsoft.com/playwright:v1.65.2-noble`, en la red de Docker Compose, sin añadir dependencias al proyecto) contra la app local con los datos de demostración.
+- Reglas de WCAG 2.0, 2.1 y 2.2 A y AA (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`).
+- 8 combinaciones por pantalla: modo claro y oscuro (emulando `prefers-color-scheme`; fondo `rgb(248, 250, 252)` y `rgb(11, 17, 32)`), 1440 y 768 px de ancho, y con y sin `prefers-reduced-motion: reduce`. En total, 104 análisis.
+- Zoom al 200 %: ventana de la mitad de píxeles CSS (720 y 384 px) y comparación de `scrollWidth` con `clientWidth` del documento.
+- PRY-001 solo se abrió con GET y no cambió (acta en borrador, 4 interesados, sin entradas en la bitácora). Lo que necesitaba datos se hizo en PRY-900, creado para la prueba: el acta quedó aprobada y sin interesados.
+- Las pantallas con errores se prepararon enviando el formulario sin la validación del navegador. Se comprobó que hubiera campos con `aria-invalid="true"`.
+
+**Resultado por pantalla:**
+
+| # | Pantalla | Violaciones de axe (8 combinaciones) | A revisar (`color-contrast`) | Scroll horizontal al 200 % (1440 / 768 px) |
+|---|---|---|---|---|
+| 1 | Detalle del proyecto con "Accesos del proyecto" (PRY-001) | 0 | 4 | no / **sí (524 px en 384)**, ver abajo |
+| 2 | Acta sin redactar (PRY-900) | 0 | 1 | no / no |
+| 3 | Formulario del acta con errores (PRY-900) | 0 | 12 | no / no |
+| 4 | Ficha del acta (PRY-001) | 0 | 1 | no / no |
+| 5 | Edición del acta (PRY-001) | 0 | 1 | no / no |
+| 6 | Aprobación con error de fecha (PRY-900) | 0 | 3 | no / no |
+| 7 | Confirmación de retirar la aprobación (PRY-900) | 0 | 1 | no / no |
+| 8 | Interesados con la matriz (PRY-001) | 0 | 8 | no / no |
+| 9 | Registro de interesados vacío (PRY-900) | 0 | 2 | no / no |
+| 10 | Alta de interesado con errores (PRY-900) | 0 | 10 | no / no |
+| 11 | Ficha de un interesado (PRY-001) | 0 | 0 | no / no |
+| 12 | Edición de un interesado (PRY-001) | 0 | 1 | no / no |
+| 13 | Confirmación de eliminar un interesado (PRY-001) | 0 | 1 | no / no |
+
+**"A revisar":** axe no puede calcular el contraste en dos casos. Ninguno es de la 004:
+
+- Las cabeceras de las tablas (`x-ui.tabla`) y los botones (`x-formulario.boton`) tienen **fondo degradado** (`bgGradient`). Son componentes del sistema de diseño, cuyo PR comprobó el contraste AA en todo el recorrido del degradado.
+- La flecha decorativa `▲` (`aria-hidden="true"`) del resumen de errores (`nonBmp`).
+
+**Scroll horizontal en el detalle del proyecto (fuera de la 004):** en la pantalla 1, con 768 px al 200 % (384 px CSS), la página mide 524 px. Lo provoca la insignia de estado de la tarjeta "Fase actual", con el texto "Falta 1 entregable obligatorio: Acta de constitución aprobada por el sponsor". Está en `resources/views/portafolio/proyectos/_fase-actual.blade.php` (spec 003) y usa `x-ui.insignia`, que lleva `whitespace-nowrap` (sistema de diseño). La sección "Accesos del proyecto" que aporta la 004 no se desborda, y en PRY-003 (mensaje más corto) no hay scroll. Afecta a WCAG 1.4.10 (reajuste del contenido): se comunica a Manuel para que lo corrija la 003 o el sistema de diseño en un PR propio; la 004 no toca esos archivos.
