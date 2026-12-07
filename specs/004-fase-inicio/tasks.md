@@ -162,7 +162,7 @@ description: "Tareas de la spec 004: fase de Inicio (acta de constitución, apro
 
 - [X] T038 [US6] Test de integración: proyecto en Inicio → sin entregables, `MotorFases::estado()` no permite avanzar y lista los dos faltantes; tras aprobar el acta, falta el registro; tras registrar un interesado, `puedeAvanzar`; el detalle del proyecto muestra "Pasar a Planificación" y `MotorFases::avanzar()` funciona; retirar la aprobación o borrar el último interesado lo vuelve a impedir; las pantallas de la 004 muestran el indicador del ciclo de vida con qué falta, en tests/Feature/Inicio/FaseInicioCompletaTest.php
 - [X] T039 [US6] Enlaces cruzados acta ↔ interesados y aviso "Qué falta para avanzar" en las pantallas de la 004 si el test lo pide, en resources/views/inicio/
-- [ ] T040 [US6] **Bloqueada hasta el acuerdo de R-1 (plan.md → Riesgos)**: enlaces al acta y a los interesados desde el detalle del proyecto (FR-020). Si se acuerda el punto de extensión, crear resources/views/inicio/partes/enlaces-proyecto.blade.php y su test en tests/Feature/Inicio/EnlacesDetalleProyectoTest.php; el cambio en resources/views/portafolio/proyectos/detalle.blade.php lo hace o aprueba Manuel. **Bloqueada (punto de control 1):** la vista de detalle no tiene punto de extensión para las specs de fase; la 004 no toca archivos de la 003. Dependencia pendiente que afecta también a la 006, la 007 y la 009 (research D-15, descripción del PR)
+- [X] T040 [US6] Enlaces al acta y a los interesados desde el detalle del proyecto (FR-020) con resources/views/inicio/partes/enlaces-proyecto.blade.php y su test en tests/Feature/Inicio/EnlacesDetalleProyectoTest.php. **Desbloqueada (R-1 acordado con Manuel, 2026-12-07):** el punto de extensión de la sección "Accesos del proyecto" lo añade la 003 en su PR propio (`fix/spec-003-enlaces-fase`, PR #13; docs/contratos.md §8), que esta rama trae con un merge; la 004 no toca `detalle.blade.php`
 
 ---
 
@@ -183,7 +183,7 @@ description: "Tareas de la spec 004: fase de Inicio (acta de constitución, apro
 - **US1 → US2** (la aprobación necesita el acta). **US3 → US4** (la matriz está en la pantalla del registro).
 - **US1/US2 y US3/US4 son independientes entre sí** y se pueden hacer en paralelo.
 - **US5 y US6** al final: prueban todas las rutas y el flujo completo.
-- **T040** depende de una decisión externa (R-1); no bloquea el resto.
+- **T040** dependía de una decisión externa (R-1), ya acordada: necesita el punto de extensión de la 003 (PR #13).
 
 ## Ejemplos de paralelismo
 

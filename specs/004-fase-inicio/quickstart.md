@@ -30,7 +30,7 @@ Resultado esperado: todos los tests en verde y cobertura ≥ 80 % en `app/Servic
 | 2 | Enviar el formulario del acta vacío; luego con fin anterior al inicio y presupuesto `0` | Resumen de errores con el foco, cada error junto a su campo, lo escrito se conserva |
 | 3 | Guardar el acta completa (presupuesto `45.000,50`, dos supuestos en dos líneas) | Acta en "Borrador", presupuesto "$ 45.000,50", fechas correctas (mismo día escrito) |
 | 4 | "Registrar la aprobación" con fecha de mañana; después con hoy y un comentario | Mañana: error en la fecha. Hoy: acta "Aprobada" con fecha, sponsor (nombre y cargo) y comentario |
-| 5 | Abrir el detalle del proyecto | "Acta de constitución aprobada por el sponsor": Completo; falta el registro de interesados |
+| 5 | Abrir el detalle del proyecto | "Acta de constitución aprobada por el sponsor": Completo; falta el registro de interesados. En "Accesos del proyecto", la tarjeta "Acta de constitución" dice "Aprobada por el sponsor." y "Interesados", "Sin interesados registrados todavía."; cada una lleva a su pantalla (FR-020) |
 | 6 | Registrar dos interesados (poder 5/interés 5 y poder 1/interés 2) | Cada uno en su cuadrante de la matriz; el detalle del proyecto ofrece "Pasar a Planificación" |
 | 7 | Eliminar uno, y luego el otro, confirmando | Con el último, el entregable del registro vuelve a "Pendiente" |
 | 8 | "Retirar la aprobación" del acta y confirmar | Acta en "Borrador", entregable del acta "Pendiente", se abre la edición |
@@ -41,4 +41,4 @@ Resultado esperado: todos los tests en verde y cobertura ≥ 80 % en `app/Servic
 
 ## Accesibilidad (Definición de Terminado)
 
-En cada pantalla (acta vacía, formulario con errores, ficha, aprobación, confirmaciones, interesados con matriz, registro vacío): axe DevTools sin problemas **en modo claro y oscuro**; recorrido completo con el teclado en 1440 px y 768 px; zoom al 200 %; movimiento reducido. En la matriz: el orden de tabulación sigue los cuadrantes tal como se ven, y un lector de pantalla anuncia el título del cuadrante, sus ejes, su estrategia y la lista de interesados ([guía](../../docs/sistema-de-diseno.md#cómo-verificar-la-accesibilidad)).
+En cada pantalla (accesos del detalle del proyecto, acta vacía, formulario con errores, ficha, aprobación, confirmaciones, interesados con matriz, registro vacío): axe DevTools sin problemas **en modo claro y oscuro**; recorrido completo con el teclado en 1440 px y 768 px; zoom al 200 %; movimiento reducido. En la matriz: el orden de tabulación sigue los cuadrantes tal como se ven, y un lector de pantalla anuncia el título del cuadrante, sus ejes, su estrategia y la lista de interesados ([guía](../../docs/sistema-de-diseno.md#cómo-verificar-la-accesibilidad)).
