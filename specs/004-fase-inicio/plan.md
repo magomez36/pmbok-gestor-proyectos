@@ -47,6 +47,8 @@ Se añaden las pantallas y la lógica de la **fase de Inicio** sobre los contrat
 | XI. Uso responsable de IA | El PR declara el uso de IA. | ✅ |
 
 **Resultado antes de la fase 0**: la puerta se supera, con el punto IX pendiente de la decisión sobre R-1.
+
+**Tras el punto de control 1**: se decidió no tocar la vista de la 003. T040 queda bloqueada y FR-020 pasa a ser una dependencia pendiente de la 003 (también para la 006, la 007 y la 009), anotada en research D-15 y en la descripción del PR. El punto IX se cumple: la 004 solo cambia archivos propios.
 **Resultado después de la fase 1**: se mantiene. El diseño no cambia contratos ni añade dependencias.
 
 ## Estructura del proyecto
@@ -108,7 +110,7 @@ docs/trazabilidad.md              ✎ solo la fila R-3.3 (y la evidencia de la 0
 | ID | Riesgo | Impacto | Mitigación / decisión necesaria |
 |---|---|---|---|
 | R-1 | **Navegación (FR-020):** el detalle del proyecto (`resources/views/portafolio/proyectos/detalle.blade.php`, spec 003) no enlaza con las pantallas de la 004 y no hay un punto de extensión. Sin un cambio ahí, el gerente solo llega al acta escribiendo la URL. | Alto para la usabilidad (heurística 6: reconocer antes que recordar) y para la demo del MVP | **Decisión de Valentina y Manuel.** Opción recomendada: PR pequeño de Manuel (`chore/enlaces-fases-proyecto` o `fix/spec-003-…`) que añada al detalle un punto de extensión común para las specs 004-009 (p. ej. `@includeIf('inicio.partes.enlaces-proyecto', …)` o una tarjeta "Información de la fase" con un `@stack`); la 004 aporta la parte `resources/views/inicio/partes/enlaces-proyecto.blade.php`. Alternativa: que la 004 toque esa vista en su PR con el visto bueno de Manuel. Mientras tanto, la 004 se implementa y prueba igual; FR-020 queda abierta. |
-| R-2 | **Días del calendario en `x-ui.fecha`:** el componente siempre convierte a la zona de presentación; una fecha guardada a medianoche UTC (D-09 de la 003) se vería un día antes. | Medio (fechas preliminares erróneas) | Ajuste en el área (`FechasInicio::diaCalendario()`, D-11) con test. Proponer a Manuel un modo "día" en `x-ui.fecha` para la 006 y la 007. |
+| R-2 | **Días del calendario en `x-ui.fecha`:** el componente siempre convierte a la zona de presentación; una fecha guardada a medianoche UTC (D-09 de la 003) se vería un día antes. | Medio (fechas preliminares erróneas) | Ajuste en un solo lugar del área (`FechasInicio::diaVisible()`, D-11) con tests de finales de mes y de año; la aprobación se guarda a las 12:00 UTC. Proponer a Manuel un modo "día" en `x-ui.fecha` para la 006 y la 007. |
 | R-3 | **Interesados referenciados por comunicaciones** (spec 006, aún no existe): el bloqueo de la baja depende del campo `interesado_ids` del contrato. | Bajo | Test con `Comunicacion::factory()` del contrato de la 003. |
 | R-4 | **Aprobación sin campo de rol en el contrato** (D-01): si la PMO quisiera que aprobara otra persona distinta del sponsor, haría falta un cambio de contrato. | Bajo | Decisión documentada; se puede revisar en un PR de contrato. |
 | R-5 | **Matriz sin componente propio** (D-13): se maqueta con utilidades de rejilla y tarjetas existentes. | Bajo | Solo utilidades de maquetación (sin colores); verificación con axe y teclado en los dos modos; el check `composer estilos` lo vigila. |
