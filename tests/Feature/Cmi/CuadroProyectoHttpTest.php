@@ -16,11 +16,11 @@ uses(TruncaMongo::class);
 beforeEach(function () {
     $this->seed([UsuariosDePruebaSeeder::class, CatalogoInicialSeeder::class, ProyectosDemostracionSeeder::class]);
     $this->proyecto = fn (string $codigo) => Proyecto::query()->where('codigo', $codigo)->firstOrFail();
-    // Texto visible con los espacios normalizados, abierto por el gerente del proyecto.
+    // Lo que oye un lector de pantalla (sin las formas decorativas ● ▲ ■), abierto por el gerente del proyecto.
     $this->texto = function (Proyecto $proyecto) {
         $html = $this->actingAs($proyecto->gerente)->get(route('cmi.proyecto', $proyecto))->assertOk()->getContent();
 
-        return (string) str(html_entity_decode(strip_tags($html)))->squish();
+        return (string) str(html_entity_decode(strip_tags($html)))->remove(['●', '▲', '■'])->squish();
     };
 });
 
