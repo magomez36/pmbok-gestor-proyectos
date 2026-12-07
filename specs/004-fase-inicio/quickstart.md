@@ -34,7 +34,7 @@ Resultado esperado: todos los tests en verde y cobertura ≥ 80 % en `app/Servic
 | 6 | Registrar dos interesados (poder 5/interés 5 y poder 1/interés 2) | Cada uno en su cuadrante de la matriz; el detalle del proyecto ofrece "Pasar a Planificación" |
 | 7 | Eliminar uno, y luego el otro, confirmando | Con el último, el entregable del registro vuelve a "Pendiente" |
 | 8 | "Retirar la aprobación" del acta y confirmar | Acta en "Borrador", entregable del acta "Pendiente", se abre la edición |
-| 9 | Bitácora (Superadmin) filtrando por el proyecto | Entradas `inicio.*` con anterior y nuevo, y los cambios de los entregables |
+| 9 | Bitácora (Superadmin) filtrando por la persona (el gerente) y la fecha de hoy; la bitácora no tiene filtro por proyecto | Entradas `inicio.*` con anterior y nuevo, y los cambios de los entregables |
 | 10 | Como otro gerente, abrir las URL del acta y de los interesados del proyecto | 404 y entrada `acceso.denegado` en la bitácora |
 | 11 | Como Superadmin, abrir el acta y los interesados; enviar un POST a mano | Se ven sin acciones; el POST da 403 con el mensaje de solo lectura |
 | 12 | Proyecto de demostración en Ejecución (`PRY-003` o el que corresponda) | Acta en modo lectura con el motivo; interesados editables |

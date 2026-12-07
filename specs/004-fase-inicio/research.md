@@ -98,7 +98,7 @@ Decisiones de la spec 004. Modo autónomo autorizado por Valentina: en cada duda
 
 ## Verificación automática de accesibilidad (T044, 07/12/2026)
 
-Parte automática de la T044, hecha por el agente. El recorrido con el teclado y el lector de pantalla en la matriz, los accesos del detalle y el formulario del acta lo hace una persona (ver la descripción del PR).
+Toda la T044 se hizo de forma automatizada con Playwright y axe-core: el análisis de axe (abajo) y el recorrido con el teclado (sección siguiente). No se usó un lector de pantalla real: la estructura que anuncia (títulos, listas, nombres accesibles y relaciones de los errores) la comprueban axe y los tests HTTP.
 
 **Cómo se hizo:**
 
@@ -133,3 +133,56 @@ Parte automática de la T044, hecha por el agente. El recorrido con el teclado y
 - La flecha decorativa `▲` (`aria-hidden="true"`) del resumen de errores (`nonBmp`).
 
 **Scroll horizontal en el detalle del proyecto (fuera de la 004):** en la pantalla 1, con 768 px al 200 % (384 px CSS), la página mide 524 px. Lo provoca la insignia de estado de la tarjeta "Fase actual", con el texto "Falta 1 entregable obligatorio: Acta de constitución aprobada por el sponsor". Está en `resources/views/portafolio/proyectos/_fase-actual.blade.php` (spec 003) y usa `x-ui.insignia`, que lleva `whitespace-nowrap` (sistema de diseño). La sección "Accesos del proyecto" que aporta la 004 no se desborda, y en PRY-003 (mensaje más corto) no hay scroll. Afecta a WCAG 1.4.10 (reajuste del contenido): se comunica a Manuel para que lo corrija la 003 o el sistema de diseño en un PR propio; la 004 no toca esos archivos.
+
+### Recorrido con el teclado (T044)
+
+Playwright pulsando Tab y Mayús+Tab, con la sesión de `gerente1`, en la matriz (`/proyectos/{PRY-001}/interesados`), los accesos del detalle (`/proyectos/{PRY-001}`) y el formulario del acta (`/proyectos/{PRY-901}/acta/editar`, sin enviarlo). Se hizo a 1440 y 768 px y en modo claro y oscuro: 12 recorridos.
+
+| Pantalla | Paradas de Tab | Llega al final y vuelve con Mayús+Tab por el mismo camino (sin trampas) | "Saltar al contenido" primero y lleva a `<main>` | Foco visible en todas las paradas (contraste mínimo del indicador, claro / oscuro) | Orden del documento, sin `tabindex` positivo | Foco siempre dentro de la ventana |
+|---|---|---|---|---|---|---|
+| Matriz | 25 | sí | sí | sí (6,41:1 / 9,25:1) | sí | sí |
+| Accesos del detalle | 16 | sí | sí | sí (6,41:1 / 9,25:1) | sí | sí |
+| Formulario del acta | 28 | sí | sí | sí (6,41:1 / 9,25:1) | sí | sí |
+
+- **Indicador de foco:** contorno de 3 px del token `foco` en el propio control. En las tarjetas de "Accesos del proyecto", el contorno se dibuja en la tarjeta entera (enlace estirado). Se midió 350 ms después de cada Tab, porque las transiciones duran como mucho 300 ms.
+- **Matriz:** el teclado recorre los cuadrantes con interesados en el mismo orden en que se ven: "Gestionar de cerca" y después "Mantener informado". En PRY-001 los otros dos cuadrantes están vacíos y no tienen enlaces. El resultado es el mismo con dos columnas a 1440 y a 768 px.
+- **Campos de fecha:** en Chromium, un `input[type=date]` recibe tres Tab (día, mes y año). Se cuentan como una sola parada.
+
+## Verificación automatizada del quickstart (T043, 07/12/2026)
+
+Los escenarios del [quickstart](quickstart.md) se ejecutaron con Playwright 1.65.2 contra la app local, con los datos de demostración. Hubo 58 comprobaciones de textos, estados, códigos HTTP y bitácora. PRY-001 y PRY-003 solo se abrieron con GET. Lo que guarda o borra datos se hizo en **PRY-901**, creado por el Superadmin para la prueba. Al final se comprobó en la base de datos que PRY-001 no cambió: el acta sigue en borrador, tiene 4 interesados y no hay entradas suyas en la bitácora.
+
+| # | Escenario | Resultado |
+|---|---|---|
+| 1 | Accesos del detalle de PRY-001: "En borrador, pendiente de la aprobación del sponsor." y "4 interesados registrados…"; cada tarjeta lleva a su pantalla (FR-020) | ✅ 5/5 |
+| 2 | Matriz de PRY-001: "Gestionar de cerca" = Rosa Vega, Patricia Luna y Ramiro Espinoza; Aspirantes en "Mantener informado" (SC-005) | ✅ 3/3 |
+| 3 | El Superadmin crea PRY-901 en Inicio, asignado a Carlos Ruiz | ✅ 1/1 |
+| 4 | Quickstart 1: tarjetas "Todavía no tiene acta…" y "Sin interesados…"; estado vacío, "Redactar el acta" e indicador del ciclo de vida | ✅ 5/5 |
+| 5 | Quickstart 2: el foco va al resumen de errores; `aria-invalid` y error enlazado en cada campo; errores en presupuesto `0` y en fin anterior al inicio; lo escrito se conserva | ✅ 5/5 |
+| 6 | Quickstart 3: "Borrador", "$ 45.000,50", 15/03/2027 y 31/12/2027 (el mismo día escrito) y los dos supuestos en dos líneas (SC-001) | ✅ 5/5 |
+| 7 | Quickstart 4: con la fecha de mañana, error en la fecha; con hoy, "Aprobada" con la fecha, el sponsor (nombre y cargo) y el comentario | ✅ 3/3 |
+| 8 | Quickstart 5: acta "Completo", interesados "Pendiente"; tarjetas "Aprobada por el sponsor." y "Sin interesados…" | ✅ 3/3 |
+| 9 | Quickstart 6: 5/5 en "Gestionar de cerca" y 1/2 en "Monitorear"; "Pasar a Planificación"; tarjeta "2 interesados registrados…" (SC-001) | ✅ 5/5 |
+| 10 | Quickstart 7: confirmación antes de cada baja; con uno queda "Completo" y con el último vuelve a "Pendiente" | ✅ 4/4 |
+| 11 | Quickstart 8: al retirar la aprobación se abre la edición con el aviso; el acta vuelve a "Borrador" y su entregable a "Pendiente" | ✅ 4/4 |
+| 12 | Quickstart 9: la bitácora muestra las entradas de Carlos de hoy (acta, aprobación, interesados) y el detalle con el valor anterior y el nuevo. En la base de datos, PRY-901 tiene `inicio.acta.creada`, `inicio.acta.aprobada`, 2 `inicio.interesado.creado`, 2 `inicio.interesado.eliminado` e `inicio.acta.aprobacion_retirada`, cada una con sus cambios, además de las de los entregables | ✅ 4/4 |
+| 13 | Quickstart 10: Ana (otro gerente) abre el acta y los interesados de PRY-901: 404 en las dos y 2 entradas `acceso.denegado` | ✅ 2/2 |
+| 14 | Quickstart 11: el Superadmin ve las tarjetas y las pantallas de PRY-001 sin controles de acción; un POST a mano a la aprobación de PRY-901 da 403 con "Como Superadmin tienes acceso de solo lectura al contenido de los proyectos." y el acta no cambia | ✅ 6/6 |
+| 15 | Quickstart 12: PRY-003 (Ejecución) mantiene las tarjetas; el acta en "Solo lectura" con el motivo; los interesados se pueden editar | ✅ 3/3 |
+
+**Notas:**
+
+- En el escenario 14, la primera versión del script buscaba el texto "Registrar la aprobación" y encontró la frase "Falta registrar la aprobación del sponsor…". Era un falso positivo del script. Se corrigió buscando por rol: la página no tiene ningún enlace ni botón de acción.
+- Los formularios vacíos o con errores se enviaron con la validación del navegador desactivada, para llegar a la validación del servidor. En el navegador, los campos `required` avisan antes de enviar.
+- La bitácora (spec 002) no tiene filtro por proyecto: el escenario 9 del quickstart se hace filtrando por persona y fecha.
+
+**Tiempos de SC-001 y SC-005: son de la ejecución automatizada, no de una persona.**
+
+| Criterio | Medida automatizada | Límite |
+|---|---|---|
+| SC-001, acta completa (abrir el formulario, rellenarlo y guardarlo) | 1,4 s | 10 min |
+| SC-001, cada interesado | 1,5 s y 1,5 s | 1 min |
+| SC-005, abrir la matriz y obtener los nombres de "Gestionar de cerca" | 0,6 s | 10 s |
+
+Estos tiempos solo demuestran que el flujo se completa sin pasos de más y que las pantallas responden rápido. No miden cuánto tarda una persona en leer, decidir y escribir, que es lo que piden SC-001 y SC-005.
+
