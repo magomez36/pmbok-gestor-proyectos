@@ -1,7 +1,7 @@
 {{--
     Navegación entre las pantallas de la fase de Inicio de un proyecto (spec 004, FR-018; research D-15).
     $actual: 'acta' o 'interesados'. La pantalla actual no lleva enlace (aria-current), así se sabe dónde se está.
-    El detalle del proyecto (spec 003) aún no enlaza con estas pantallas: research D-15, dependencia pendiente.
+    Desde el detalle del proyecto se llega con inicio.partes.enlaces-proyecto (FR-020; docs/contratos.md §8).
 --}}
 @php
     $pantallas = [
