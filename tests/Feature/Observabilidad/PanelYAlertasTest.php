@@ -91,3 +91,35 @@ it('solo consulta series que publica la aplicación', function () {
         expect(serieExiste($serie))->toBeTrue("El panel usa {$serie}, que la aplicación no publica");
     }
 });
+
+// Reglas de alerta de producción (contracts/panel-y-alertas.md → "Reglas de alerta"; FR-025).
+
+function reglasDeAlerta(): string
+{
+    return (string) file_get_contents(base_path('docker/prometheus/alertas.yml'));
+}
+
+it('define el grupo de producción con las dos alertas del contrato', function () {
+    $reglas = reglasDeAlerta();
+
+    expect($reglas)
+        ->toContain('- name: pmbok-produccion')
+        ->toMatch('/- alert: PmbokTasaErroresAlta\b/')
+        ->toMatch('/- alert: PmbokLatenciaP95Alta\b/')
+        ->and(substr_count($reglas, 'for: 2m'))->toBe(2)
+        ->and(substr_count($reglas, '>= 50'))->toBe(2);
+});
+
+it('las reglas solo usan series que publica la aplicación', function () {
+    $series = seriesMencionadas(reglasDeAlerta());
+
+    expect($series)->not->toBeEmpty();
+    foreach ($series as $serie) {
+        expect(serieExiste($serie))->toBeTrue("La regla usa {$serie}, que la aplicación no publica");
+    }
+});
+
+it('Prometheus carga las reglas', function () {
+    expect((string) file_get_contents(base_path('docker/prometheus/prometheus.yml')))
+        ->toMatch('/rule_files:\s*\n\s*- alertas\.yml/');
+});
