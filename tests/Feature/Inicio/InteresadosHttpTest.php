@@ -158,3 +158,8 @@ it('cuenta el entregable por proyecto: un interesado de otro proyecto no complet
 
     expect(Inicio::entregableCompleto($this->proyecto, Inicio::CLAVE_INTERESADOS))->toBeFalse();
 });
+
+it('responde 404, no 500, a un identificador de interesado mal formado o inexistente', function (string $id) {
+    $this->get(route('inicio.interesados.show', [$this->proyecto, $id]))->assertNotFound();
+    $this->delete(route('inicio.interesados.destroy', [$this->proyecto, $id]))->assertNotFound();
+})->with(['texto' => 'abc', 'casi un ObjectId' => '0123456789abcdef0123456z', 'ObjectId inexistente' => '0123456789abcdef01234567']);
