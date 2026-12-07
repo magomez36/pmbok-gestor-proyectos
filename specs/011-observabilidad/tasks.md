@@ -271,9 +271,9 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ## Fase 9: Pulido y documentación
 
-- [ ] T064 [P] Crear docs/despliegue.md (FR-035): arquitectura de despliegue (diagrama Mermaid), variables y secretos sin valores (research D-26), pasos manuales de Render, Atlas, Grafana Cloud y GitHub, cómo consultar el panel y las alertas, prueba de disparo de una alerta, qué hacer si falla un despliegue y límites del plan gratuito (750 h, 512 MB, Atlas, 10 000 series, correo en el log)
-- [ ] T065 [P] Actualizar README.md (FR-036): dirección pública, usuarios de demostración del entorno desplegado (correos y roles, con la contraseña entregada por Manuel), `docker compose --profile monitoreo up -d` y el enlace a docs/despliegue.md. Actualizar también .env.example con `METRICAS_TOKEN`, `METRICAS_ALMACEN`, `APP_MEMORIA_LIMITE_MB`, `APP_COMMIT`, `DB_URI`, `DEMO_HABILITADA` y `DEMO_CONTRASENA`, sin valores secretos
-- [ ] T066 [P] Actualizar AGENTS.md (fila de la 011 con las carpetas de research D-30) y CLAUDE.md (estado del proyecto y comandos de monitoreo)
+- [X] T064 [P] Crear docs/despliegue.md (FR-035): arquitectura de despliegue (diagrama Mermaid), variables y secretos sin valores (research D-26), pasos manuales de Render, Atlas, Grafana Cloud y GitHub, cómo consultar el panel y las alertas, prueba de disparo de una alerta, qué hacer si falla un despliegue y límites del plan gratuito (750 h, 512 MB, Atlas, 10 000 series, correo en el log)
+- [X] T065 [P] Actualizar README.md (FR-036): dirección pública, usuarios de demostración del entorno desplegado (correos y roles, con la contraseña entregada por Manuel), `docker compose --profile monitoreo up -d` y el enlace a docs/despliegue.md. Actualizar también .env.example con `METRICAS_TOKEN`, `METRICAS_ALMACEN`, `APP_MEMORIA_LIMITE_MB`, `APP_COMMIT`, `DB_URI`, `DEMO_HABILITADA` y `DEMO_CONTRASENA`, sin valores secretos
+- [X] T066 [P] Actualizar AGENTS.md (fila de la 011 con las carpetas de research D-30) y CLAUDE.md (estado del proyecto y comandos de monitoreo)
 - [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
 - [ ] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [ ] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
