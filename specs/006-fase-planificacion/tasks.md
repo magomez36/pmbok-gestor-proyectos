@@ -29,8 +29,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 **Propósito**: punto de partida verde y archivo de rutas del área.
 
-- [ ] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama (línea base antes de la 006), anotando el número de tests y la cobertura
-- [ ] T002 [P] Crear routes/web/planificacion.php con el comentario de cabecera y un grupo `Route::middleware('interno')->prefix('/proyectos/{proyecto}/planificacion')->name('planificacion.')` vacío (contracts/rutas-http.md)
+- [X] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama (línea base antes de la 006), anotando el número de tests y la cobertura. **Hecho (2026-12-07):** el CI de `main` en `cc4b7e4` está en verde; en local, con la fase 2 ya escrita, código de salida 0, 1444 tests (1404 de `main` + 40 de la fase 2), cobertura total 99,2 %. Una primera ejecución dio 24 fallos en tests ajenos porque otra ejecución de Pest compartía la base `pmbok_testing`; desde entonces las ejecuciones sueltas usan `-e DB_DATABASE=pmbok_testing_006`
+- [X] T002 [P] Crear routes/web/planificacion.php con el comentario de cabecera y un grupo `Route::middleware('interno')->prefix('/proyectos/{proyecto}/planificacion')->name('planificacion.')` vacío (contracts/rutas-http.md)
 
 ---
 
@@ -38,12 +38,12 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 **Propósito**: reglas del ciclo de vida, transacción común, sincronización de entregables, importes y la estructura de las pantallas. **Ninguna historia empieza antes de que esta fase termine.**
 
-- [ ] T003 [P] Test unitario de `Importe` (vacío, "0", "0,00", "45.000,50", formatos no válidos, máximo; `desdeCentavos`) en tests/Unit/Planificacion/ImporteTest.php
-- [ ] T004 [P] Test de `ReglasPlanificacion`: `paraPlan()` (cerrado, fase distinta de Planificación, planificación aprobada, sin impedimento) y `paraVivo()` (cerrado); `cambiar()` relee el proyecto dentro de la transacción, lanza `ValidationException` en el campo `planificacion` con el impedimento y deshace todo si la operación falla, en tests/Feature/Planificacion/ReglasPlanificacionTest.php (research D-07, D-08)
-- [ ] T005 [P] Test de `EntregablesPlanificacion`: `evaluar()` devuelve cumple/motivo de las 9 reglas de FR-003 (data-model → "Entregables de la fase de Planificación"), con los casos frontera (cronograma sin hito, RACI con dos filas una incompleta, criterios solo de calidad, partida solo de reserva); `sincronizar()` completa y reabre (idempotente, una entrada en la bitácora por cambio de estado) y nunca completa `planificacion.lineas_base`, en tests/Feature/Planificacion/EntregablesPlanificacionTest.php
-- [ ] T006 Implementar `Importe` (delegando en `App\Services\Inicio\ImporteEnTexto`, research D-11) en app/Services/Planificacion/Importe.php
-- [ ] T007 Implementar `ReglasPlanificacion` (impedimentos, `estaAprobada()`, `cambiar($proyectoId, $grupo, Closure)` y `exigir()`) en app/Services/Planificacion/ReglasPlanificacion.php
-- [ ] T008 Implementar `EntregablesPlanificacion` (`evaluar()`, `sincronizar()` con comentario y `ReferenciaEntregable` resumidos) en app/Services/Planificacion/EntregablesPlanificacion.php
+- [X] T003 [P] Test unitario de `Importe` (vacío, "0", "0,00", "45.000,50", formatos no válidos, máximo; `desdeCentavos`) en tests/Unit/Planificacion/ImporteTest.php
+- [X] T004 [P] Test de `ReglasPlanificacion`: `paraPlan()` (cerrado, fase distinta de Planificación, planificación aprobada, sin impedimento) y `paraVivo()` (cerrado); `cambiar()` relee el proyecto dentro de la transacción, lanza `ValidationException` en el campo `planificacion` con el impedimento y deshace todo si la operación falla, en tests/Feature/Planificacion/ReglasPlanificacionTest.php (research D-07, D-08)
+- [X] T005 [P] Test de `EntregablesPlanificacion`: `evaluar()` devuelve cumple/motivo de las 9 reglas de FR-003 (data-model → "Entregables de la fase de Planificación"), con los casos frontera (cronograma sin hito, RACI con dos filas una incompleta, criterios solo de calidad, partida solo de reserva); `sincronizar()` completa y reabre (idempotente, una entrada en la bitácora por cambio de estado) y nunca completa `planificacion.lineas_base`, en tests/Feature/Planificacion/EntregablesPlanificacionTest.php
+- [X] T006 Implementar `Importe` (delegando en `App\Services\Inicio\ImporteEnTexto`, research D-11) en app/Services/Planificacion/Importe.php
+- [X] T007 Implementar `ReglasPlanificacion` (impedimentos, `estaAprobada()`, `cambiar($proyectoId, $grupo, Closure)` y `exigir()`) en app/Services/Planificacion/ReglasPlanificacion.php
+- [X] T008 Implementar `EntregablesPlanificacion` (`evaluar()`, `sincronizar()` con comentario y `ReferenciaEntregable` resumidos) en app/Services/Planificacion/EntregablesPlanificacion.php
 - [ ] T009 Vistas comunes: `partes/pagina` (indicador del ciclo de vida, encabezado con migas `Portafolio › {proyecto} › Planificación › …`, resumen de errores, error del campo `planificacion`, navegación y aviso de solo lectura), `partes/navegacion` (resumen, enfoque, equipo, alcance, cronograma, presupuesto, RACI, riesgos, comunicaciones, criterios; `aria-current` en la actual), `partes/solo-lectura` (motivo y, si la planificación está aprobada, enlaces a `control.cambios.index` y `control.lineas-base.index`) y `partes/casillas` (research D-16) en resources/views/planificacion/partes/
 
 **Punto de control**: base lista; las historias pueden empezar.
