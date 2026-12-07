@@ -117,7 +117,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T025 [P] [US5] Tests en tests/Feature/Despliegue/DemostracionDesplegadaTest.php, según data-model.md §4 y research D-05 y D-25:
+- [X] T025 [P] [US5] Tests en tests/Feature/Despliegue/DemostracionDesplegadaTest.php, según data-model.md §4 y research D-05 y D-25:
   - Desactivada, no crea nada.
   - Contraseña ausente, de 11 caracteres o igual a `UsuariosDePruebaSeeder::CONTRASENA`, no crea nada (FR-031).
   - Activada, crea los 4 usuarios de `UsuariosDePruebaSeeder::USUARIOS` (data-model.md §4 → "Usuario de demostración") con `Hash::check(DEMO_CONTRASENA)` y los 5 proyectos de `ProyectosDemostracionSeeder::CODIGOS` (data-model.md §4 → "Proyecto de demostración") (FR-030).
@@ -125,13 +125,13 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - Un usuario inactivo se reactiva y uno con otra contraseña la recupera, con las acciones de auditoría `acceso.usuario.reactivado` y `despliegue.demostracion.contrasena_restablecida` y `origen` "demostración desplegada" (data-model.md §4 → "Acciones auditadas"; FR-032).
   - Un proyecto de demostración modificado no se toca.
   - Con `APP_ENV=production`, `UsuariosDePruebaSeeder` y `ProyectosDemostracionSeeder` siguen sin crear nada (FR-033).
-- [ ] T026 [P] [US5] Tests en tests/Feature/Despliegue/DemostracionCommandTest.php: códigos de salida y mensajes de la tabla de `despliegue:demostracion` en contracts/comandos.md, incluido el error de base de datos (simulado) con código 1
+- [X] T026 [P] [US5] Tests en tests/Feature/Despliegue/DemostracionCommandTest.php: códigos de salida y mensajes de la tabla de `despliegue:demostracion` en contracts/comandos.md, incluido el error de base de datos (simulado) con código 1
 
 ### Implementación
 
-- [ ] T027 [US5] Crear app/Services/Despliegue/DemostracionDesplegada.php y app/Services/Despliegue/ResultadoDemostracion.php. Reutilizan sin modificarlos `UsuariosDePruebaSeeder::USUARIOS`, `ProyectosDemostracionSeeder::proyectos()` y `ConstructorDemostracion`. Cada cambio va en una transacción con su auditoría (`App\Services\Acceso\Auditoria\Auditoria`) (research D-25)
-- [ ] T028 [US5] Crear app/Console/Commands/Despliegue/DemostracionCommand.php (`despliegue:demostracion`, delgado) (contracts/comandos.md)
-- [ ] T029 [US5] Punto de control: T025 y T026 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Despliegue/
+- [X] T027 [US5] Crear app/Services/Despliegue/DemostracionDesplegada.php y app/Services/Despliegue/ResultadoDemostracion.php. Reutilizan sin modificarlos `UsuariosDePruebaSeeder::USUARIOS`, `ProyectosDemostracionSeeder::proyectos()` y `ConstructorDemostracion`. Cada cambio va en una transacción con su auditoría (`App\Services\Acceso\Auditoria\Auditoria`) (research D-25)
+- [X] T028 [US5] Crear app/Console/Commands/Despliegue/DemostracionCommand.php (`despliegue:demostracion`, delgado) (contracts/comandos.md)
+- [X] T029 [US5] Punto de control: T025 y T026 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Despliegue/
 
 ---
 
