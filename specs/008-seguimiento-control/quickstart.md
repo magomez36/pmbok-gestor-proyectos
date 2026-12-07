@@ -9,7 +9,7 @@ docker compose exec app composer calidad
 
 | # | Pasos | Resultado esperado |
 |---|---|---|
-| 1 | Como `gerente3@pmbok.local`, abrir `/proyectos/{PRY-003}/valor-ganado` | CPI 0,82 en rojo y SPI 0,93 en amarillo |
+| 1 | Como `gerente3@pmbok.local`, abrir `/proyectos/{id de PRY-003}/control/valor-ganado` | CPI 0,82 en rojo y SPI 0,93 en amarillo |
 | 2 | Guardar la medición | Aparece en el historial con la fecha de hoy |
 | 3 | Como `gerente1@pmbok.local`, abrir el valor ganado de `PRY-004` | CPI 0,97 en verde y SPI 0,89 en amarillo |
 | 4 | Aprobar `SC-02` de `PRY-004` | Tres versiones nuevas; el presupuesto sube 15 000,00 |

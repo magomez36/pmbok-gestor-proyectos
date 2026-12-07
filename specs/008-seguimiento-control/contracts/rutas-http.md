@@ -1,6 +1,6 @@
 # Contrato: rutas HTTP de Seguimiento y control (spec 008)
 
-Archivo: `routes/web/control.php`. Prefijo `/proyectos/{proyecto}`, nombre `control.` y middleware `interno`.
+Archivo: `routes/web/control.php`. Prefijo `/proyectos/{proyecto}/control` (así no choca con las rutas de riesgos de la 006 ni con las de lecciones de la 009), nombre `control.` y middleware `interno`.
 
 | Método | URI | Nombre | Permiso |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Archivo: `routes/web/control.php`. Prefijo `/proyectos/{proyecto}`, nombre `cont
 | GET, POST | `/cambios/{cambio}/aprobar` | `cambios.aprobar.create`, `cambios.aprobar.store` | gestionar |
 | GET, POST | `/cambios/{cambio}/rechazar` | `cambios.rechazar.create`, `cambios.rechazar.store` | gestionar |
 | GET | `/lineas-base`, `/lineas-base/{linea}` | `lineas-base.index`, `lineas-base.show` | ver |
-| GET | `/riesgos/seguimiento` | `riesgos.index` | ver |
+| GET | `/riesgos` | `riesgos.index` | ver |
 | GET, POST | `/riesgos/{riesgo}/seguimiento` | `riesgos.seguimiento.create`, `riesgos.seguimiento.store` | gestionar |
 | GET | `/lecciones` | `lecciones.index` | ver |
 | GET, POST | `/lecciones/crear`, `/lecciones` | `lecciones.create`, `lecciones.store` | gestionar |
