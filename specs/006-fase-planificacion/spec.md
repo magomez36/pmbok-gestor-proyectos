@@ -6,9 +6,21 @@
 
 **Creada**: 2026-12-07
 
-**Estado**: Borrador
+**Estado**: Aclarada (2026-12-07), lista para el plan
 
 **Entrada**: descripción de `plan.md` §4 (spec 006): "En la fase de Planificación el gerente debe elegir el enfoque de desarrollo (predictivo, ágil o híbrido) y, según el enfoque, descomponer el alcance en una estructura de desglose del trabajo o en un backlog priorizado. Debe construir el cronograma con actividades, dependencias e hitos en vista de diagrama de Gantt, estimar el presupuesto por partidas, definir la matriz RACI del equipo, registrar los riesgos con probabilidad, impacto, severidad calculada, respuesta y responsable, definir el plan de comunicaciones y los criterios de calidad y aceptación. Al aprobar la planificación se congelan las líneas base de alcance, cronograma y costo, que solo podrán cambiar más adelante mediante solicitudes de cambio aprobadas."
+
+## Clarifications
+
+### Session 2026-12-07
+
+Modo autónomo autorizado por Valentina: en cada pregunta se adoptó la opción recomendada, según `plan.md`, el PMBOK 7 y los contratos de la 003 (registrado en `research.md`, D-01 a D-05). Ninguna decisión cambia un contrato de la 003 ni afecta a otra spec.
+
+- Q: ¿Qué queda congelado al aprobar la planificación y se puede retirar la aprobación para corregir algo? → A: Quedan congelados el alcance, el cronograma, el presupuesto, el enfoque y los criterios de calidad y de aceptación (el plan aprobado). La aprobación **no** se puede retirar: el principio III de la constitución dice que las líneas base solo cambian con solicitudes de cambio aprobadas, y la spec 008 ya las admite en cualquier fase en cuanto hay líneas base. El equipo, la matriz RACI, los riesgos y las comunicaciones siguen vivos (FR-001, FR-028).
+- Q: ¿Qué filas tiene la matriz RACI y cuándo está completa? → A: Los elementos de primer nivel del alcance (entregables o épicas), como en los datos de demostración de la 003; está completa cuando cada uno tiene exactamente un Aprobador y al menos un Responsable (la regla clásica de "un solo A"). Una matriz por paquete de trabajo o historia sería demasiado grande para la pantalla y no aporta al MVP (FR-018, FR-019).
+- Q: ¿A partir de qué severidad un riesgo es alto, medio o bajo? → A: Alta de 15 a 25 (el mismo umbral que usan el indicador de riesgos altos abiertos de la 003 y la 008), media de 8 a 14 y baja de 1 a 7 (FR-021).
+- Q: ¿Cómo se relacionan el valor planificado de las actividades y el presupuesto? → A: El gerente escribe el valor planificado de cada actividad; la aprobación exige que su suma sea igual al BAC (presupuesto sin la reserva). Así el valor planificado de la 008 llega al BAC al final del cronograma, como en los datos de demostración (PRY-002: 9.000.000 de centavos en las dos). Mientras se planifica se puede guardar con diferencia, que las pantallas avisan (FR-017, FR-025).
+- Q: ¿Quién aprueba la planificación y qué datos se guardan? → A: La registra el gerente asignado tras una confirmación con las consecuencias; se guarda quién (el gerente) y cuándo en el plan y en cada línea base, como prevé el contrato de la 003 (`aprobado_por`, `aprobada_por`). La aprobación formal del sponsor o del comité, con fecha, nombre, rol y comentario, se registra al pasar a Ejecución con el motor de fases de la 003, sin duplicarla aquí (FR-025, FR-026; Supuestos).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
