@@ -1,4 +1,4 @@
-{{-- Detalle de un proyecto (spec 003; contracts/rutas-http.md → "Portafolio"): fase actual y sus acciones, y datos generales. --}}
+{{-- Detalle de un proyecto (spec 003; contracts/rutas-http.md → "Portafolio"): fase actual y sus acciones, accesos de las demás specs, datos generales e historial. --}}
 @extends('layouts.app')
 
 @section('titulo', $proyecto->descripcionCorta())
@@ -20,6 +20,8 @@
     <x-formulario.resumen-errores />
 
     @include('portafolio.proyectos._fase-actual')
+
+    @include('portafolio.proyectos._accesos')
 
     <x-ui.tarjeta titulo="Datos generales" id="titulo-datos">
         <x-ui.datos>
