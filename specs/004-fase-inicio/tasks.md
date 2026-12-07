@@ -201,3 +201,8 @@ Línea B: T025, T026, T027 → T028 → T029 → T030 → T031 → T032, T033 �
 1. **MVP**: fases 1-4 (acta y aprobación) ya completan el entregable del acta y se pueden demostrar con `PRY-001`.
 2. **Incremento 2**: fases 5-6 (interesados y matriz) completan el segundo entregable: la fase de Inicio queda completa.
 3. **Cierre**: fases 7-9 (aislamiento, flujo completo, trazabilidad, verificación, converge, revisor y PR).
+
+## Phase 10: Convergence
+
+- [X] T047 Test HTTP de los formularios del acta y del interesado con errores: el formulario vuelve a mostrarse con el mensaje junto a cada campo, el resumen de errores y los valores escritos (`old()`), en tests/Feature/Inicio/FormulariosConErroresTest.php per T013/T027, FR-021 (partial)
+- [X] T048 Test del gerente reasignado: tras cambiar el gerente del proyecto, el nuevo gestiona el acta y los interesados existentes, el anterior recibe 404 y la bitácora conserva quién hizo cada cambio, en tests/Feature/Inicio/GerenteReasignadoTest.php per spec → Casos límite "Gerente reasignado", FR-021 (partial)
