@@ -46,7 +46,7 @@ Formato: **Decisión**, **Justificación** y **Alternativas descartadas**. D-01 
   - desviación del presupuesto = (AC − EV) ÷ EV;
   - entregables aceptados = aceptados ÷ presentados al menos una vez;
   - hitos cumplidos = cumplidos en plazo ÷ vencidos;
-  - capacitación = horas ÷ miembros activos;
+  - capacitación = horas de los miembros activos ÷ miembros activos (las de quien dejó el equipo ya no están en él);
   - rotación = bajas ÷ altas.
 - Los de estado (entregables y riesgos) usan el estado actual; los que tienen fecha, la de corte.
 
