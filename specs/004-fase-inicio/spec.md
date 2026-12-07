@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-06
 
-**Estado**: Borrador (aclarada)
+**Estado**: Implementada, en revisión. FR-020 queda pendiente de un punto de extensión en el detalle del proyecto de la 003 (research D-15, T040 bloqueada)
 
 **Entrada**: descripción de `plan.md` §4 (spec 004): "En la fase de Inicio, el gerente de proyecto debe elaborar el acta de constitución del proyecto (objetivo, justificación de negocio, alcance de alto nivel, presupuesto y fechas preliminares, sponsor, supuestos y restricciones) y registrar a los interesados con su rol, nivel de poder e interés y estrategia de involucramiento, viéndolos en una matriz de poder e interés. El sponsor debe aprobar el acta y esa aprobación queda registrada. Con el acta aprobada y al menos un interesado registrado, la fase de Inicio se considera completa y el proyecto puede solicitar el paso a Planificación."
 
