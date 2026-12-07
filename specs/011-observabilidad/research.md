@@ -334,5 +334,17 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
   - **promtool:** las reglas de alerta.
   - **El propio PR:** el entorno temporal, la prueba de carga, la captura y el tiempo del pipeline.
   - **Fase B, a mano:** APCu con varios hilos (D-07), sobrecarga de menos de 5 ms (SC-009, con 1 000 peticiones medidas con y sin el *middleware* en el entorno temporal), despliegue en Render con la prueba de humo, lectura desde Grafana Cloud, el panel en Cloud, las reglas importadas sin notificar en "sin datos", una alerta disparada de verdad (umbral temporal bajado en una copia de la regla en Cloud y restaurado después) y el acceso con los usuarios de demostración.
+- **Resultados de la fase B:**
+  - **Imagen de producción (T040, 2026-12-07):** 1,07 GB.
+    - Usuario `app` (UID 10001); sin Composer, Node, npm, git ni pcov; con `apcu`, `mongodb` y OPcache; sin `tests/` ni `.env`.
+    - Con la MongoDB de compose y `APP_ENV=production` arranca, migra y genera las cachés `config`, `route`, `view` y `event` sin errores.
+    - `/up` responde 200, `/estado.json` muestra el commit y `/metrics` sin token responde 401.
+    - Sin el comando de demostración, el arranque solo deja un aviso y sigue (D-20).
+  - **APCu con varios hilos (T023, 2026-12-07):** en la imagen de producción (4 hilos, límite de 512 MB):
+    - 1 500 peticiones a `/estado.json` con 25 simultáneas y 500 a `/up` con 50 simultáneas, sin reinicios.
+    - `/metrics` contó exactamente 1 501 (1 500 de la carga y 1 anterior) y no contó `/up`.
+    - Memoria del contenedor: 64 MiB.
+    - El plan B (un hilo) no hace falta.
+  - **Hallazgo fuera de la spec:** la imagen de **desarrollo** (`docker/app/Dockerfile`, con pcov) se cae por violación de segmento (código 139) con 20-25 peticiones simultáneas, también en `/up` y sin el *middleware* de métricas. Por lo tanto, no lo causa esta spec. No afecta a producción ni al entorno temporal, que usan la imagen de producción sin pcov. Se avisa en el PR para investigarlo aparte (`chore/`).
 - **Justificación:** el principio X: lo que no se ejecute queda marcado como no verificado, con su motivo, y bloquea la integración.
 - **Alternativas descartadas:** probar las alertas solo en Grafana Cloud (no sería repetible ni automático).

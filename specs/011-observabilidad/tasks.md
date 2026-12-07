@@ -104,8 +104,8 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T020 [P] [US2] Crear app/Services/Observabilidad/AccesoMetricas.php con `hash_equals` (research D-09)
 - [X] T021 [US2] Crear app/Http/Middleware/Observabilidad/MedirPeticiones.php y añadirlo a la pila global en bootstrap/app.php (`$middleware->append(...)`), con las reglas de contracts/metricas-http.md → "Medición de las peticiones" (research D-10)
 - [X] T022 [US2] Crear app/Http/Controllers/Observabilidad/MetricasController.php (invocable y delgado) y la ruta `GET /metrics` (`observabilidad.metricas`) en routes/web/observabilidad.php, sin los *middleware* de sesión, CSRF ni cookies (contracts/metricas-http.md)
-- [ ] T023 [US2] Verificación en Docker (research D-07): con la imagen de desarrollo (APCu activo), lanzar 50 peticiones concurrentes (`xargs -P 10 curl …`) a `/estado.json`. Comprobar que `/metrics` muestra exactamente las peticiones hechas por la suma de los hilos de FrankenPHP. Anotar aquí el resultado; si falla, aplicar el plan B de D-07 y registrarlo
-- [ ] T024 [US2] Punto de control: T013-T017 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/
+- [X] T023 [US2] Verificación en Docker (research D-07): con la imagen de desarrollo (APCu activo), lanzar 50 peticiones concurrentes (`xargs -P 10 curl …`) a `/estado.json`. Comprobar que `/metrics` muestra exactamente las peticiones hechas por la suma de los hilos de FrankenPHP. Anotar aquí el resultado; si falla, aplicar el plan B de D-07 y registrarlo. **Hecho con la imagen de producción**: la de desarrollo se cae con concurrencia por un motivo ajeno a la spec (research D-33)
+- [X] T024 [US2] Punto de control: T013-T017 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/
 
 ---
 
@@ -168,14 +168,14 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [ ] T036 [US1] Crear app/Services/Observabilidad/ConsultaPrometheus.php (cliente HTTP de Laravel con tiempo máximo de 10 s), app/Services/Observabilidad/ConsultaMetricasPr.php y los objetos de valor app/Services/Observabilidad/MetricasPr.php y app/Services/Observabilidad/MetricaPr.php (data-model.md §2; research D-14)
 - [ ] T037 [US1] Crear app/Console/Commands/Observabilidad/MetricasPrCommand.php (`observabilidad:metricas-pr`, delgado) (contracts/comandos.md)
 - [ ] T038 [US1] Crear app/Services/Calidad/LectorMonitoreo.php y ampliar app/Services/Calidad/ResultadoPipeline.php, app/Services/Calidad/ResumenPr.php (paso `monitoreo` y sección nueva) y app/Console/Commands/Calidad/ResumenPrCommand.php con las opciones nuevas (research D-16)
-- [ ] T039 [US1] Crear la imagen de producción (research D-19 y D-20):
+- [X] T039 [US1] Crear la imagen de producción (research D-19 y D-20):
   - docker/produccion/Dockerfile: etapas `base`, `dependencias`, `assets` y `final`; carpetas explícitas; usuario `app` (UID 10001); `ARG APP_COMMIT`; `ENV` no secretas de D-19.
   - docker/produccion/Caddyfile: `num_threads {$FRANKENPHP_HILOS}` y HTTP en `{$SERVER_NAME}`.
   - docker/produccion/php.ini: `php.ini-production` con OPcache y `validate_timestamps=0`.
   - docker/produccion/entrypoint.sh: comprobaciones, `SERVER_NAME` desde `PORT`, cachés, `migrate --force`, `despliegue:demostracion` sin bloquear y `exec frankenphp run`.
 
   Revisar .dockerignore para que el contexto no incluya `tests/`, `specs/` ni `.env`.
-- [ ] T040 [US1] Verificar la imagen de producción en local:
+- [X] T040 [US1] Verificar la imagen de producción en local:
   - `docker build -f docker/produccion/Dockerfile …` termina.
   - `id -u` ≠ 0; `composer`, `node` y `pcov` no existen; `php -m` incluye `apcu`, `mongodb` y `Zend OPcache`.
   - Con la MongoDB de compose y `APP_ENV=production`, arranca, migra, ejecuta `route:cache` sin errores, `/up` responde 200 y `/estado.json` muestra el commit.
