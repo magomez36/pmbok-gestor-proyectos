@@ -33,9 +33,7 @@ class EntregablesControl
         $pendientes = SolicitudCambio::query()->where('proyecto_id', $proyecto->id)
             ->whereIn('estado', [EstadoSolicitudCambio::Registrada->value, EstadoSolicitudCambio::EnAnalisis->value])->count();
 
-        $pendientes === 0
-            ? $this->entregables->completar($proyecto, 'control.control_cambios', 'No quedan solicitudes de cambio sin resolver.')
-            : $this->entregables->reabrir($proyecto, 'control.control_cambios', $pendientes === 1 ? 'Hay 1 solicitud de cambio sin resolver.' : "Hay {$pendientes} solicitudes de cambio sin resolver.");
+        $this->revisar($proyecto, 'control.control_cambios', $pendientes, 'No quedan solicitudes de cambio sin resolver.', 'Solicitudes de cambio sin resolver');
     }
 
     public function revisarRiesgos(Proyecto $proyecto): void
@@ -43,9 +41,7 @@ class EntregablesControl
         $atrasados = Riesgo::query()->where('proyecto_id', $proyecto->id)->where('estado', '!=', EstadoRiesgo::Cerrado->value)->get()
             ->reject(fn (Riesgo $riesgo) => self::alDia($riesgo))->count();
 
-        $atrasados === 0
-            ? $this->entregables->completar($proyecto, 'control.seguimiento_riesgos', 'Cada riesgo abierto tiene un seguimiento de los últimos '.self::DIAS_SEGUIMIENTO.' días.')
-            : $this->entregables->reabrir($proyecto, 'control.seguimiento_riesgos', $atrasados === 1 ? 'Falta el seguimiento de 1 riesgo abierto.' : "Falta el seguimiento de {$atrasados} riesgos abiertos.");
+        $this->revisar($proyecto, 'control.seguimiento_riesgos', $atrasados, 'Cada riesgo abierto tiene un seguimiento de los últimos '.self::DIAS_SEGUIMIENTO.' días.', 'Riesgos abiertos sin seguimiento reciente');
     }
 
     public function leccionRegistrada(Proyecto $proyecto, string $id, string $titulo): void
@@ -60,5 +56,17 @@ class EntregablesControl
 
         return $riesgo->estado === EstadoRiesgo::Cerrado
             || ($ultimo !== null && $ultimo >= Fechas::ahora()->subDays(self::DIAS_SEGUIMIENTO)->toDateString());
+    }
+
+    /** Completa el entregable si no queda nada pendiente; si no, lo reabre e indica cuánto falta. */
+    private function revisar(Proyecto $proyecto, string $clave, int $pendientes, string $completo, string $falta): void
+    {
+        if ($pendientes === 0) {
+            $this->entregables->completar($proyecto, $clave, $completo);
+
+            return;
+        }
+
+        $this->entregables->reabrir($proyecto, $clave, "{$falta}: {$pendientes}.");
     }
 }

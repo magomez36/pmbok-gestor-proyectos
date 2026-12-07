@@ -39,7 +39,7 @@ description: "Tareas de la spec 008: Seguimiento, control y cambios"
 - [X] T012 Matriz rol × ruta, registros de otro proyecto y proyecto cerrado, en tests/Feature/Control/AislamientoControlTest.php (FR-016, FR-017, SC-004)
 - [X] T013 docs/trazabilidad.md y CLAUDE.md
 - [X] T014 Verificación en el navegador ([quickstart.md](quickstart.md)) y accesibilidad con axe en los dos modos (FR-019, SC-005)
-- [ ] T015 `/speckit-converge`, `composer calidad`, `calidad:verificar-marcas`, push y PR
+- [X] T015 `/speckit-converge`, `composer calidad`, `calidad:verificar-marcas`, push y PR
 
 ## Cobertura
 
