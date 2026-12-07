@@ -146,14 +146,14 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T048 [P] [US5] Test de `RaciService`: `matriz()` (filas de nivel 1, columnas de miembros activos más los dados de baja con rol, estado de cada fila); `guardar()` crea, cambia y borra asignaciones; dos Aprobadores rechazado; miembro de otro proyecto rechazado; elemento que no es de nivel 1 rechazado; entregable completo y reabierto al añadir un elemento de nivel 1 (vía `AlcanceService`); bitácora `planificacion.raci.actualizada` con anterior y nuevo, en tests/Feature/Planificacion/RaciServiceTest.php
-- [ ] T049 [P] [US5] Test HTTP de la RACI: tabla con `th` de fila y de columna, "A · Aprobador", celdas vacías con "Sin rol", estado de cada fila, leyenda, estados vacíos (sin elementos, sin equipo), formulario con una selección por miembro y error de dos Aprobadores, en tests/Feature/Planificacion/RaciHttpTest.php
+- [X] T048 [P] [US5] Test de `RaciService`: `matriz()` (filas de nivel 1, columnas de miembros activos más los dados de baja con rol, estado de cada fila); `guardar()` crea, cambia y borra asignaciones; dos Aprobadores rechazado; miembro de otro proyecto rechazado; elemento que no es de nivel 1 rechazado; entregable completo y reabierto al añadir un elemento de nivel 1 (vía `AlcanceService`); bitácora `planificacion.raci.actualizada` con anterior y nuevo, en tests/Feature/Planificacion/RaciServiceTest.php
+- [X] T049 [P] [US5] Test HTTP de la RACI: tabla con `th` de fila y de columna, "A · Aprobador", celdas vacías con "Sin rol", estado de cada fila, leyenda, estados vacíos (sin elementos, sin equipo), formulario con una selección por miembro y error de dos Aprobadores, en tests/Feature/Planificacion/RaciHttpTest.php
 
 ### Implementación
 
-- [ ] T050 [US5] `RaciService` (data-model.md `AsignacionRaci.elemento_alcance_id` de nivel 1, `AsignacionRaci.miembro_id` del proyecto, un solo `A` por elemento) en app/Services/Planificacion/RaciService.php
-- [ ] T051 [P] [US5] `GuardarRaciRequest` (data-model.md `AsignacionRaci.rol`) en app/Http/Requests/Planificacion/GuardarRaciRequest.php
-- [ ] T052 [US5] `RaciController`, rutas y vistas `raci/index` y `raci/formulario`
+- [X] T050 [US5] `RaciService` (data-model.md `AsignacionRaci.elemento_alcance_id` de nivel 1, `AsignacionRaci.miembro_id` del proyecto, un solo `A` por elemento) en app/Services/Planificacion/RaciService.php
+- [X] T051 [P] [US5] `GuardarRaciRequest` (data-model.md `AsignacionRaci.rol`) en app/Http/Requests/Planificacion/GuardarRaciRequest.php
+- [X] T052 [US5] `RaciController`, rutas y vistas `raci/index` y `raci/formulario`
 
 ---
 

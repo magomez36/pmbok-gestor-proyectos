@@ -35,8 +35,9 @@ it('valida la actividad con mensajes en español junto a cada campo', function (
     'valor no válido' => [['valor_planificado' => 'mil'], 'valor_planificado', 'Escribe un importe en dólares con coma decimal, por ejemplo 25,50.'],
     'sin hito sí o no' => [['es_hito' => ''], 'es_hito', 'El campo es un hito es obligatorio.'],
     'orden no numérico' => [['orden' => 'uno'], 'orden', 'El campo orden debe ser un número entero.'],
-    'tipo de dependencia' => [['dependencias' => [['actividad_id' => 'x', 'tipo' => 'zz', 'desfase_dias' => '0']]], 'dependencias.0.tipo', 'El valor elegido en tipo de dependencia no es válido.'],
-    'desfase fuera de rango' => [['dependencias' => [['actividad_id' => 'x', 'tipo' => 'fs', 'desfase_dias' => '400']]], 'dependencias.0.desfase_dias', 'El campo desfase en días debe estar entre -365 y 365.'],
+    'tipo de dependencia' => [['dependencias' => [['actividad_id' => 'x', 'tipo' => 'zz', 'desfase_dias' => '0']]], 'dependencias', 'Predecesora 1: elige un tipo de dependencia válido.'],
+    'desfase fuera de rango' => [['dependencias' => [['actividad_id' => '', 'tipo' => 'fs', 'desfase_dias' => ''], ['actividad_id' => 'x', 'tipo' => 'fs', 'desfase_dias' => '400']]], 'dependencias', 'Predecesora 2: el desfase debe ser un número entero de días entre -365 y 365.'],
+    'desfase decimal' => [['dependencias' => [['actividad_id' => 'x', 'tipo' => 'fs', 'desfase_dias' => '1.5']]], 'dependencias', 'Predecesora 1: el desfase debe ser un número entero de días entre -365 y 365.'],
 ]);
 
 it('guarda un hito con valor cero e ignora las filas de dependencia vacías', function () {

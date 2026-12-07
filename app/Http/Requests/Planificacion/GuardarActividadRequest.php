@@ -5,7 +5,7 @@ namespace App\Http\Requests\Planificacion;
 use App\Models\Enums\TipoDependencia;
 use App\Services\Planificacion\Importe;
 use Carbon\CarbonImmutable;
-use Illuminate\Validation\Rule;
+use Closure;
 use Illuminate\Validation\Validator;
 
 /**
@@ -30,17 +30,15 @@ class GuardarActividadRequest extends SolicitudPlanificacion
             'valor_planificado' => ['required', 'string', $this->reglaImporte()],
             'responsable_miembro_id' => ['nullable', 'string', 'max:40'],
             'orden' => ['required', 'integer', 'min:1', 'max:9999'],
-            'dependencias' => ['nullable', 'array', 'max:'.self::MAXIMO_DEPENDENCIAS],
-            'dependencias.*.actividad_id' => ['nullable', 'string', 'max:40'],
-            'dependencias.*.tipo' => ['required_with:dependencias.*.actividad_id', 'nullable', Rule::enum(TipoDependencia::class)],
-            'dependencias.*.desfase_dias' => ['nullable', 'integer', 'between:-365,365'],
+            // Un solo error del grupo, que se ve junto a las predecesoras (los controles con corchetes no lo muestran).
+            'dependencias' => ['nullable', 'array', 'max:'.self::MAXIMO_DEPENDENCIAS, $this->reglaDependencias()],
         ];
     }
 
     /**
      * Un hito dura cero días y no tiene valor planificado (FR-012).
      *
-     * @return list<\Closure(Validator): void>
+     * @return list<Closure(Validator): void>
      */
     public function after(): array
     {
@@ -59,6 +57,34 @@ class GuardarActividadRequest extends SolicitudPlanificacion
         }];
     }
 
+    /** Cada fila con predecesora: tipo válido y desfase entero entre −365 y 365. */
+    private function reglaDependencias(): Closure
+    {
+        return function (string $atributo, mixed $valor, Closure $fallo) {
+            foreach (array_values((array) $valor) as $indice => $fila) {
+                $fila = (array) $fila;
+                if (! filled($fila['actividad_id'] ?? null)) {
+                    continue;
+                }
+
+                $numero = $indice + 1;
+                $desfase = $fila['desfase_dias'] ?? '0';
+
+                if (TipoDependencia::tryFrom((string) ($fila['tipo'] ?? '')) === null) {
+                    $fallo("Predecesora {$numero}: elige un tipo de dependencia válido.");
+
+                    return;
+                }
+
+                if (filled($desfase) && (filter_var($desfase, FILTER_VALIDATE_INT) === false || abs((int) $desfase) > 365)) {
+                    $fallo("Predecesora {$numero}: el desfase debe ser un número entero de días entre -365 y 365.");
+
+                    return;
+                }
+            }
+        };
+    }
+
     /** @return array<string, string> */
     public function attributes(): array
     {
@@ -72,9 +98,6 @@ class GuardarActividadRequest extends SolicitudPlanificacion
             'responsable_miembro_id' => 'responsable',
             'orden' => 'orden',
             'dependencias' => 'dependencias',
-            'dependencias.*.actividad_id' => 'predecesora',
-            'dependencias.*.tipo' => 'tipo de dependencia',
-            'dependencias.*.desfase_dias' => 'desfase en días',
         ];
     }
 
