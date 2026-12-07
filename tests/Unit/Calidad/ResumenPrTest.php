@@ -5,6 +5,7 @@ use App\Services\Calidad\IssueSonar;
 use App\Services\Calidad\IssuesSonar;
 use App\Services\Calidad\ResultadoPipeline;
 use App\Services\Calidad\ResumenPr;
+use App\Services\Observabilidad\MetricasPr;
 
 /**
  * @param  array<string, mixed>  $cambios
@@ -143,4 +144,108 @@ it('muestra los issues como no disponibles o no ejecutados sin datos', function 
         ->toContain('| Issues nuevos de SonarQube | ⚪ No disponible |')
         ->and((new ResumenPr)->generar(resultado(['pasos' => ['issues' => 'skipped']])))
         ->toContain('| Issues nuevos de SonarQube | ⏭️ No ejecutado |');
+});
+
+// Spec 011 (research D-16; contracts/comandos.md → calidad:resumen-pr): reglas de alerta y monitoreo.
+
+function metricasMonitoreo(array $cambios = []): MetricasPr
+{
+    return MetricasPr::desdeArray(array_replace_recursive([
+        'version' => 1,
+        'estado' => 'correcto',
+        'motivo' => null,
+        'ventana' => ['desde' => '2026-12-07T15:00:00Z', 'hasta' => '2026-12-07T15:01:10Z', 'segundos' => 70],
+        'peticiones' => 1812,
+        'metricas' => [
+            'latencia_p95_ms' => ['valor' => 184.2, 'umbral' => 1000, 'comparacion' => '<=', 'resultado' => 'dentro'],
+            'tasa_errores_pct' => ['valor' => 0.0, 'umbral' => 1, 'comparacion' => '<=', 'resultado' => 'dentro'],
+            'peticiones_por_segundo' => ['valor' => 11.6, 'umbral' => null, 'comparacion' => null, 'resultado' => 'informativa'],
+            'memoria_max_mb' => ['valor' => 143.5, 'umbral' => 512, 'comparacion' => '<=', 'resultado' => 'dentro'],
+        ],
+    ], $cambios)) ?? throw new LogicException('Datos de monitoreo de prueba no válidos');
+}
+
+it('añade las filas de reglas y monitoreo después de los issues de SonarQube', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'pasos' => ['issues' => 'success', 'reglas' => 'success', 'monitoreo' => 'failure', 'marcas' => 'success'],
+        'issuesSonar' => new IssuesSonar(0, []),
+    ]));
+
+    expect($markdown)->toContain(
+        "| Issues nuevos de SonarQube | ✅ 0 |\n| Reglas de alerta (promtool) | ✅ Correcto |\n| Monitoreo (Prometheus y Grafana) | ❌ Falló |\n| Marca de no verificado | ✅ Sin apariciones |"
+    );
+});
+
+it('muestra los cuatro estados de la fila de monitoreo', function (?string $paso, string $texto) {
+    $pasos = $paso === null ? [] : ['monitoreo' => $paso];
+
+    expect((new ResumenPr)->generar(resultado(['pasos' => $pasos])))
+        ->toContain("| Monitoreo (Prometheus y Grafana) | {$texto} |");
+})->with([
+    ['success', '✅ Correcto'],
+    ['failure', '❌ Falló'],
+    ['skipped', '⏭️ No ejecutado'],
+    [null, '⚪ No disponible'],
+]);
+
+it('muestra la sección de monitoreo después del Quality Gate con la tabla y los enlaces', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'monitoreo' => metricasMonitoreo(),
+        'enlaceCaptura' => 'https://github.com/o/r/actions/runs/1/artifacts/2',
+        'enlaceEjecucion' => 'https://github.com/o/r/actions/runs/1',
+    ]));
+
+    expect($markdown)->toContain(implode("\n", [
+        '**Quality Gate:** ✅ Aprobado · [Ver detalle en SonarQube Cloud](https://sonarcloud.io/dashboard?id=magomez36_pmbok-gestor-proyectos&pullRequest=7)',
+        '',
+        '### Monitoreo del entorno temporal',
+        '',
+        '| Métrica | Valor | Umbral | Resultado |',
+        '|---|---|---|---|',
+        '| Latencia p95 | 184,2 ms | ≤ 1.000 ms | ✅ Dentro |',
+        '| Tasa de errores | 0,0 % | ≤ 1 % | ✅ Dentro |',
+        '| Peticiones por segundo | 11,6 | — | ℹ️ Informativa |',
+        '| Memoria máxima | 143,5 MB | ≤ 512 MB | ✅ Dentro |',
+        '',
+        '1.812 peticiones en 70 s · [Captura del panel de Grafana](https://github.com/o/r/actions/runs/1/artifacts/2) · [Ejecución del pipeline](https://github.com/o/r/actions/runs/1)',
+    ]))->not->toContain('**Motivo:**');
+});
+
+it('marca las métricas fuera de umbral o no disponibles y muestra el motivo', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'monitoreo' => metricasMonitoreo([
+            'estado' => 'sin_datos',
+            'motivo' => 'Prometheus no devolvió datos de la memoria máxima',
+            'metricas' => [
+                'latencia_p95_ms' => ['valor' => 1250.5, 'resultado' => 'fuera'],
+                'memoria_max_mb' => ['valor' => null, 'resultado' => 'no_disponible'],
+            ],
+        ]),
+    ]));
+
+    expect($markdown)
+        ->toContain('| Latencia p95 | 1.250,5 ms | ≤ 1.000 ms | ❌ Fuera |')
+        ->toContain('| Memoria máxima | no disponible | ≤ 512 MB | ⚪ No disponible |')
+        ->toContain('**Motivo:** Prometheus no devolvió datos de la memoria máxima')
+        ->toContain('1.812 peticiones en 70 s · Captura del panel no disponible');
+});
+
+it('indica que el monitoreo no está disponible si no hay JSON', function () {
+    $markdown = (new ResumenPr)->generar(resultado(['enlaceEjecucion' => 'https://github.com/o/r/actions/runs/1']));
+
+    expect($markdown)
+        ->toContain("### Monitoreo del entorno temporal\n\nMonitoreo no disponible: el entorno temporal no se ejecutó o no arrancó. Revisa la ejecución. · [Ejecución del pipeline](https://github.com/o/r/actions/runs/1)")
+        ->not->toContain('| Métrica |');
+});
+
+it('no enlaza la ejecución si no se indica', function () {
+    expect((new ResumenPr)->generar(resultado()))
+        ->toContain("Monitoreo no disponible: el entorno temporal no se ejecutó o no arrancó. Revisa la ejecución.\n")
+        ->not->toContain('[Ejecución del pipeline]');
+});
+
+it('indica que las peticiones no están disponibles si Prometheus no respondió', function () {
+    expect((new ResumenPr)->generar(resultado(['monitoreo' => metricasMonitoreo(['estado' => 'sin_datos', 'motivo' => 'Prometheus no respondió', 'peticiones' => null])])))
+        ->toContain('**Motivo:** Prometheus no respondió')
+        ->toContain('Peticiones no disponibles en 70 s · Captura del panel no disponible');
 });

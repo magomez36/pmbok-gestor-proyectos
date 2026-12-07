@@ -85,3 +85,51 @@ it('incluye los issues nuevos de SonarQube con --paso-issues y el enlace del PR'
         ->toContain('- **CRITICAL** Define a constant instead of duplicating this literal "fase" 4 times. (`app/Services/Portafolio/MotorFases.php:42`)')
         ->toContain('(https://sonarcloud.io/project/issues?id=magomez36_pmbok-gestor-proyectos&pullRequest=7&resolved=false)');
 });
+
+// Spec 011 (contracts/comandos.md → calidad:resumen-pr): opciones del monitoreo y de las reglas.
+
+it('incluye el monitoreo, las reglas y los enlaces de la captura y la ejecución', function () {
+    $monitoreo = tempnam(sys_get_temp_dir(), 'monitoreo');
+    file_put_contents($monitoreo, json_encode([
+        'version' => 1,
+        'estado' => 'correcto',
+        'motivo' => null,
+        'ventana' => ['desde' => '2026-12-07T15:00:00Z', 'hasta' => '2026-12-07T15:01:10Z', 'segundos' => 70],
+        'peticiones' => 812,
+        'metricas' => [
+            'latencia_p95_ms' => ['valor' => 184.2, 'umbral' => 1000, 'comparacion' => '<=', 'resultado' => 'dentro'],
+            'tasa_errores_pct' => ['valor' => 0.0, 'umbral' => 1, 'comparacion' => '<=', 'resultado' => 'dentro'],
+            'peticiones_por_segundo' => ['valor' => 11.6, 'umbral' => null, 'comparacion' => null, 'resultado' => 'informativa'],
+            'memoria_max_mb' => ['valor' => 143.5, 'umbral' => 512, 'comparacion' => '<=', 'resultado' => 'dentro'],
+        ],
+    ]));
+
+    $this->artisan('calidad:resumen-pr', [
+        '--salida' => $this->salida,
+        '--monitoreo' => $monitoreo,
+        '--paso-reglas' => 'success',
+        '--paso-monitoreo' => 'success',
+        '--enlace-captura' => 'https://github.com/o/r/actions/runs/1/artifacts/2',
+        '--enlace-ejecucion' => 'https://github.com/o/r/actions/runs/1',
+    ])->assertExitCode(0);
+
+    expect(file_get_contents($this->salida))
+        ->toContain('| Reglas de alerta (promtool) | ✅ Correcto |')
+        ->toContain('| Monitoreo (Prometheus y Grafana) | ✅ Correcto |')
+        ->toContain('| Latencia p95 | 184,2 ms | ≤ 1.000 ms | ✅ Dentro |')
+        ->toContain('812 peticiones en 70 s · [Captura del panel de Grafana](https://github.com/o/r/actions/runs/1/artifacts/2) · [Ejecución del pipeline](https://github.com/o/r/actions/runs/1)');
+
+    @unlink($monitoreo);
+});
+
+it('indica que no hay monitoreo si falta el JSON', function () {
+    $this->artisan('calidad:resumen-pr', [
+        '--salida' => $this->salida,
+        '--monitoreo' => '/no/existe/metricas.json',
+        '--paso-monitoreo' => 'skipped',
+    ])->assertExitCode(0);
+
+    expect(file_get_contents($this->salida))
+        ->toContain('| Monitoreo (Prometheus y Grafana) | ⏭️ No ejecutado |')
+        ->toContain('Monitoreo no disponible: el entorno temporal no se ejecutó o no arrancó.');
+});
