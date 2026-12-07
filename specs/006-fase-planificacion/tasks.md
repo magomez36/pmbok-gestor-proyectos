@@ -44,7 +44,7 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 - [X] T006 Implementar `Importe` (delegando en `App\Services\Inicio\ImporteEnTexto`, research D-11) en app/Services/Planificacion/Importe.php
 - [X] T007 Implementar `ReglasPlanificacion` (impedimentos, `estaAprobada()`, `cambiar($proyectoId, $grupo, Closure)` y `exigir()`) en app/Services/Planificacion/ReglasPlanificacion.php
 - [X] T008 Implementar `EntregablesPlanificacion` (`evaluar()`, `sincronizar()` con comentario y `ReferenciaEntregable` resumidos) en app/Services/Planificacion/EntregablesPlanificacion.php
-- [ ] T009 Vistas comunes: `partes/pagina` (indicador del ciclo de vida, encabezado con migas `Portafolio › {proyecto} › Planificación › …`, resumen de errores, error del campo `planificacion`, navegación y aviso de solo lectura), `partes/navegacion` (resumen, enfoque, equipo, alcance, cronograma, presupuesto, RACI, riesgos, comunicaciones, criterios; `aria-current` en la actual), `partes/solo-lectura` (motivo y, si la planificación está aprobada, enlaces a `control.cambios.index` y `control.lineas-base.index`) y `partes/casillas` (research D-16) en resources/views/planificacion/partes/
+- [X] T009 Vistas comunes: `partes/pagina` (indicador del ciclo de vida, encabezado con migas `Portafolio › {proyecto} › Planificación › …`, resumen de errores, error del campo `planificacion`, navegación y aviso de solo lectura), `partes/navegacion` (resumen, enfoque, equipo, alcance, cronograma, presupuesto, RACI, riesgos, comunicaciones, criterios; `aria-current` en la actual), `partes/solo-lectura` (motivo y, si la planificación está aprobada, enlaces a `control.cambios.index` y `control.lineas-base.index`) y `partes/casillas` (research D-16) en resources/views/planificacion/partes/
 
 **Punto de control**: base lista; las historias pueden empezar.
 
@@ -58,19 +58,19 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero, deben fallar)
 
-- [ ] T010 [P] [US1] Test de `GuardarEnfoqueRequest` (enfoque obligatorio y del enum, justificación obligatoria ≤ 2000; data-model.md `PlanProyecto.enfoque`, `PlanProyecto.justificacion_enfoque`) en tests/Feature/Planificacion/GuardarEnfoqueRequestTest.php
-- [ ] T011 [P] [US1] Test de `PlanService::guardarEnfoque()`: crea el plan la primera vez (criterios vacíos), edita después con anterior y nuevo en la bitácora (`planificacion.enfoque.guardado`), sin cambios no escribe, completa el entregable en la misma transacción, impedimentos de `paraPlan`, fallo de la bitácora que deshace todo; y `elementosQueNoEncajan()` tras cambiar de enfoque, en tests/Feature/Planificacion/PlanServiceTest.php
-- [ ] T012 [P] [US1] Test de `GuardarMiembroRequest` (data-model.md `MiembroEquipo.nombre`, `.rol`, `.correo`, `.dedicacion_porcentaje`, `.costo_hora_centavos` vía `costo_hora`, `.fecha_alta`, `.fecha_baja`) en tests/Feature/Planificacion/GuardarMiembroRequestTest.php
-- [ ] T013 [P] [US1] Test de `EquipoService`: alta (capacitaciones vacías), edición, baja; `impedimentoParaEliminar()` con cada referencia (actividad, riesgo, comunicación, RACI, tarea, horas, incidente; research D-19); bitácora `planificacion.miembro.*`; editable en cualquier fase salvo cerrado, en tests/Feature/Planificacion/EquipoServiceTest.php
-- [ ] T014 [P] [US1] Test HTTP de enfoque y equipo: resumen y pantallas con el indicador del ciclo de vida; formulario del enfoque en lectura con el motivo fuera de Planificación o tras aprobar; lista del equipo con su estado vacío; alta, edición y eliminación con el diálogo de confirmación; eliminación impedida con el motivo; fechas e importes como se escribieron, en tests/Feature/Planificacion/EnfoqueEquipoHttpTest.php
+- [X] T010 [P] [US1] Test de `GuardarEnfoqueRequest` (enfoque obligatorio y del enum, justificación obligatoria ≤ 2000; data-model.md `PlanProyecto.enfoque`, `PlanProyecto.justificacion_enfoque`) en tests/Feature/Planificacion/GuardarEnfoqueRequestTest.php
+- [X] T011 [P] [US1] Test de `PlanService::guardarEnfoque()`: crea el plan la primera vez (criterios vacíos), edita después con anterior y nuevo en la bitácora (`planificacion.enfoque.guardado`), sin cambios no escribe, completa el entregable en la misma transacción, impedimentos de `paraPlan`, fallo de la bitácora que deshace todo; y `elementosQueNoEncajan()` tras cambiar de enfoque, en tests/Feature/Planificacion/PlanServiceTest.php
+- [X] T012 [P] [US1] Test de `GuardarMiembroRequest` (data-model.md `MiembroEquipo.nombre`, `.rol`, `.correo`, `.dedicacion_porcentaje`, `.costo_hora_centavos` vía `costo_hora`, `.fecha_alta`, `.fecha_baja`) en tests/Feature/Planificacion/GuardarMiembroRequestTest.php
+- [X] T013 [P] [US1] Test de `EquipoService`: alta (capacitaciones vacías), edición, baja; `impedimentoParaEliminar()` con cada referencia (actividad, riesgo, comunicación, RACI, tarea, horas, incidente; research D-19); bitácora `planificacion.miembro.*`; editable en cualquier fase salvo cerrado, en tests/Feature/Planificacion/EquipoServiceTest.php
+- [X] T014 [P] [US1] Test HTTP de enfoque y equipo: resumen y pantallas con el indicador del ciclo de vida; formulario del enfoque en lectura con el motivo fuera de Planificación o tras aprobar; lista del equipo con su estado vacío; alta, edición y eliminación con el diálogo de confirmación; eliminación impedida con el motivo; fechas e importes como se escribieron, en tests/Feature/Planificacion/EnfoqueEquipoHttpTest.php
 
 ### Implementación
 
-- [ ] T015 [US1] `PlanService` (enfoque; los criterios se añaden en US8) en app/Services/Planificacion/PlanService.php
-- [ ] T016 [US1] `EquipoService` (data-model.md `MiembroEquipo.capacitaciones` vacío al crear y sin tocar) en app/Services/Planificacion/EquipoService.php
-- [ ] T017 [P] [US1] `GuardarEnfoqueRequest` (data-model.md `PlanProyecto.enfoque`, `PlanProyecto.justificacion_enfoque`) y `GuardarMiembroRequest` (data-model.md `MiembroEquipo.nombre`, `.rol`, `.correo`, `.dedicacion_porcentaje`, `.costo_hora_centavos`, `.fecha_alta`, `.fecha_baja`), con `datosValidados()`, en app/Http/Requests/Planificacion/
-- [ ] T018 [US1] `ResumenController` (versión mínima: navegación y entregables con `EntregablesPlanificacion::evaluar()`), `EnfoqueController` y `EquipoController`, con sus rutas en routes/web/planificacion.php (app/Http/Controllers/Planificacion/)
-- [ ] T019 [US1] Vistas `resumen`, `enfoque`, `equipo/index`, `equipo/formulario` en resources/views/planificacion/
+- [X] T015 [US1] `PlanService` (enfoque; los criterios se añaden en US8) en app/Services/Planificacion/PlanService.php
+- [X] T016 [US1] `EquipoService` (data-model.md `MiembroEquipo.capacitaciones` vacío al crear y sin tocar) en app/Services/Planificacion/EquipoService.php
+- [X] T017 [P] [US1] `GuardarEnfoqueRequest` (data-model.md `PlanProyecto.enfoque`, `PlanProyecto.justificacion_enfoque`) y `GuardarMiembroRequest` (data-model.md `MiembroEquipo.nombre`, `.rol`, `.correo`, `.dedicacion_porcentaje`, `.costo_hora_centavos`, `.fecha_alta`, `.fecha_baja`), con `datosValidados()`, en app/Http/Requests/Planificacion/
+- [X] T018 [US1] `ResumenController` (versión mínima: navegación y entregables con `EntregablesPlanificacion::evaluar()`), `EnfoqueController` y `EquipoController`, con sus rutas en routes/web/planificacion.php (app/Http/Controllers/Planificacion/)
+- [X] T019 [US1] Vistas `resumen`, `enfoque`, `equipo/index`, `equipo/formulario` en resources/views/planificacion/
 
 **Punto de control**: US1 demostrable.
 
