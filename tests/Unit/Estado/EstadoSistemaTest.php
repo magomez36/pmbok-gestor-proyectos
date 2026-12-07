@@ -11,6 +11,7 @@ function estadoCon(EstadoDependencia ...$dependencias): EstadoSistema
     return new EstadoSistema(
         aplicacion: 'Gestor de proyectos PMBOK',
         version: '0.1.0',
+        commit: null,
         entorno: 'testing',
         comprobadoEn: CarbonImmutable::parse('2026-12-05 15:04:05', 'UTC'),
         dependencias: $dependencias,
@@ -37,6 +38,7 @@ it('serializa según el contrato JSON con la fecha en UTC', function () {
     expect($estado->toArray())->toBe([
         'aplicacion' => 'Gestor de proyectos PMBOK',
         'version' => '0.1.0',
+        'commit' => null,
         'entorno' => 'testing',
         'comprobado_en' => '2026-12-05T15:04:05Z',
         'estado' => 'operativo',
@@ -44,6 +46,13 @@ it('serializa según el contrato JSON con la fecha en UTC', function () {
             ['nombre' => 'base_datos', 'estado' => 'operativa', 'latencia_ms' => 3],
         ],
     ]);
+});
+
+it('abrevia el commit a 7 caracteres y lo deja nulo si no se conoce (spec 011)', function () {
+    $conCommit = new EstadoSistema('PMBOK', '0.1.0', '9f4ef54c0e1d2a3b', 'production', CarbonImmutable::now('UTC'), []);
+
+    expect($conCommit->commitCorto())->toBe('9f4ef54')
+        ->and(estadoCon()->commitCorto())->toBeNull();
 });
 
 it('representa la latencia nula cuando la dependencia no responde', function () {

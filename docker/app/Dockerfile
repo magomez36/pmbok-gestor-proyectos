@@ -7,7 +7,8 @@ FROM node:26-slim AS node
 
 FROM dunglas/frankenphp:1-php8.4
 
-RUN install-php-extensions mongodb pcov intl zip pcntl \
+# apcu: almacén compartido de las métricas de Prometheus entre los hilos de FrankenPHP (spec 011, D-07).
+RUN install-php-extensions mongodb pcov intl zip pcntl apcu \
     && apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*

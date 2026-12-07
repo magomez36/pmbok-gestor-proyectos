@@ -312,6 +312,14 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
   - Imágenes de contenedor con **etiqueta exacta** (no `latest`), elegidas en la implementación entre las estables publicadas en ese momento: `prom/prometheus` (v3), `grafana/grafana` (12 o 13, la estable), `grafana/grafana-image-renderer` y `grafana/k6`.
   - Acciones de GitHub nuevas: `docker/setup-buildx-action`, `docker/login-action`, `docker/build-push-action`, `docker/metadata-action` (si hace falta) y `actions/upload-artifact`. Las de terceros se fijan por SHA con la versión en comentario, igual que en la 001.
   - Sin dependencias de npm.
+  - **Versiones fijadas en la implementación (T002, 2026-12-07)**, comprobadas en Docker Hub y en la API de GitHub:
+    - Imágenes: `prom/prometheus:v3.16.0`, `grafana/grafana:13.3.2`, `grafana/grafana-image-renderer:v5.12.12`, `grafana/k6:2.4.0` y `zricethezav/gitleaks:v8.30.1` (búsqueda de secretos en local, T070).
+    - Acciones de terceros:
+      - `docker/setup-buildx-action` v4.4.1 (`f87e5991a6d7451dcb8d9637bfbc97413f497069`)
+      - `docker/login-action` v4.8.0 (`8aa5831fb8d48d8f76594c7ddde61ae58019f550`)
+      - `docker/build-push-action` v7.4.0 (`c3c9e263c25d99ce0380d002d59b67737d91b0dc`)
+    - `actions/upload-artifact@v7` va por etiqueta, como las demás acciones oficiales del *workflow*.
+    - No hace falta `docker/metadata-action`: las etiquetas se escriben directamente.
 - **Justificación:** el principio VII exige justificar cada dependencia; las versiones exactas hacen reproducible el entorno temporal; fijar por SHA protege un job con permisos de escritura en el PR y en el registro.
 - **Alternativas descartadas:** etiquetas flotantes (`latest`), porque un cambio de Grafana podría romper el panel o la captura sin cambiar el código.
 

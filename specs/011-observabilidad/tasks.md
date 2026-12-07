@@ -32,9 +32,9 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 **Propósito**: un punto de partida en verde y las versiones exactas de las piezas externas.
 
-- [ ] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama recién creada, como línea base de tests y cobertura antes de la 011
-- [ ] T002 Elegir y registrar en research.md (D-31) las **etiquetas exactas** de `prom/prometheus` (v3), `grafana/grafana`, `grafana/grafana-image-renderer` y `grafana/k6`, comprobadas con `docker manifest inspect`. Registrar también los SHA de `docker/setup-buildx-action`, `docker/login-action` y `docker/build-push-action`, y la versión de `actions/upload-artifact` que se usará
-- [ ] T003 [P] Crear routes/web/observabilidad.php con el comentario de cabecera de la spec, sin rutas todavía (contracts/metricas-http.md)
+- [X] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama recién creada, como línea base de tests y cobertura antes de la 011
+- [X] T002 Elegir y registrar en research.md (D-31) las **etiquetas exactas** de `prom/prometheus` (v3), `grafana/grafana`, `grafana/grafana-image-renderer` y `grafana/k6`, comprobadas con `docker manifest inspect`. Registrar también los SHA de `docker/setup-buildx-action`, `docker/login-action` y `docker/build-push-action`, y la versión de `actions/upload-artifact` que se usará
+- [X] T003 [P] Crear routes/web/observabilidad.php con el comentario de cabecera de la spec, sin rutas todavía (contracts/metricas-http.md)
 
 ---
 
@@ -44,21 +44,21 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Tests fundacionales (primero; deben fallar)
 
-- [ ] T004 [P] Tests del campo `commit` en tests/Feature/Estado/EstadoCommitTest.php. `/estado.json` incluye `commit` con el valor de `APP_COMMIT` y `null` si no existe, sin cambiar los demás campos ni el código HTTP. `/estado` muestra los 7 primeros caracteres en un `<code>` o "No disponible" (contracts/metricas-http.md → "Campo commit"; FR-020)
-- [ ] T005 [P] Tests de configuración de producción en tests/Feature/Despliegue/ConfiguracionProduccionTest.php:
+- [X] T004 [P] Tests del campo `commit` en tests/Feature/Estado/EstadoCommitTest.php. `/estado.json` incluye `commit` con el valor de `APP_COMMIT` y `null` si no existe, sin cambiar los demás campos ni el código HTTP. `/estado` muestra los 7 primeros caracteres en un `<code>` o "No disponible" (contracts/metricas-http.md → "Campo commit"; FR-020)
+- [X] T005 [P] Tests de configuración de producción en tests/Feature/Despliegue/ConfiguracionProduccionTest.php:
   - Con `DB_URI`, la conexión `mongodb` tiene `dsn` (data-model.md §3 → `config/database.php`; research D-24).
   - Con `X-Forwarded-Proto: https`, `url('/')` y las redirecciones usan `https` (research D-27).
   - `config('observabilidad')` y `config('despliegue')` tienen las claves y valores por defecto de data-model.md §3.
 
 ### Implementación fundacional
 
-- [ ] T006 Añadir `promphp/prometheus_client_php` ^2 con `docker compose exec app composer require promphp/prometheus_client_php` (composer.json y composer.lock; research D-07, D-31)
-- [ ] T007 [P] Añadir la extensión `apcu` a docker/app/Dockerfile (`install-php-extensions … apcu`) y reconstruir la imagen de desarrollo (`docker compose build app && docker compose up -d`) (research D-28)
-- [ ] T008 [P] Crear config/observabilidad.php y config/despliegue.php con las claves de data-model.md §3: `metricas.token`, `metricas.almacen`, `metricas.prefijo_apcu`, `memoria_limite_mb`, `umbrales_pr.*` y `demostracion.*`
-- [ ] T009 Añadir `commit` a config/app.php (`APP_COMMIT`), a app/Services/Estado/EstadoSistema.php (constructor y `toArray()`) y a app/Services/Estado/EstadoSistemaService.php. Añadir la fila "Commit" a resources/views/estado/index.blade.php solo con los componentes existentes (`docs/sistema-de-diseno.md`) (research D-22)
-- [ ] T010 [P] Añadir `'dsn' => env('DB_URI')` a la conexión `mongodb` de config/database.php (research D-24)
-- [ ] T011 Añadir `$middleware->trustProxies(at: '*')` en bootstrap/app.php (research D-27)
-- [ ] T012 Punto de control: T004 y T005 en verde; `composer calidad` en verde
+- [X] T006 Añadir `promphp/prometheus_client_php` ^2 con `docker compose exec app composer require promphp/prometheus_client_php` (composer.json y composer.lock; research D-07, D-31)
+- [X] T007 [P] Añadir la extensión `apcu` a docker/app/Dockerfile (`install-php-extensions … apcu`) y reconstruir la imagen de desarrollo (`docker compose build app && docker compose up -d`) (research D-28)
+- [X] T008 [P] Crear config/observabilidad.php y config/despliegue.php con las claves de data-model.md §3: `metricas.token`, `metricas.almacen`, `metricas.prefijo_apcu`, `memoria_limite_mb`, `umbrales_pr.*` y `demostracion.*`
+- [X] T009 Añadir `commit` a config/app.php (`APP_COMMIT`), a app/Services/Estado/EstadoSistema.php (constructor y `toArray()`) y a app/Services/Estado/EstadoSistemaService.php. Añadir la fila "Commit" a resources/views/estado/index.blade.php solo con los componentes existentes (`docs/sistema-de-diseno.md`) (research D-22)
+- [X] T010 [P] Añadir `'dsn' => env('DB_URI')` a la conexión `mongodb` de config/database.php (research D-24)
+- [X] T011 Añadir `$middleware->trustProxies(at: '*')` en bootstrap/app.php (research D-27)
+- [X] T012 Punto de control: T004 y T005 en verde; `composer calidad` en verde
 
 ---
 

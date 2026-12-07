@@ -22,6 +22,13 @@ return [
     'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0',
 
     /*
+    | Commit de la versión en ejecución (spec 011, D-22): lo fija la imagen de producción
+    | con APP_COMMIT. Es null en local.
+    */
+
+    'commit' => env('APP_COMMIT') ?: null,
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
