@@ -4,7 +4,7 @@ Archivo: `routes/web/cmi.php`. Todas en el grupo de middleware `interno` de la 0
 
 | Método | URI | Nombre | Quién | Respuesta |
 |---|---|---|---|---|
-| GET | `/cuadro-de-mando` | `cmi.index` | Superadmin y gerente | Cuadro del portafolio (Superadmin) o de sus proyectos (gerente). `?page=N` pagina la lista completa; un valor no válido equivale a la primera página |
+| GET | `/cuadro-de-mando` | `cmi.index` | Superadmin y gerente | Cuadro del portafolio (Superadmin) o de sus proyectos (gerente). `?page=N` pagina la lista completa; un valor no válido lleva a la primera página y uno posterior a la última, a la última |
 | GET | `/proyectos/{proyecto}/cuadro-de-mando` | `cmi.proyecto` | Superadmin y gerente asignado | Cuadro de un proyecto |
 
 | Caso | Respuesta |
@@ -29,7 +29,7 @@ Indicador del ciclo de vida, enlace al detalle, salud con su explicación, alert
 
 ## Portada
 
-`cmi.partes.resumen-portada` (parcial, `['usuario' => User]`): verdes, amarillos y rojos entre los abiertos visibles, y enlace a `cmi.index`. Sin proyectos visibles, pinta el estado vacío que recibe en su vista.
+`cmi.partes.resumen-portada` (parcial; usa la persona con sesión): verdes, amarillos y rojos entre los abiertos visibles, y enlace a `cmi.index`. Sin proyectos visibles, pinta el estado vacío de su rol.
 
 ## Gráficas (`resources/js/cmi/graficas.js`)
 
@@ -39,4 +39,4 @@ Indicador del ciclo de vida, enlace al detalle, salud con su explicación, alert
 
 - Etiqueta de cada barra: texto del `<th scope="row">`. Valor: la celda con `data-valor`.
 - `resources/js/app.js` importa el módulo solo si la página tiene `[data-grafica-cmi]`.
-- Colores de `colorDeToken()`; se repinta con `tema:cambio`; sin animación con movimiento reducido.
+- Colores de `colorDeToken()`; se repinta con `tema:cambio`; sin animaciones, así que no cambia con movimiento reducido.

@@ -13,7 +13,7 @@ Dos pantallas de solo lectura sobre los contratos de la 003: el cuadro de mando 
 - **Tests**: Pest con `TruncaMongo`; doble `ServicioIndicadoresDePrueba` y datos de demostración de la 003. Tests escritos antes del código.
 - **Rendimiento**: número de consultas constante en el cuadro general (D-14), comprobado con un test.
 - **Restricciones**: contratos de la 003 sin cambios, diseño congelado, solo archivos de la 005 y los compartidos declarados abajo.
-- **Alcance**: 2 rutas, 2 controladores, 8 clases de servicio, 6 vistas y 1 módulo de JavaScript.
+- **Alcance**: 2 rutas, 2 controladores, 8 clases de servicio, 7 vistas y 1 módulo de JavaScript.
 
 ## Constitution Check
 
@@ -39,7 +39,7 @@ Dos pantallas de solo lectura sobre los contratos de la 003: el cuadro de mando 
 app/Http/Controllers/Cmi/    ★ CuadroGeneralController, CuadroProyectoController
 app/Services/Cmi/            ★ Semaforo, Desempeno, Salud, EvaluadorSalud, LectorDesempeno,
                                FichaCmi, ResumenCmi, CuadroDeMando
-resources/views/cmi/         ★ general, proyecto, partes/{menu,indice,distribucion,resumen-portada}
+resources/views/cmi/         ★ general, proyecto, partes/{menu,indice,por-salud,grafica,resumen-portada}
 resources/js/cmi/            ★ graficas.js
 routes/web/cmi.php           ★
 tests/Unit/Cmi/, tests/Feature/Cmi/   ★
