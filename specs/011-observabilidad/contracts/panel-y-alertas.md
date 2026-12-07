@@ -70,7 +70,7 @@ Variables de entrada: `GRAFANA_CLOUD_URL` (por ejemplo, `https://<stack>.grafana
 1. **Origen de datos**: `GRAFANA_CLOUD_DATASOURCE_UID` o, si no está, el primero de `GET /api/datasources` con `type == "prometheus"` y nombre que termina en `-prom` (el Prometheus del *stack*). Si no lo encuentra, falla con un mensaje claro.
 2. **Carpeta**: `POST /api/folders` `{uid: "pmbok", title: "PMBOK"}`. Un 409 o 412 (ya existe) cuenta como correcto.
 3. **Panel**: `POST /api/dashboards/db` `{dashboard: <JSON con id=null>, folderUid: "pmbok", overwrite: true, message: "Despliegue <sha>"}`.
-4. **Reglas**: `yq '.groups[0]' docker/prometheus/alertas.yml` → `POST /api/convert/prometheus/config/v1/rules/PMBOK`, con `Content-Type: application/yaml`, `X-Grafana-Alerting-Datasource-UID: <uid>` y `X-Grafana-Alerting-Folder-UID: pmbok`. Reemplaza el grupo `pmbok-produccion` si ya existe.
+4. **Reglas**: `yq '.groups[0]' docker/prometheus/alertas.yml` → `POST /api/convert/prometheus/config/v1/rules/Alertas`, con `Content-Type: application/yaml`, `X-Grafana-Alerting-Datasource-UID: <uid>` y `X-Grafana-Alerting-Folder-UID: pmbok`. La cabecera es la carpeta padre y el espacio de nombres de la ruta, una subcarpeta: las reglas quedan en "PMBOK / Alertas" (comprobado con Grafana 13.3 en local). Reemplaza el grupo `pmbok-produccion` si ya existe. Las reglas importadas quedan con "sin datos" y "error" en estado OK: no notifican sin tráfico.
 5. Cualquier respuesta distinta de 2xx, salvo la del paso 2, hace fallar el job y muestra el cuerpo de la respuesta, nunca el token.
 
 **Notificación:** las reglas importadas usan la política de notificación por defecto de Grafana Cloud. Su punto de contacto de correo lo configura Manuel una vez (D-04, paso manual en `docs/despliegue.md`).
