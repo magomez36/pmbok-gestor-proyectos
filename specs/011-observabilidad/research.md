@@ -2,6 +2,14 @@
 
 Registro de decisiones de la spec 011. Formato de cada una: **Decisión**, **Justificación** y **Alternativas descartadas**. Las decisiones D-01 a D-05 vienen de `/speckit-clarify`; el resto, de `/speckit-plan`. Manuel autorizó el modo autónomo: en cada caso se adoptó la opción recomendada salvo que contradijera `prompt.md` o la constitución.
 
+**Punto de control 1 (2026-12-07).** Manuel aprobó el diseño. Pidió aplicar las tres mejoras de `/speckit-analyze`, añadidas a T016, T043 y T070:
+
+- k6 se niega a ejecutarse contra producción.
+- Un test de cardinalidad con todas las rutas.
+- Búsqueda de secretos antes de cada push.
+
+También aceptó D-32 como limitación conocida.
+
 Base técnica heredada de las specs 001 a 003 sin cambios de versión: Laravel 13.45, PHP 8.4, `mongodb/laravel-mongodb` 5.12.2, Pest 5, Larastan 3 (nivel 6), Pint, FrankenPHP 1 (Caddy) y MongoDB 8 como réplica de un nodo. Las dependencias nuevas se justifican en D-07 y D-31.
 
 Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a prebuilt Docker image](https://render.com/docs/deploying-an-image), [Deploy hooks](https://render.com/docs/deploy-hooks), [Deploy for free](https://render.com/docs/free)); Grafana Cloud ([Metrics Endpoint integration](https://grafana.com/docs/grafana-cloud/monitor-infrastructure/integrations/integration-reference/integration-metrics-endpoint/), [Usage limits](https://grafana.com/docs/grafana-cloud/cost-management-and-billing/understand-your-invoice/usage-limits/), [Pricing](https://grafana.com/pricing/), [Alerting migration API](https://grafana.com/docs/grafana-cloud/alerting-and-irm/alerting/alerting-rules/alerting-migration/migration-api/)); `promphp/prometheus_client_php` (README, adaptador `APCng`).
@@ -309,7 +317,7 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
 
 ### D-32. Correo en producción
 - **Decisión:** `MAIL_MAILER=log` en la imagen de producción. La recuperación de contraseña escribe el enlace en el log de Render y no envía correos.
-- **Justificación:** no hay un servicio de correo gratuito en el alcance de la spec. La demostración no lo necesita, porque los usuarios se reparan al arrancar (D-05). Se documenta como limitación en `docs/despliegue.md`.
+- **Justificación:** no hay un servicio de correo gratuito en el alcance de la spec. La demostración no lo necesita, porque los usuarios se reparan al arrancar (D-05). Se documenta como limitación en `docs/despliegue.md`. **Manuel la aceptó** como limitación conocida de esta entrega en el punto de control 1.
 - **Alternativas descartadas:** un SMTP gratuito (otra cuenta y otro secreto para una función que el profesor no necesita evaluar).
 
 ### D-33. Qué se verifica y cómo

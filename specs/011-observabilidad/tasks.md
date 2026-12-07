@@ -81,6 +81,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [ ] T016 [P] [US2] Tests de integración en tests/Feature/Observabilidad/MedirPeticionesTest.php:
   - Una ruta con nombre cuenta con su nombre; una ruta sin nombre, con su patrón.
   - 100 direcciones inexistentes distintas dejan una única serie `ruta="sin_ruta"`, `clase="4xx"` (FR-007).
+  - **Cardinalidad**: registrar una petición por cada ruta de `Route::getRoutes()` con cada clase de resultado (2xx-5xx) deja menos de 2 000 líneas de series en `exponer()` (SC-005, research D-08).
   - Una ruta de prueba que lanza una excepción cuenta como `5xx`.
   - `/metrics` y `/up` no se cuentan (FR-005).
   - Si el registro lanza una excepción, la respuesta es la misma y se escribe un `warning` en el log (FR-006).
@@ -181,7 +182,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - Anotar el resultado aquí (D-33). Si `route:cache` falla, registrar la causa y la solución en research.md
 - [ ] T041 [P] [US1] Crear docker/prometheus/prometheus.yml: *job* `pmbok-app`, `app:8000/metrics` cada 5 s, `authorization.credentials_file: /etc/prometheus/secretos/metricas-token`, sin `rule_files` todavía (contracts/pipeline.md)
 - [ ] T042 [P] [US1] Crear docker/grafana/provisioning/datasources/prometheus.yaml (uid `prometheus`, `http://prometheus:9090`, por defecto), docker/grafana/provisioning/dashboards/pmbok.yaml (carpeta "PMBOK") y docker/grafana/paneles/pmbok-aplicacion.json con los 9 paneles y la variable `datasource` de contracts/panel-y-alertas.md (research D-17)
-- [ ] T043 [P] [US1] Crear docker/k6/carga.js con los escenarios `publico`, `pmo` y `gerente`, el inicio de sesión con `_token`, el detalle tomado del listado, las comprobaciones y el umbral `checks: rate>0.95` (contracts/pipeline.md → "Prueba de carga"; research D-13)
+- [ ] T043 [P] [US1] Crear docker/k6/carga.js con los escenarios `publico`, `pmo` y `gerente`, el inicio de sesión con `_token`, el detalle tomado del listado, las comprobaciones y el umbral `checks: rate>0.95` (contracts/pipeline.md → "Prueba de carga"; research D-13). El guion **se niega a ejecutarse** (aborta en `setup()` con un mensaje claro) si `BASE_URL` apunta a un host que no sea `app`, `localhost` o `127.0.0.1`, y en particular a `*.onrender.com` (FR-029)
 - [ ] T044 [US1] Crear docker/efimero/compose.yaml con `mongodb`, `app` (512 MB), `prometheus`, `grafana`, `renderer` y `k6` (perfil `carga`), con las variables y puertos de contracts/pipeline.md → "Entorno temporal" (research D-12)
 - [ ] T045 [US1] Verificar el entorno temporal en local siguiendo quickstart.md §3:
   - `up --wait` termina.
@@ -276,7 +277,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
 - [ ] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [ ] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
-- [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; la revisión de quickstart.md completa
+- [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
 - [ ] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
 
 ---
