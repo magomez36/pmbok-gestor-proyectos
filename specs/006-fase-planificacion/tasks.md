@@ -103,20 +103,20 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T029 [P] [US3] Test unitario de `ReglasDependencias`: los cuatro tipos con desfase positivo, cero y negativo; mismo día en fin a inicio; autodependencia; ciclo directo e indirecto; predecesora inexistente; `incumplidas()` sobre todo el cronograma, en tests/Unit/Planificacion/ReglasDependenciasTest.php (research D-13)
-- [ ] T030 [P] [US3] Test unitario de `PlanoGantt`: rango (primer inicio, último fin), porcentajes de margen y ancho, actividad de un día, hito, marcas de los meses, cronograma vacío, en tests/Unit/Planificacion/PlanoGanttTest.php (research D-14)
-- [ ] T031 [P] [US3] Test de `GuardarActividadRequest` (data-model.md `Actividad.nombre`, `.inicio_planificado`, `.fin_planificado`, `.es_hito`, `.valor_planificado_centavos` vía `valor_planificado`, `.orden`, `.dependencias`; hito con fechas iguales y valor 0) en tests/Feature/Planificacion/GuardarActividadRequestTest.php
-- [ ] T032 [P] [US3] Test de `CronogramaService`: alta y edición con elemento y responsable del proyecto (de otro proyecto: error), dependencias validadas, campos reales intactos (`porcentaje_avance` 0, reales null), entregable completo solo con un hito, eliminación impedida (sucesoras, partidas, tareas), bitácora `planificacion.actividad.*`, en tests/Feature/Planificacion/CronogramaServiceTest.php
-- [ ] T033 [P] [US3] Test HTTP del Gantt: tabla con caption, filas en orden de inicio, fechas iguales a las escritas, duración, predecesoras en texto, barra con `aria-hidden` y `style` solo con posición, hito con ◆ y el texto "Hito"; avisos de dependencias incumplidas y de valor planificado ≠ BAC; estado vacío; formulario con filas de dependencia (mín. 3, existentes + 1, máx. 10), en tests/Feature/Planificacion/CronogramaHttpTest.php
+- [X] T029 [P] [US3] Test unitario de `ReglasDependencias`: los cuatro tipos con desfase positivo, cero y negativo; mismo día en fin a inicio; autodependencia; ciclo directo e indirecto; predecesora inexistente; `incumplidas()` sobre todo el cronograma, en tests/Unit/Planificacion/ReglasDependenciasTest.php (research D-13)
+- [X] T030 [P] [US3] Test unitario de `PlanoGantt`: rango (primer inicio, último fin), porcentajes de margen y ancho, actividad de un día, hito, marcas de los meses, cronograma vacío, en tests/Unit/Planificacion/PlanoGanttTest.php (research D-14)
+- [X] T031 [P] [US3] Test de `GuardarActividadRequest` (data-model.md `Actividad.nombre`, `.inicio_planificado`, `.fin_planificado`, `.es_hito`, `.valor_planificado_centavos` vía `valor_planificado`, `.orden`, `.dependencias`; hito con fechas iguales y valor 0) en tests/Feature/Planificacion/GuardarActividadRequestTest.php
+- [X] T032 [P] [US3] Test de `CronogramaService`: alta y edición con elemento y responsable del proyecto (de otro proyecto: error), dependencias validadas, campos reales intactos (`porcentaje_avance` 0, reales null), entregable completo solo con un hito, eliminación impedida (sucesoras, partidas, tareas), bitácora `planificacion.actividad.*`, en tests/Feature/Planificacion/CronogramaServiceTest.php
+- [X] T033 [P] [US3] Test HTTP del Gantt: tabla con caption, filas en orden de inicio, fechas iguales a las escritas, duración, predecesoras en texto, barra con `aria-hidden` y `style` solo con posición, hito con ◆ y el texto "Hito"; avisos de dependencias incumplidas y de valor planificado ≠ BAC; estado vacío; formulario con filas de dependencia (mín. 3, existentes + 1, máx. 10), en tests/Feature/Planificacion/CronogramaHttpTest.php
 
 ### Implementación
 
-- [ ] T034 [P] [US3] `ReglasDependencias` en app/Services/Planificacion/ReglasDependencias.php
-- [ ] T035 [P] [US3] `PlanoGantt` en app/Services/Planificacion/PlanoGantt.php
-- [ ] T036 [US3] `CronogramaService` (data-model.md `Actividad.elemento_alcance_id`, `Actividad.responsable_miembro_id` del proyecto, `Actividad.dependencias` con `ReglasDependencias`; `Actividad.porcentaje_avance`, `.inicio_real`, `.fin_real`, `.hito_cumplido_en` sin tocar) en app/Services/Planificacion/CronogramaService.php
-- [ ] T037 [P] [US3] `GuardarActividadRequest` (data-model.md `Actividad.nombre`, `.inicio_planificado`, `.fin_planificado`, `.es_hito`, `.valor_planificado_centavos`, `.orden`, `.dependencias`) en app/Http/Requests/Planificacion/GuardarActividadRequest.php
-- [ ] T038 [US3] `CronogramaController` y rutas en app/Http/Controllers/Planificacion/CronogramaController.php y routes/web/planificacion.php
-- [ ] T039 [US3] Vistas `cronograma/index` (Gantt) y `cronograma/formulario` en resources/views/planificacion/cronograma/
+- [X] T034 [P] [US3] `ReglasDependencias` en app/Services/Planificacion/ReglasDependencias.php
+- [X] T035 [P] [US3] `PlanoGantt` en app/Services/Planificacion/PlanoGantt.php
+- [X] T036 [US3] `CronogramaService` (data-model.md `Actividad.elemento_alcance_id`, `Actividad.responsable_miembro_id` del proyecto, `Actividad.dependencias` con `ReglasDependencias`; `Actividad.porcentaje_avance`, `.inicio_real`, `.fin_real`, `.hito_cumplido_en` sin tocar) en app/Services/Planificacion/CronogramaService.php
+- [X] T037 [P] [US3] `GuardarActividadRequest` (data-model.md `Actividad.nombre`, `.inicio_planificado`, `.fin_planificado`, `.es_hito`, `.valor_planificado_centavos`, `.orden`, `.dependencias`) en app/Http/Requests/Planificacion/GuardarActividadRequest.php
+- [X] T038 [US3] `CronogramaController` y rutas en app/Http/Controllers/Planificacion/CronogramaController.php y routes/web/planificacion.php
+- [X] T039 [US3] Vistas `cronograma/index` (Gantt) y `cronograma/formulario` en resources/views/planificacion/cronograma/
 
 ---
 

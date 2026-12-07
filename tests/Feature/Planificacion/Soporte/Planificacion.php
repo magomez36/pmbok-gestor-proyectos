@@ -146,6 +146,35 @@ final class Planificacion
         return ['tipo' => TipoElementoAlcance::Entregable, 'codigo' => '1', 'nombre' => 'Portal', 'descripcion' => null, 'padre_id' => null, 'orden' => 1, 'estimacion_puntos' => null, 'criterios_aceptacion' => [], ...$cambios];
     }
 
+    /**
+     * Datos del formulario de una actividad, como los envía el navegador.
+     *
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function formularioDeActividad(array $cambios = []): array
+    {
+        return [
+            'nombre' => 'Análisis', 'elemento_alcance_id' => '', 'inicio_planificado' => '2027-03-01', 'fin_planificado' => '2027-03-10',
+            'es_hito' => 'no', 'valor_planificado' => '10000,00', 'responsable_miembro_id' => '', 'orden' => '1', 'dependencias' => [], ...$cambios,
+        ];
+    }
+
+    /**
+     * Datos validados de una actividad, como los entrega GuardarActividadRequest::datosValidados().
+     *
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function datosDeActividad(array $cambios = []): array
+    {
+        return [
+            'nombre' => 'Análisis', 'elemento_alcance_id' => null, 'inicio_planificado' => CarbonImmutable::parse('2027-03-01', 'UTC'),
+            'fin_planificado' => CarbonImmutable::parse('2027-03-10', 'UTC'), 'es_hito' => false, 'valor_planificado_centavos' => 1_000_000,
+            'responsable_miembro_id' => null, 'orden' => 1, 'dependencias' => [], ...$cambios,
+        ];
+    }
+
     /** Hace fallar toda escritura en la bitácora, como si MongoDB no respondiera. */
     public static function hacerFallarLaBitacora(): void
     {
