@@ -67,8 +67,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 ### Implementación
 
 - [ ] T015 [US1] `PlanService` (enfoque; los criterios se añaden en US8) en app/Services/Planificacion/PlanService.php
-- [ ] T016 [US1] `EquipoService` en app/Services/Planificacion/EquipoService.php
-- [ ] T017 [P] [US1] `GuardarEnfoqueRequest` y `GuardarMiembroRequest` (con `datosValidados()`) en app/Http/Requests/Planificacion/
+- [ ] T016 [US1] `EquipoService` (data-model.md `MiembroEquipo.capacitaciones` vacío al crear y sin tocar) en app/Services/Planificacion/EquipoService.php
+- [ ] T017 [P] [US1] `GuardarEnfoqueRequest` (data-model.md `PlanProyecto.enfoque`, `PlanProyecto.justificacion_enfoque`) y `GuardarMiembroRequest` (data-model.md `MiembroEquipo.nombre`, `.rol`, `.correo`, `.dedicacion_porcentaje`, `.costo_hora_centavos`, `.fecha_alta`, `.fecha_baja`), con `datosValidados()`, en app/Http/Requests/Planificacion/
 - [ ] T018 [US1] `ResumenController` (versión mínima: navegación y entregables con `EntregablesPlanificacion::evaluar()`), `EnfoqueController` y `EquipoController`, con sus rutas en routes/web/planificacion.php (app/Http/Controllers/Planificacion/)
 - [ ] T019 [US1] Vistas `resumen`, `enfoque`, `equipo/index`, `equipo/formulario` en resources/views/planificacion/
 
@@ -90,8 +90,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 ### Implementación
 
 - [ ] T024 [US2] `ArbolAlcance` en app/Services/Planificacion/ArbolAlcance.php
-- [ ] T025 [US2] `AlcanceService` en app/Services/Planificacion/AlcanceService.php
-- [ ] T026 [P] [US2] `GuardarElementoRequest` en app/Http/Requests/Planificacion/GuardarElementoRequest.php
+- [ ] T025 [US2] `AlcanceService` (data-model.md `ElementoAlcance.codigo` único en el proyecto, `ElementoAlcance.padre_id`, `ElementoAlcance.nivel` calculado y recalculado en los descendientes) en app/Services/Planificacion/AlcanceService.php
+- [ ] T026 [P] [US2] `GuardarElementoRequest` (data-model.md `ElementoAlcance.tipo`, `.codigo`, `.nombre`, `.descripcion`, `.orden`, `.estimacion_puntos`, `.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarElementoRequest.php
 - [ ] T027 [US2] `AlcanceController` y rutas en app/Http/Controllers/Planificacion/AlcanceController.php y routes/web/planificacion.php
 - [ ] T028 [US2] Vistas `alcance/index` (árbol accesible) y `alcance/formulario` en resources/views/planificacion/alcance/
 
@@ -113,8 +113,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 - [ ] T034 [P] [US3] `ReglasDependencias` en app/Services/Planificacion/ReglasDependencias.php
 - [ ] T035 [P] [US3] `PlanoGantt` en app/Services/Planificacion/PlanoGantt.php
-- [ ] T036 [US3] `CronogramaService` en app/Services/Planificacion/CronogramaService.php
-- [ ] T037 [P] [US3] `GuardarActividadRequest` en app/Http/Requests/Planificacion/GuardarActividadRequest.php
+- [ ] T036 [US3] `CronogramaService` (data-model.md `Actividad.elemento_alcance_id`, `Actividad.responsable_miembro_id` del proyecto, `Actividad.dependencias` con `ReglasDependencias`; `Actividad.porcentaje_avance`, `.inicio_real`, `.fin_real`, `.hito_cumplido_en` sin tocar) en app/Services/Planificacion/CronogramaService.php
+- [ ] T037 [P] [US3] `GuardarActividadRequest` (data-model.md `Actividad.nombre`, `.inicio_planificado`, `.fin_planificado`, `.es_hito`, `.valor_planificado_centavos`, `.orden`, `.dependencias`) en app/Http/Requests/Planificacion/GuardarActividadRequest.php
 - [ ] T038 [US3] `CronogramaController` y rutas en app/Http/Controllers/Planificacion/CronogramaController.php y routes/web/planificacion.php
 - [ ] T039 [US3] Vistas `cronograma/index` (Gantt) y `cronograma/formulario` en resources/views/planificacion/cronograma/
 
@@ -134,8 +134,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 ### Implementación
 
 - [ ] T044 [US4] `ResumenPresupuesto` en app/Services/Planificacion/ResumenPresupuesto.php
-- [ ] T045 [US4] `PresupuestoService` en app/Services/Planificacion/PresupuestoService.php
-- [ ] T046 [P] [US4] `GuardarPartidaRequest` en app/Http/Requests/Planificacion/GuardarPartidaRequest.php
+- [ ] T045 [US4] `PresupuestoService` (data-model.md `PartidaPresupuesto.categoria` activa del catálogo, `PartidaPresupuesto.actividad_id` del proyecto y no hito) en app/Services/Planificacion/PresupuestoService.php
+- [ ] T046 [P] [US4] `GuardarPartidaRequest` (data-model.md `PartidaPresupuesto.descripcion`, `.monto_centavos`, `.es_reserva`) en app/Http/Requests/Planificacion/GuardarPartidaRequest.php
 - [ ] T047 [US4] `PresupuestoController`, rutas y vistas `presupuesto/index` y `presupuesto/formulario` (app/Http/Controllers/Planificacion/, resources/views/planificacion/presupuesto/)
 
 ---
@@ -151,7 +151,7 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Implementación
 
-- [ ] T050 [US5] `RaciService` en app/Services/Planificacion/RaciService.php
+- [ ] T050 [US5] `RaciService` (data-model.md `AsignacionRaci.elemento_alcance_id` de nivel 1, `AsignacionRaci.miembro_id` del proyecto, un solo `A` por elemento) en app/Services/Planificacion/RaciService.php
 - [ ] T051 [P] [US5] `GuardarRaciRequest` (data-model.md `AsignacionRaci.rol`) en app/Http/Requests/Planificacion/GuardarRaciRequest.php
 - [ ] T052 [US5] `RaciController`, rutas y vistas `raci/index` y `raci/formulario`
 
@@ -171,8 +171,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 ### Implementación
 
 - [ ] T057 [P] [US6] Enum `NivelRiesgo` en app/Services/Planificacion/NivelRiesgo.php
-- [ ] T058 [US6] `RiesgosService` en app/Services/Planificacion/RiesgosService.php
-- [ ] T059 [P] [US6] `GuardarRiesgoRequest` en app/Http/Requests/Planificacion/GuardarRiesgoRequest.php
+- [ ] T058 [US6] `RiesgosService` (data-model.md `Riesgo.codigo`, `Riesgo.severidad` calculada, `Riesgo.estado` y `Riesgo.seguimientos` iniciales y sin tocar al editar, `Riesgo.tipo` activo del catálogo, `Riesgo.responsable_miembro_id` del proyecto) en app/Services/Planificacion/RiesgosService.php
+- [ ] T059 [P] [US6] `GuardarRiesgoRequest` (data-model.md `Riesgo.descripcion`, `.probabilidad`, `.impacto`, `.estrategia`, `.plan_respuesta`, `.disparadores`) en app/Http/Requests/Planificacion/GuardarRiesgoRequest.php
 - [ ] T060 [US6] `RiesgoController`, rutas y vistas `riesgos/index` y `riesgos/formulario`
 
 ---
@@ -189,8 +189,8 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Implementación
 
-- [ ] T064 [US7] `ComunicacionesService` en app/Services/Planificacion/ComunicacionesService.php
-- [ ] T065 [P] [US7] `GuardarComunicacionRequest` en app/Http/Requests/Planificacion/GuardarComunicacionRequest.php
+- [ ] T064 [US7] `ComunicacionesService` (data-model.md `Comunicacion.interesado_ids` del proyecto y sin repetir, `Comunicacion.responsable_miembro_id` del proyecto) en app/Services/Planificacion/ComunicacionesService.php
+- [ ] T065 [P] [US7] `GuardarComunicacionRequest` (data-model.md `Comunicacion.informacion`, `.metodo`, `.frecuencia`, `.formato`) en app/Http/Requests/Planificacion/GuardarComunicacionRequest.php
 - [ ] T066 [US7] `ComunicacionController`, rutas y vistas `comunicaciones/index` y `comunicaciones/formulario`
 
 ---
@@ -208,7 +208,7 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 ### Implementación
 
 - [ ] T070 [US8] Métodos de criterios en app/Services/Planificacion/PlanService.php
-- [ ] T071 [P] [US8] `GuardarCriterioRequest` en app/Http/Requests/Planificacion/GuardarCriterioRequest.php
+- [ ] T071 [P] [US8] `GuardarCriterioRequest` (data-model.md `PlanProyecto.criterios_calidad`, `PlanProyecto.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarCriterioRequest.php
 - [ ] T072 [US8] `CriterioController`, rutas y vistas `criterios/index` y `criterios/formulario`
 
 ---
@@ -226,7 +226,7 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Implementación
 
-- [ ] T077 [US9] `AprobacionPlanificacion` en app/Services/Planificacion/AprobacionPlanificacion.php
+- [ ] T077 [US9] `AprobacionPlanificacion` (data-model.md `LineaBase.tipo`, `.version`, `.vigente`, `.aprobada_en`, `.aprobada_por`, `.solicitud_cambio_id`, `.motivo`, `.contenido`; `PlanProyecto.aprobado_en`, `.aprobado_por`) en app/Services/Planificacion/AprobacionPlanificacion.php
 - [ ] T078 [US9] `AprobacionController`, rutas y vista `aprobacion` (app/Http/Controllers/Planificacion/, resources/views/planificacion/aprobacion.blade.php)
 
 ---
