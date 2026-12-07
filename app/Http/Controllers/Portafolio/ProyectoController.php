@@ -10,6 +10,7 @@ use App\Models\Enums\EstadoProyecto;
 use App\Models\Enums\Fase;
 use App\Models\Proyecto;
 use App\Models\User;
+use App\Services\Portafolio\EnlacesDelProyecto;
 use App\Services\Portafolio\Fases\MotorFases;
 use App\Services\Portafolio\GestionProyectosService;
 use App\Services\Portafolio\ResumenPortafolio;
@@ -24,6 +25,7 @@ class ProyectoController extends Controller
         private readonly GestionProyectosService $gestion,
         private readonly MotorFases $motor,
         private readonly ResumenPortafolio $resumen,
+        private readonly EnlacesDelProyecto $enlaces,
     ) {}
 
     public function index(FiltrarProyectosRequest $request): View
@@ -66,6 +68,7 @@ class ProyectoController extends Controller
         return view('portafolio.proyectos.detalle', [
             'proyecto' => $proyecto->load('gerente'),
             'estado' => $this->motor->estado($proyecto),
+            'accesos' => $this->enlaces->para($proyecto),
         ]);
     }
 
