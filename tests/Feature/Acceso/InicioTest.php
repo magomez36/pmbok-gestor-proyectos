@@ -42,25 +42,25 @@ it('muestra al gerente "Mis proyectos" con un estado vacío y sin opciones de Su
         ->and($html)->not->toContain(route('auditoria.index'));
 });
 
-it('da la bienvenida al Superadmin con el portafolio vacío y el cuadro de mando pendiente', function () {
+it('da la bienvenida al Superadmin con el portafolio y el cuadro de mando vacíos', function () {
     $html = $this->actingAs(User::factory()->superadmin()->create(['name' => 'Laura Méndez']))->get('/')->assertOk()->getContent();
 
     expect($html)->toMatch('/<h1[^>]*>Hola, Laura Méndez<\/h1>/')
         ->and($html)->toContain('Accesos rápidos')
-        ->and(substr_count($html, 'Próximamente'))->toBe(1)
+        ->and($html)->not->toContain('Próximamente')
         ->and($html)->toContain('Todavía no hay proyectos en el portafolio.')
         ->and($html)->toContain('href="'.route('proyectos.create').'"')
         ->and($html)->toContain('El cuadro de mando aún no tiene datos.')
         ->and($html)->toContain('<time datetime="'.Fechas::ahora()->format('Y-m-d').'"');
 });
 
-it('da la bienvenida al gerente con su acceso a "Mis proyectos" y su cuadro de mando pendiente', function () {
+it('da la bienvenida al gerente con su acceso a "Mis proyectos" y su cuadro de mando vacío', function () {
     $html = $this->actingAs(User::factory()->gerente()->create(['name' => 'Carlos Ruiz']))->get('/')->assertOk()->getContent();
 
     expect(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->toMatch('/<h1[^>]*>Hola, Carlos Ruiz<\/h1>/')
         ->and($html)->toContain('href="'.route('proyectos.index').'"')
         ->and($html)->toContain('id="titulo-proyectos"')
-        ->and(substr_count($html, 'Próximamente'))->toBe(1)
+        ->and($html)->not->toContain('Próximamente')
         ->and($html)->toContain('Tu cuadro de mando aparecerá con tu primer proyecto.');
 });

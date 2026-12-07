@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
 use App\Models\DefinicionEntregable;
 use App\Models\Proyecto;
@@ -14,6 +15,7 @@ use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
 use App\Services\Acceso\RegistroDenegaciones;
+use App\Services\Control\Indicadores\CalculadoraIndicadores;
 use App\Services\Estado\VerificadorBaseDatos;
 use App\Services\Estado\VerificadorMongoDb;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(VerificadorBaseDatos::class, VerificadorMongoDb::class);
+        $this->app->bind(ServicioIndicadores::class, CalculadoraIndicadores::class);
     }
 
     /**
