@@ -29,7 +29,7 @@ description: "Tareas de la spec 004: fase de Inicio (acta de constitución, apro
 
 **Propósito**: punto de partida verde y archivo de rutas del área.
 
-- [ ] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama recién creada (línea base antes de la 004). **Sin marcar:** no quedó registro de la línea base al crear la rama; la ejecución final de `composer calidad` está en verde (1146 tests, cobertura total 99 %)
+- [X] T001 Punto de control: `docker compose exec app composer calidad` en verde en la rama recién creada (línea base antes de la 004). **Línea base reproducida a posteriori (2026-12-07):** sobre `9f4ef54`, el commit de `main` del que sale la rama, con solo el `process-timeout` del PR #12 añadido a `composer.json`: código de salida 0, 859 tests, cobertura total 99,5 %. Con la 004 completa (tras traer el PR #12): código de salida 0, 1152 tests, cobertura total 99 %
 - [X] T002 [P] Crear routes/web/inicio.php con el comentario de cabecera de la spec y un grupo `Route::middleware('interno')` vacío (contracts/rutas-http.md)
 
 ---
