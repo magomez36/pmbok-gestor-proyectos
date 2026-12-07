@@ -88,6 +88,36 @@ it('edita el acta en borrador con el formulario relleno', function () {
     expect(ActaConstitucion::query()->sole()->presupuesto_preliminar_centavos)->toBe(5_000_000);
 });
 
+it('sin acta, la edición lleva al alta', function () {
+    $this->get(route('inicio.acta.edit', $this->proyecto))
+        ->assertRedirect(route('inicio.acta.create', $this->proyecto))
+        ->assertSessionHasNoErrors();
+});
+
+it('con el acta aprobada, la edición lleva a la ficha con el motivo', function () {
+    $servicio = app(ActaConstitucionService::class);
+    $servicio->aprobar($servicio->crear($this->proyecto, Inicio::datosDeActa()), '2026-11-30', 'Comité.');
+
+    $this->get(route('inicio.acta.edit', $this->proyecto))
+        ->assertRedirect(route('inicio.acta.show', $this->proyecto))
+        ->assertSessionHasErrors(['acta' => ActaConstitucionService::MENSAJE_APROBADA_NO_EDITABLE]);
+});
+
+it('fuera de Inicio, el motivo de la fase va antes que el de acta aprobada o el de falta de acta', function () {
+    $this->proyecto->forceFill(['fase' => Fase::Planificacion])->save();
+    $motivo = app(ReglasInicio::class)->impedimentoParaActa($this->proyecto);
+
+    $this->get(route('inicio.acta.edit', $this->proyecto))
+        ->assertRedirect(route('inicio.acta.show', $this->proyecto))
+        ->assertSessionHasErrors(['acta' => $motivo]);
+
+    ActaConstitucion::factory()->aprobada()->create(['proyecto_id' => $this->proyecto->id]);
+
+    $this->get(route('inicio.acta.edit', $this->proyecto))
+        ->assertRedirect(route('inicio.acta.show', $this->proyecto))
+        ->assertSessionHasErrors(['acta' => $motivo]);
+});
+
 it('si ya existe el acta, el alta lleva a editarla con un aviso', function () {
     app(ActaConstitucionService::class)->crear($this->proyecto, Inicio::datosDeActa());
 

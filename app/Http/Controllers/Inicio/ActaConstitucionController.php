@@ -76,20 +76,18 @@ class ActaConstitucionController extends Controller
     {
         Gate::authorize('proyecto.gestionar', $proyecto);
 
-        if (($impedimento = $this->reglas->impedimentoParaActa($proyecto)) !== null) {
-            return self::alActa($proyecto, $impedimento);
-        }
-
+        // Primero el impedimento del ciclo de vida; después, que el acta aprobada no se edita.
         $acta = self::actaDe($proyecto);
-        if ($acta === null) {
-            return redirect()->route('inicio.acta.create', $proyecto);
+        $motivo = $this->reglas->impedimentoParaActa($proyecto)
+            ?? ($acta !== null && $acta->estado !== EstadoActa::Borrador ? ActaConstitucionService::MENSAJE_APROBADA_NO_EDITABLE : null);
+
+        if ($motivo !== null) {
+            return self::alActa($proyecto, $motivo);
         }
 
-        if ($acta->estado !== EstadoActa::Borrador) {
-            return self::alActa($proyecto, ActaConstitucionService::MENSAJE_APROBADA_NO_EDITABLE);
-        }
-
-        return view('inicio.acta.editar', ['proyecto' => $proyecto, 'acta' => $acta]);
+        return $acta === null
+            ? redirect()->route('inicio.acta.create', $proyecto)
+            : view('inicio.acta.editar', ['proyecto' => $proyecto, 'acta' => $acta]);
     }
 
     public function update(GuardarActaRequest $request, Proyecto $proyecto): RedirectResponse
