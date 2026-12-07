@@ -24,9 +24,4 @@ final readonly class Desempeno
         $this->cpi = $cpi === null ? null : round($cpi, self::DECIMALES);
         $this->spi = $spi === null ? null : round($spi, self::DECIMALES);
     }
-
-    public function sinDatos(): bool
-    {
-        return $this->cpi === null && $this->spi === null;
-    }
 }

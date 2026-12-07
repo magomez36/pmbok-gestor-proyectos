@@ -30,7 +30,7 @@
         </p>
         <p class="text-pequeno text-texto-secundario">
             @if ($ficha->desempeno->fechaCorte && $ficha->salud->medida)
-                Es el peor resultado entre costo y cronograma. Datos al <x-ui.fecha :valor="$ficha->desempeno->fechaCorte" formato="fecha" />.
+                Es el peor resultado entre costo y cronograma. Datos al <x-ui.fecha :valor="$ficha->desempeno->fechaCorte" formato="fecha" />
             @else
                 El costo y el cronograma se miden desde la fase de Ejecución.
             @endif
