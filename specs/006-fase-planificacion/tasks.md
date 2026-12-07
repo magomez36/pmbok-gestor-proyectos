@@ -82,18 +82,18 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T020 [P] [US2] Test unitario de `ArbolAlcance`: tipos por enfoque, padres que no admiten hijos, nivel ≤ 4, ciclos (el propio elemento y un descendiente), orden de hermanos (orden, código), suma de puntos de las épicas y descendientes de un elemento, en tests/Unit/Planificacion/ArbolAlcanceTest.php (research D-12)
-- [ ] T021 [P] [US2] Test de `GuardarElementoRequest` (data-model.md `ElementoAlcance.tipo`, `.codigo`, `.nombre`, `.descripcion`, `.orden`, `.estimacion_puntos`, `.criterios_aceptacion`) en tests/Feature/Planificacion/GuardarElementoRequestTest.php
-- [ ] T022 [P] [US2] Test de `AlcanceService`: alta con nivel calculado, código repetido, padre de otro proyecto, mover un elemento recalcula el nivel de sus descendientes, puntos solo en historias, eliminación impedida (hijos, actividades, RACI, tareas, entregables al cliente) y permitida, entregable completo con el primero y reabierto con el último, bitácora `planificacion.elemento.*`, sin enfoque no se puede, en tests/Feature/Planificacion/AlcanceServiceTest.php
-- [ ] T023 [P] [US2] Test HTTP del alcance: árbol como listas anidadas con código, tipo y nivel; backlog con prioridad y puntos por épica; estado vacío sin enfoque y sin elementos; elementos que no encajan marcados; `?padre=` propone el padre; formulario con errores en línea, en tests/Feature/Planificacion/AlcanceHttpTest.php
+- [X] T020 [P] [US2] Test unitario de `ArbolAlcance`: tipos por enfoque, padres que no admiten hijos, nivel ≤ 4, ciclos (el propio elemento y un descendiente), orden de hermanos (orden, código), suma de puntos de las épicas y descendientes de un elemento, en tests/Unit/Planificacion/ArbolAlcanceTest.php (research D-12)
+- [X] T021 [P] [US2] Test de `GuardarElementoRequest` (data-model.md `ElementoAlcance.tipo`, `.codigo`, `.nombre`, `.descripcion`, `.orden`, `.estimacion_puntos`, `.criterios_aceptacion`) en tests/Feature/Planificacion/GuardarElementoRequestTest.php
+- [X] T022 [P] [US2] Test de `AlcanceService`: alta con nivel calculado, código repetido, padre de otro proyecto, mover un elemento recalcula el nivel de sus descendientes, puntos solo en historias, eliminación impedida (hijos, actividades, RACI, tareas, entregables al cliente) y permitida, entregable completo con el primero y reabierto con el último, bitácora `planificacion.elemento.*`, sin enfoque no se puede, en tests/Feature/Planificacion/AlcanceServiceTest.php
+- [X] T023 [P] [US2] Test HTTP del alcance: árbol como listas anidadas con código, tipo y nivel; backlog con prioridad y puntos por épica; estado vacío sin enfoque y sin elementos; elementos que no encajan marcados; `?padre=` propone el padre; formulario con errores en línea, en tests/Feature/Planificacion/AlcanceHttpTest.php
 
 ### Implementación
 
-- [ ] T024 [US2] `ArbolAlcance` en app/Services/Planificacion/ArbolAlcance.php
-- [ ] T025 [US2] `AlcanceService` (data-model.md `ElementoAlcance.codigo` único en el proyecto, `ElementoAlcance.padre_id`, `ElementoAlcance.nivel` calculado y recalculado en los descendientes) en app/Services/Planificacion/AlcanceService.php
-- [ ] T026 [P] [US2] `GuardarElementoRequest` (data-model.md `ElementoAlcance.tipo`, `.codigo`, `.nombre`, `.descripcion`, `.orden`, `.estimacion_puntos`, `.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarElementoRequest.php
-- [ ] T027 [US2] `AlcanceController` y rutas en app/Http/Controllers/Planificacion/AlcanceController.php y routes/web/planificacion.php
-- [ ] T028 [US2] Vistas `alcance/index` (árbol accesible) y `alcance/formulario` en resources/views/planificacion/alcance/
+- [X] T024 [US2] `ArbolAlcance` en app/Services/Planificacion/ArbolAlcance.php
+- [X] T025 [US2] `AlcanceService` (data-model.md `ElementoAlcance.codigo` único en el proyecto, `ElementoAlcance.padre_id`, `ElementoAlcance.nivel` calculado y recalculado en los descendientes) en app/Services/Planificacion/AlcanceService.php
+- [X] T026 [P] [US2] `GuardarElementoRequest` (data-model.md `ElementoAlcance.tipo`, `.codigo`, `.nombre`, `.descripcion`, `.orden`, `.estimacion_puntos`, `.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarElementoRequest.php
+- [X] T027 [US2] `AlcanceController` y rutas en app/Http/Controllers/Planificacion/AlcanceController.php y routes/web/planificacion.php
+- [X] T028 [US2] Vistas `alcance/index` (árbol accesible) y `alcance/formulario` en resources/views/planificacion/alcance/
 
 ---
 

@@ -28,10 +28,10 @@ final class Referencias
     }
 
     /** @param  list<string>  $cosas */
-    public static function lista(array $cosas): string
+    public static function lista(array $cosas, string $conjuncion = ' y '): string
     {
         $ultima = array_pop($cosas);
 
-        return $cosas === [] ? (string) $ultima : implode(', ', $cosas).' y '.$ultima;
+        return $cosas === [] ? (string) $ultima : implode(', ', $cosas).$conjuncion.$ultima;
     }
 }

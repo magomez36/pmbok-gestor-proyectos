@@ -9,6 +9,7 @@ use App\Models\ElementoAlcance;
 use App\Models\EntregableProyecto;
 use App\Models\Enums\EnfoqueDesarrollo;
 use App\Models\Enums\RolRaci;
+use App\Models\Enums\TipoElementoAlcance;
 use App\Models\Interesado;
 use App\Models\MiembroEquipo;
 use App\Models\PartidaPresupuesto;
@@ -121,6 +122,28 @@ final class Planificacion
             'fecha_baja' => null,
             ...$cambios,
         ];
+    }
+
+    /**
+     * Datos del formulario de un elemento del alcance, como los envía el navegador.
+     *
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function formularioDeElemento(array $cambios = []): array
+    {
+        return ['tipo' => 'entregable', 'codigo' => '1', 'nombre' => 'Portal', 'descripcion' => '', 'padre_id' => '', 'orden' => '1', 'estimacion_puntos' => '', 'criterios_aceptacion' => '', ...$cambios];
+    }
+
+    /**
+     * Datos validados de un elemento, como los entrega GuardarElementoRequest::datosValidados().
+     *
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function datosDeElemento(array $cambios = []): array
+    {
+        return ['tipo' => TipoElementoAlcance::Entregable, 'codigo' => '1', 'nombre' => 'Portal', 'descripcion' => null, 'padre_id' => null, 'orden' => 1, 'estimacion_puntos' => null, 'criterios_aceptacion' => [], ...$cambios];
     }
 
     /** Hace fallar toda escritura en la bitácora, como si MongoDB no respondiera. */
