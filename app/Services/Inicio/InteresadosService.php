@@ -136,7 +136,11 @@ class InteresadosService
         return Interesado::query()->where('proyecto_id', $proyecto->id)->orderBy('nombre')->orderBy('_id')->paginate(self::POR_PAGINA);
     }
 
-    /** Todos los interesados del proyecto, para la matriz. @return Collection<int, Interesado> */
+    /**
+     * Todos los interesados del proyecto, para la matriz.
+     *
+     * @return Collection<int, Interesado>
+     */
     public function todos(Proyecto $proyecto): Collection
     {
         return Interesado::query()->where('proyecto_id', $proyecto->id)->orderBy('nombre')->orderBy('_id')->get();
