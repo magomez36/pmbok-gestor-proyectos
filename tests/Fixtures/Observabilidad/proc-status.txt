@@ -1,0 +1,10 @@
+Name:	frankenphp
+Umask:	0022
+State:	S (sleeping)
+Tgid:	1
+Pid:	1
+VmPeak:	  412340 kB
+VmSize:	  398212 kB
+VmHWM:	  151200 kB
+VmRSS:	  147456 kB
+Threads:	12

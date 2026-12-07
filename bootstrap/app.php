@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\Observabilidad\MedirPeticiones;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Spec 011 (research D-27): Render termina TLS y reenvía por HTTP; solo se llega al contenedor
         // a través de su proxy, así que se confía en las cabeceras X-Forwarded-*.
         $middleware->trustProxies(at: '*');
+
+        // Spec 011 (contracts/metricas-http.md): mide todas las peticiones, también los 404 sin ruta.
+        $middleware->append(MedirPeticiones::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -70,15 +70,15 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Tests (primero; deben fallar)
 
-- [ ] T013 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/RegistroMetricasTest.php. Con el almacén en memoria:
+- [X] T013 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/RegistroMetricasTest.php. Con el almacén en memoria:
   - `registrarPeticion()` crea las series de data-model.md §1 → `pmbok_http_peticiones_total` (etiquetas `ruta`, `metodo`, `clase`) y `pmbok_http_duracion_segundos` (etiquetas `ruta`, `metodo`; *buckets* de data-model.md §1).
   - Normaliza métodos desconocidos a `OTROS`.
   - `exponer()` produce texto de Prometheus con `pmbok_memoria_residente_bytes`, `pmbok_memoria_limite_bytes` (omitida si el límite es 0) y `pmbok_info{version, commit, entorno}`.
   - La constante `SERIES` lista las cinco series.
   - El almacén `auto` elige memoria en la consola (research D-07).
-- [ ] T014 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/LectorMemoriaTest.php: lee `VmRSS` (kB → bytes) de un contenido de `/proc/self/status` de prueba en tests/Fixtures/Observabilidad/proc-status.txt; si falta el campo o el archivo, usa `memory_get_usage(true)` (research D-11)
-- [ ] T015 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/AccesoMetricasTest.php: la tabla completa de "Autorización" de contracts/metricas-http.md (token correcto, incorrecto, sin cabecera, otro esquema; producción sin token → oculto; local sin token → abierto) (FR-004, research D-09)
-- [ ] T016 [P] [US2] Tests de integración en tests/Feature/Observabilidad/MedirPeticionesTest.php:
+- [X] T014 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/LectorMemoriaTest.php: lee `VmRSS` (kB → bytes) de un contenido de `/proc/self/status` de prueba en tests/Fixtures/Observabilidad/proc-status.txt; si falta el campo o el archivo, usa `memory_get_usage(true)` (research D-11)
+- [X] T015 [P] [US2] Tests unitarios en tests/Unit/Observabilidad/AccesoMetricasTest.php: la tabla completa de "Autorización" de contracts/metricas-http.md (token correcto, incorrecto, sin cabecera, otro esquema; producción sin token → oculto; local sin token → abierto) (FR-004, research D-09)
+- [X] T016 [P] [US2] Tests de integración en tests/Feature/Observabilidad/MedirPeticionesTest.php:
   - Una ruta con nombre cuenta con su nombre; una ruta sin nombre, con su patrón.
   - 100 direcciones inexistentes distintas dejan una única serie `ruta="sin_ruta"`, `clase="4xx"` (FR-007).
   - **Cardinalidad**: registrar una petición por cada ruta de `Route::getRoutes()` con cada clase de resultado (2xx-5xx) deja menos de 2 000 líneas de series en `exponer()` (SC-005, research D-08).
@@ -87,7 +87,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - Si el registro lanza una excepción, la respuesta es la misma y se escribe un `warning` en el log (FR-006).
 
   (FR-001; contracts/metricas-http.md → "Medición de las peticiones")
-- [ ] T017 [P] [US2] Tests HTTP en tests/Feature/Observabilidad/MetricasHttpTest.php, según contracts/metricas-http.md:
+- [X] T017 [P] [US2] Tests HTTP en tests/Feature/Observabilidad/MetricasHttpTest.php, según contracts/metricas-http.md:
   - En local sin token: 200, `Content-Type: text/plain; version=0.0.4` y `Cache-Control: no-store`.
   - Con token configurado: 401 con `WWW-Authenticate: Bearer realm="metricas"` sin datos; 200 con el *bearer* correcto.
   - En `production` sin token: 404.
@@ -99,11 +99,11 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ### Implementación
 
-- [ ] T018 [US2] Crear app/Services/Observabilidad/RegistroMetricas.php. Elige el adaptador `APCng` o `InMemory` según `config('observabilidad.metricas.almacen')` (research D-07) y define la constante `SERIES`, nombres, etiquetas y *buckets* de data-model.md §1. Expone `registrarPeticion(string $ruta, string $metodo, int $estado, float $segundos)` y `exponer(): string`. Registrarlo como *singleton*: con el atributo de contenedor de Laravel 13, si existe; si no, en app/Providers/AppServiceProvider.php, declarándolo en el PR
-- [ ] T019 [P] [US2] Crear app/Services/Observabilidad/LectorMemoria.php (research D-11)
-- [ ] T020 [P] [US2] Crear app/Services/Observabilidad/AccesoMetricas.php con `hash_equals` (research D-09)
-- [ ] T021 [US2] Crear app/Http/Middleware/Observabilidad/MedirPeticiones.php y añadirlo a la pila global en bootstrap/app.php (`$middleware->append(...)`), con las reglas de contracts/metricas-http.md → "Medición de las peticiones" (research D-10)
-- [ ] T022 [US2] Crear app/Http/Controllers/Observabilidad/MetricasController.php (invocable y delgado) y la ruta `GET /metrics` (`observabilidad.metricas`) en routes/web/observabilidad.php, sin los *middleware* de sesión, CSRF ni cookies (contracts/metricas-http.md)
+- [X] T018 [US2] Crear app/Services/Observabilidad/RegistroMetricas.php. Elige el adaptador `APCng` o `InMemory` según `config('observabilidad.metricas.almacen')` (research D-07) y define la constante `SERIES`, nombres, etiquetas y *buckets* de data-model.md §1. Expone `registrarPeticion(string $ruta, string $metodo, int $estado, float $segundos)` y `exponer(): string`. Registrarlo como *singleton*: con el atributo de contenedor de Laravel 13, si existe; si no, en app/Providers/AppServiceProvider.php, declarándolo en el PR
+- [X] T019 [P] [US2] Crear app/Services/Observabilidad/LectorMemoria.php (research D-11)
+- [X] T020 [P] [US2] Crear app/Services/Observabilidad/AccesoMetricas.php con `hash_equals` (research D-09)
+- [X] T021 [US2] Crear app/Http/Middleware/Observabilidad/MedirPeticiones.php y añadirlo a la pila global en bootstrap/app.php (`$middleware->append(...)`), con las reglas de contracts/metricas-http.md → "Medición de las peticiones" (research D-10)
+- [X] T022 [US2] Crear app/Http/Controllers/Observabilidad/MetricasController.php (invocable y delgado) y la ruta `GET /metrics` (`observabilidad.metricas`) en routes/web/observabilidad.php, sin los *middleware* de sesión, CSRF ni cookies (contracts/metricas-http.md)
 - [ ] T023 [US2] Verificación en Docker (research D-07): con la imagen de desarrollo (APCu activo), lanzar 50 peticiones concurrentes (`xargs -P 10 curl …`) a `/estado.json`. Comprobar que `/metrics` muestra exactamente las peticiones hechas por la suma de los hilos de FrankenPHP. Anotar aquí el resultado; si falla, aplicar el plan B de D-07 y registrarlo
 - [ ] T024 [US2] Punto de control: T013-T017 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/
 
