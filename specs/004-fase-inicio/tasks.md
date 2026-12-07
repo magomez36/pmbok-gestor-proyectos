@@ -172,7 +172,7 @@ description: "Tareas de la spec 004: fase de Inicio (acta de constitución, apro
 - [X] T042 [P] Revisar la cobertura de app/Services/Inicio (≥ 80 %) con `composer calidad` y añadir tests si falta
 - [ ] T043 Verificación manual del [quickstart.md](quickstart.md) en Docker (escenarios 1-12) con los datos de demostración, midiendo SC-001 (acta completa en menos de 10 min, interesado en menos de 1 min) y SC-005 (identificar en la matriz a quién gestionar de cerca en menos de 10 s). **Pendiente de una persona:** el agente comprobó las pantallas con los tests HTTP y una prueba de humo en Docker, pero no puede medir los tiempos de SC-001 ni SC-005 en un navegador (ver la descripción del PR)
 - [ ] T044 Verificación de accesibilidad: axe DevTools en cada pantalla en modo claro y oscuro, teclado en 1440 y 768 px, zoom 200 % y movimiento reducido; lo que no pueda comprobar el agente se anota con la marca de no verificado y el motivo. **Pendiente de una persona:** el agente no tiene navegador con axe DevTools ni puede recorrer la pantalla con el teclado; queda en la descripción del PR con la marca y el motivo
-- [ ] T045 `/speckit-converge` y subagente `revisor-spec`; corregir lo que encuentren
+- [X] T045 `/speckit-converge` y subagente `revisor-spec`; corregir lo que encuentren
 - [ ] T046 `docker compose exec app composer calidad` en verde y `php artisan calidad:verificar-marcas --base=origin/main` sin marcas antes del push; PR con la plantilla
 
 ---
