@@ -126,17 +126,17 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T040 [P] [US4] Test de `ResumenPresupuesto`: subtotales por categoría (con su nombre del catálogo), BAC sin reserva, reserva, total, diferencia con el presupuesto preliminar del acta (con y sin acta) y diferencia Σ valor planificado − BAC, con casos numéricos conocidos, en tests/Feature/Planificacion/ResumenPresupuestoTest.php
-- [ ] T041 [P] [US4] Test de `GuardarPartidaRequest` (data-model.md `PartidaPresupuesto.categoria`, `.descripcion`, `.monto_centavos` vía `monto`, `.es_reserva`) en tests/Feature/Planificacion/GuardarPartidaRequestTest.php
-- [ ] T042 [P] [US4] Test de `PresupuestoService`: alta, edición y baja; categoría inactiva o inexistente; actividad de otro proyecto o hito; entregable completo con una partida sin reserva y no con solo reserva; bitácora `planificacion.partida.*`, en tests/Feature/Planificacion/PresupuestoServiceTest.php
-- [ ] T043 [P] [US4] Test HTTP del presupuesto: partidas por categoría, totales en "$ 12.345,67", comparaciones, estado vacío, formulario, en tests/Feature/Planificacion/PresupuestoHttpTest.php
+- [X] T040 [P] [US4] Test de `ResumenPresupuesto`: subtotales por categoría (con su nombre del catálogo), BAC sin reserva, reserva, total, diferencia con el presupuesto preliminar del acta (con y sin acta) y diferencia Σ valor planificado − BAC, con casos numéricos conocidos, en tests/Feature/Planificacion/ResumenPresupuestoTest.php
+- [X] T041 [P] [US4] Test de `GuardarPartidaRequest` (data-model.md `PartidaPresupuesto.categoria`, `.descripcion`, `.monto_centavos` vía `monto`, `.es_reserva`) en tests/Feature/Planificacion/GuardarPartidaRequestTest.php
+- [X] T042 [P] [US4] Test de `PresupuestoService`: alta, edición y baja; categoría inactiva o inexistente; actividad de otro proyecto o hito; entregable completo con una partida sin reserva y no con solo reserva; bitácora `planificacion.partida.*`, en tests/Feature/Planificacion/PresupuestoServiceTest.php
+- [X] T043 [P] [US4] Test HTTP del presupuesto: partidas por categoría, totales en "$ 12.345,67", comparaciones, estado vacío, formulario, en tests/Feature/Planificacion/PresupuestoHttpTest.php
 
 ### Implementación
 
-- [ ] T044 [US4] `ResumenPresupuesto` en app/Services/Planificacion/ResumenPresupuesto.php
-- [ ] T045 [US4] `PresupuestoService` (data-model.md `PartidaPresupuesto.categoria` activa del catálogo, `PartidaPresupuesto.actividad_id` del proyecto y no hito) en app/Services/Planificacion/PresupuestoService.php
-- [ ] T046 [P] [US4] `GuardarPartidaRequest` (data-model.md `PartidaPresupuesto.descripcion`, `.monto_centavos`, `.es_reserva`) en app/Http/Requests/Planificacion/GuardarPartidaRequest.php
-- [ ] T047 [US4] `PresupuestoController`, rutas y vistas `presupuesto/index` y `presupuesto/formulario` (app/Http/Controllers/Planificacion/, resources/views/planificacion/presupuesto/)
+- [X] T044 [US4] `ResumenPresupuesto` en app/Services/Planificacion/ResumenPresupuesto.php
+- [X] T045 [US4] `PresupuestoService` (data-model.md `PartidaPresupuesto.categoria` activa del catálogo, `PartidaPresupuesto.actividad_id` del proyecto y no hito) en app/Services/Planificacion/PresupuestoService.php
+- [X] T046 [P] [US4] `GuardarPartidaRequest` (data-model.md `PartidaPresupuesto.descripcion`, `.monto_centavos`, `.es_reserva`) en app/Http/Requests/Planificacion/GuardarPartidaRequest.php
+- [X] T047 [US4] `PresupuestoController`, rutas y vistas `presupuesto/index` y `presupuesto/formulario` (app/Http/Controllers/Planificacion/, resources/views/planificacion/presupuesto/)
 
 ---
 

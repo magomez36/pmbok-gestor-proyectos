@@ -175,6 +175,24 @@ final class Planificacion
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function formularioDePartida(array $cambios = []): array
+    {
+        return ['categoria' => 'personal', 'descripcion' => 'Equipo de desarrollo', 'monto' => '25.000,00', 'actividad_id' => '', 'es_reserva' => 'no', ...$cambios];
+    }
+
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function datosDePartida(array $cambios = []): array
+    {
+        return ['categoria' => 'personal', 'descripcion' => 'Equipo de desarrollo', 'monto_centavos' => 2_500_000, 'actividad_id' => null, 'es_reserva' => false, ...$cambios];
+    }
+
     /** Hace fallar toda escritura en la bitácora, como si MongoDB no respondiera. */
     public static function hacerFallarLaBitacora(): void
     {
