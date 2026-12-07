@@ -370,6 +370,15 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - Las peticiones aparecen en Prometheus a los 3 s; las 5 direcciones inexistentes cuentan en una sola serie `sin_ruta`.
     - Las dos reglas están cargadas y el panel `pmbok-aplicacion` existe en el Grafana local.
     - Sin el perfil, `docker compose up -d` solo levanta `app`, `mongodb` y `mailpit`.
+  - **Primera ejecución en la rama (T051, 2026-12-07, run 47732693996):**
+    - `calidad` en verde, con `promtool` en verde y SonarQube omitido fuera de PR y de `main`.
+    - `imagen` publicó `ghcr.io/magomez36/pmbok-gestor-proyectos:285d730f7bcad5438972920f50ba52f30f0fd86e` con `org.opencontainers.image.source`.
+    - `desplegar` se detuvo en la comprobación de configuración ("Falta el secreto RENDER_DEPLOY_HOOK"), como se esperaba antes de los pasos manuales 5 a 7, y `grafana-cloud` no se ejecutó.
+  - **Accesibilidad de `/estado` con la fila "Commit" (T068, 2026-12-07):**
+    - Herramientas: axe-core 4 (el motor de axe DevTools, reglas WCAG 2.0/2.1/2.2 A y AA y *best-practice*) y Playwright 1.58 (Chromium).
+    - Combinaciones: 1440 y 768 px, modo claro y oscuro, con y sin movimiento reducido (8 en total).
+    - Resultado: 0 infracciones en las 8 y la fila "Commit" presente.
+    - Recorrido con Tab: "Saltar al contenido", el botón de tema ("Activar modo oscuro" o "claro") y la tabla con desplazamiento. Los 3 tienen el foco visible.
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.

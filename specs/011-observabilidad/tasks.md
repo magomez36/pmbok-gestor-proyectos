@@ -193,7 +193,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - Medir el tiempo de cada fase. Anotar aquí los valores y ajustar quickstart.md §3 si un comando necesita cambios
 - [X] T046 [US1] Ampliar .github/workflows/ci.yml con los pasos 8a-8j de contracts/pipeline.md: concurrencia `cancel-in-progress` solo en PR, `timeout-minutes: 25`, las opciones nuevas de `calidad:resumen-pr` y `Monitoreo` en "Resultado final". Las acciones de terceros van fijadas por SHA (T002)
 - [X] T047 [US1] Verificación de la sobrecarga (SC-009): en el entorno temporal, 1 000 peticiones a `/estado.json` con y sin `MedirPeticiones` (una imagen construida sin el *middleware* solo para la medida, que no se integra). La diferencia media debe ser menor de 5 ms. Anotar aquí los valores
-- [ ] T048 [US1] Punto de control: T030-T035 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/ y en el código nuevo de app/Services/Calidad/
+- [X] T048 [US1] Punto de control: T030-T035 en verde; `composer calidad` en verde; cobertura ≥ 80 % en app/Services/Observabilidad/ y en el código nuevo de app/Services/Calidad/
 
 ---
 
@@ -211,7 +211,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
   Añadir el **disparador temporal** `push` a la rama `feature/spec-011-observabilidad`, con un comentario que lo marque para retirarlo (research D-23)
 - [ ] T050 [US3] **(Manuel)** Preparar MongoDB Atlas, el entorno `produccion` de GitHub y los secretos según `docs/despliegue.md` (pasos 1 a 3 del punto de control 1)
-- [ ] T051 [US3] Hacer *push* de la rama para que el job `imagen` publique `ghcr.io/magomez36/pmbok-gestor-proyectos:<sha>`. Comprobar el paquete en GitHub y su etiqueta `org.opencontainers.image.source`
+- [X] T051 [US3] Hacer *push* de la rama para que el job `imagen` publique `ghcr.io/magomez36/pmbok-gestor-proyectos:<sha>`. Comprobar el paquete en GitHub y su etiqueta `org.opencontainers.image.source`
 - [ ] T052 [US3] **(Manuel)** Hacer público el paquete de GHCR, crear el servicio de Render (Existing Image, Free) con la imagen de T051 y sus variables, y guardar el *deploy hook* como secreto (pasos 4 a 6 del punto de control 1)
 - [ ] T053 [US3] Volver a ejecutar el *workflow* de la rama y verificar, según quickstart.md §5:
   - `desplegar` en verde.
@@ -275,7 +275,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T065 [P] Actualizar README.md (FR-036): dirección pública, usuarios de demostración del entorno desplegado (correos y roles, con la contraseña entregada por Manuel), `docker compose --profile monitoreo up -d` y el enlace a docs/despliegue.md. Actualizar también .env.example con `METRICAS_TOKEN`, `METRICAS_ALMACEN`, `APP_MEMORIA_LIMITE_MB`, `APP_COMMIT`, `DB_URI`, `DEMO_HABILITADA` y `DEMO_CONTRASENA`, sin valores secretos
 - [X] T066 [P] Actualizar AGENTS.md (fila de la 011 con las carpetas de research D-30) y CLAUDE.md (estado del proyecto y comandos de monitoreo)
 - [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
-- [ ] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
+- [X] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [ ] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
 - [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
 - [ ] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
