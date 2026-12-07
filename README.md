@@ -57,6 +57,20 @@ El seeder solo actúa en los entornos `local` y `testing`; en cualquier otro (po
 
 Estas credenciales son públicas: **nunca** las uses en un entorno real. Para empezar de cero: `docker compose exec app php artisan migrate:fresh --seed`.
 
+### Datos de demostración
+
+El mismo `db:seed` carga el catálogo inicial (22 entregables por fase, 14 indicadores y 4 catálogos de valores; las migraciones también lo cargan en cualquier entorno) y, solo en `local` y `testing`, cinco proyectos de demostración con los datos de las fases que ya recorrieron. Es idempotente: si el código de un proyecto ya existe, no lo vuelve a crear.
+
+| Código | Proyecto | Gerente | Fase | Estado | Para demostrar |
+|---|---|---|---|---|---|
+| `PRY-001` | Portal de admisiones en línea | Carlos Ruiz | Inicio | En curso | Falta el acta aprobada: no puede avanzar |
+| `PRY-002` | App móvil de bienestar estudiantil | Ana Torres | Planificación | En curso | Lista para pasar a Ejecución |
+| `PRY-003` | Sistema de gestión de laboratorios | Diego Paredes | Ejecución | En curso | Sobrecosto (CPI 0,82; SPI 0,93) |
+| `PRY-004` | Migración del ERP académico | Carlos Ruiz | Seguimiento y control | En pausa | Retraso y un cambio pendiente (CPI 0,97; SPI 0,89) |
+| `PRY-005` | Plataforma de biblioteca digital | Ana Torres | Cierre | Cerrado | Ciclo completo (CPI 1,01; SPI 1,00) |
+
+Qué ofrece la spec 003 a las demás (modelos, factories, motor de fases, indicadores): [`docs/contratos.md`](docs/contratos.md).
+
 Si cambias vistas Blade o CSS con el entorno en marcha, recompila los assets con `docker compose exec app npm run build` (al arrancar se compilan siempre).
 
 Para pararlo: `docker compose down` (añade `-v` para borrar también los datos de MongoDB).
@@ -102,7 +116,7 @@ docker compose --profile calidad up -d sonarqube   # http://localhost:9000 (admi
 
 ## Integración continua
 
-Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas y el estado del Quality Gate. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → 0 issues nuevos de SonarQube (`calidad:verificar-issues-sonar`, falla con uno solo) → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas, el estado del Quality Gate y la lista de issues nuevos. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
 
 ## Sistema de diseño
 

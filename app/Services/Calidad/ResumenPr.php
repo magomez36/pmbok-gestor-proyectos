@@ -9,6 +9,8 @@ final class ResumenPr
 {
     public const MARCADOR = '<!-- pmbok-ci-resumen -->';
 
+    private const NO_DISPONIBLE = '⚪ No disponible';
+
     /** @var array<string, string> paso => texto de la tabla */
     public const PASOS = [
         'pint' => 'Formato (Pint)',
@@ -16,6 +18,7 @@ final class ResumenPr
         'estilos' => 'Colores del sistema de diseño',
         'tests' => 'Tests (Pest)',
         'sonar' => 'SonarQube Cloud',
+        'issues' => 'Issues nuevos de SonarQube',
         'marcas' => 'Marca de no verificado',
     ];
 
@@ -39,6 +42,25 @@ final class ResumenPr
         $lineas[] = '**Cobertura del código nuevo:** '.$this->porcentaje($resultado->coberturaCodigoNuevo);
         $lineas[] = '**Quality Gate:** '.$this->qualityGate($resultado);
 
+        $issues = $resultado->issuesSonar;
+        if ($issues !== null && $issues->total > 0) {
+            $lineas[] = '';
+            $lineas[] = "<details><summary>Issues nuevos de SonarQube ({$issues->total})</summary>";
+            $lineas[] = '';
+            foreach ($issues->lista as $issue) {
+                $lineas[] = "- **{$issue->severidad}** {$issue->mensaje} (`{$issue->ubicacion()}`)";
+            }
+            if ($issues->total > count($issues->lista)) {
+                $lineas[] = '- … y '.($issues->total - count($issues->lista)).' más';
+            }
+            if ($resultado->enlaceIssues !== null) {
+                $lineas[] = '';
+                $lineas[] = "[Ver los issues del PR en SonarQube Cloud]({$resultado->enlaceIssues})";
+            }
+            $lineas[] = '';
+            $lineas[] = '</details>';
+        }
+
         if ($resultado->marcas !== []) {
             $lineas[] = '';
             $lineas[] = '<details><summary>Apariciones de la marca ('.count($resultado->marcas).')</summary>';
@@ -56,22 +78,20 @@ final class ResumenPr
     private function resultadoPaso(string $paso, ResultadoPipeline $resultado): string
     {
         $estado = $resultado->pasos[$paso] ?? null;
+        $marcas = count($resultado->marcas);
+        $issues = $resultado->issuesSonar;
+        $ejecutado = ! in_array($estado, ['skipped', 'cancelled'], true);
 
-        if ($paso === 'marcas' && $estado === 'success') {
-            return '✅ Sin apariciones';
-        }
-
-        if ($paso === 'marcas' && $estado === 'failure' && $resultado->marcas !== []) {
-            $n = count($resultado->marcas);
-
-            return "❌ {$n} ".($n === 1 ? 'aparición' : 'apariciones');
-        }
-
-        return match ($estado) {
-            'success' => '✅ Correcto',
-            'failure' => '❌ Falló',
-            'skipped', 'cancelled' => '⏭️ No ejecutado',
-            default => '⚪ No disponible',
+        return match (true) {
+            $paso === 'issues' && $ejecutado && $issues === null => self::NO_DISPONIBLE,
+            $paso === 'issues' && $ejecutado && $issues->total === 0 => '✅ 0',
+            $paso === 'issues' && $ejecutado => '❌ '.$issues->total,
+            $paso === 'marcas' && $estado === 'success' => '✅ Sin apariciones',
+            $paso === 'marcas' && $estado === 'failure' && $marcas > 0 => "❌ {$marcas} ".($marcas === 1 ? 'aparición' : 'apariciones'),
+            $estado === 'success' => '✅ Correcto',
+            $estado === 'failure' => '❌ Falló',
+            ! $ejecutado => '⏭️ No ejecutado',
+            default => self::NO_DISPONIBLE,
         };
     }
 
@@ -108,7 +128,7 @@ final class ResumenPr
         $texto = match ($resultado->qualityGate) {
             'OK' => '✅ Aprobado',
             'ERROR' => '❌ No aprobado',
-            default => '⚪ No disponible',
+            default => self::NO_DISPONIBLE,
         };
 
         if ($resultado->enlaceSonar === null) {

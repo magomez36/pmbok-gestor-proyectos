@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+        <!-- Spec 003: con ~850 tests, el informe de cobertura supera los 128 MB por defecto del contenedor. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

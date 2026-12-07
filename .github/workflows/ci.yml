@@ -1,6 +1,6 @@
 # Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
 # Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
-# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → SonarQube Cloud → marca de no verificado → comentario.
+# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → SonarQube Cloud → issues nuevos de SonarQube → marca de no verificado → comentario.
 name: CI
 
 on:
@@ -135,8 +135,21 @@ jobs:
           api="https://sonarcloud.io/api"
           curl -sf -u "${SONAR_TOKEN}:" "${api}/qualitygates/project_status?projectKey=${SONAR_PROYECTO}&${filtro}" -o build/sonar/estado.json || echo '{}' > build/sonar/estado.json
           curl -sf -u "${SONAR_TOKEN}:" "${api}/measures/component?component=${SONAR_PROYECTO}&metricKeys=new_coverage,coverage&${filtro}" -o build/sonar/medidas.json || echo '{}' > build/sonar/medidas.json
-          jq -n --slurpfile e build/sonar/estado.json --slurpfile m build/sonar/medidas.json \
-            '{project_status: $e[0], measures: $m[0]}' > build/sonar/resumen.json || echo '{}' > build/sonar/resumen.json
+          # Issues nuevos (spec 003, research D-24): en un PR, SonarQube solo informa de los del código del PR.
+          if [ "$ES_PR" = "true" ]; then
+            curl -sf -u "${SONAR_TOKEN}:" "${api}/issues/search?componentKeys=${SONAR_PROYECTO}&${filtro}&resolved=false&ps=100" -o build/sonar/issues.json || echo '{}' > build/sonar/issues.json
+          else
+            echo '{}' > build/sonar/issues.json
+          fi
+          jq -n --slurpfile e build/sonar/estado.json --slurpfile m build/sonar/medidas.json --slurpfile i build/sonar/issues.json \
+            '{project_status: $e[0], measures: $m[0], issues: $i[0]}' > build/sonar/resumen.json || echo '{}' > build/sonar/resumen.json
+
+      # 7c
+      - name: Issues nuevos de SonarQube
+        id: issues
+        if: ${{ always() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' }}
+        continue-on-error: true
+        run: php artisan calidad:verificar-issues-sonar --sonar=build/sonar/resumen.json
 
       # 8
       - name: Marca de no verificado
@@ -160,6 +173,7 @@ jobs:
           --paso-estilos=${{ steps.estilos.outcome }}
           --paso-tests=${{ steps.tests.outcome }}
           --paso-sonar=${{ steps.sonar.outcome }}
+          --paso-issues=${{ steps.issues.outcome }}
           --paso-marcas=${{ steps.marcas.outcome }}
           --pr=${{ github.event.pull_request.number }}
           --proyecto-sonar=${{ env.SONAR_PROYECTO }}
@@ -192,10 +206,11 @@ jobs:
           ESTILOS: ${{ steps.estilos.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           SONAR: ${{ steps.sonar.outcome }}
+          ISSUES: ${{ steps.issues.outcome }}
           MARCAS: ${{ steps.marcas.outcome }}
         run: |
           fallo=0
-          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "SonarQube:$SONAR" "Marcas:$MARCAS"; do
+          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "SonarQube:$SONAR" "Issues de SonarQube:$ISSUES" "Marcas:$MARCAS"; do
             nombre="${paso%%:*}"; resultado="${paso#*:}"
             echo "$nombre: ${resultado:-no ejecutado}"
             if [ "$resultado" = "failure" ]; then fallo=1; fi

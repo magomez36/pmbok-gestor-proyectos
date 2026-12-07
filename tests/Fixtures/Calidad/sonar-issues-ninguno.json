@@ -1,0 +1,5 @@
+{
+  "project_status": {"projectStatus": {"status": "OK", "conditions": []}},
+  "measures": {"component": {"key": "magomez36_pmbok-gestor-proyectos", "measures": [{"metric": "new_coverage", "value": "95.0"}]}},
+  "issues": {"total": 0, "p": 1, "ps": 100, "paging": {"pageIndex": 1, "pageSize": 100, "total": 0}, "issues": []}
+}

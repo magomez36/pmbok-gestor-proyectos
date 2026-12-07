@@ -28,3 +28,32 @@ it('trata un estado desconocido como NONE', function () {
 
     expect((new LectorSonar)->leer($archivo)['qualityGate'])->toBe('NONE');
 });
+
+// Spec 003 (research D-24): issues nuevos del PR, de api/issues/search.
+
+it('lee 0 issues nuevos', function () use ($fixtures) {
+    $issues = (new LectorSonar)->issues($fixtures.'/sonar-issues-ninguno.json');
+
+    expect($issues?->total)->toBe(0)
+        ->and($issues?->lista)->toBe([]);
+});
+
+it('lee el total y la lista de issues nuevos con su severidad, mensaje, archivo y línea', function () use ($fixtures) {
+    $issues = (new LectorSonar)->issues($fixtures.'/sonar-issues-varios.json');
+
+    expect($issues?->total)->toBe(3)
+        ->and(array_map(fn ($i) => [$i->severidad, $i->mensaje, $i->archivo, $i->linea], $issues->lista))->toBe([
+            ['CRITICAL', 'Define a constant instead of duplicating this literal "fase" 4 times.', 'app/Services/Portafolio/MotorFases.php', 42],
+            ['MEDIUM', 'Remove the unused function parameter "$request".', 'app/Http/Controllers/Portafolio/FaseController.php', 7],
+            ['MINOR', 'Anchors must have content.', 'resources/views/portafolio/index.blade.php', null],
+        ]);
+});
+
+it('devuelve null si no hay datos de issues', function () use ($fixtures) {
+    $lector = new LectorSonar;
+
+    expect($lector->issues($fixtures.'/sonar-sin-issues-disponibles.json'))->toBeNull()
+        ->and($lector->issues($fixtures.'/sonar-ok.json'))->toBeNull()
+        ->and($lector->issues($fixtures.'/no-existe.json'))->toBeNull()
+        ->and($lector->issues(null))->toBeNull();
+});

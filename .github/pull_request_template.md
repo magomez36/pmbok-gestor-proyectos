@@ -47,6 +47,7 @@ Lo que no hayas ejecutado o comprobado, márcalo como [NO VERIFICADO]: el PR no 
 - [ ] Los criterios de aceptación de `spec.md` están cubiertos por tests.
 - [ ] Cobertura ≥ 80 % en la lógica nueva (Services y Policies).
 - [ ] Quality Gate de SonarQube en verde.
+- [ ] 0 issues nuevos de SonarQube.
 - [ ] Comentario automático del pipeline publicado en este PR.
 - [ ] Sin regresiones de accesibilidad: axe DevTools y teclado en escritorio (1440 px) y tableta (768 px), en modo claro y oscuro, en cada pantalla nueva o cambiada.
 - [ ] Las vistas usan solo los componentes y tokens del sistema de diseño (`docs/sistema-de-diseno.md`); no hay cambios visuales (el diseño está congelado); un componente nuevo o modificado solo por funcionalidad o accesibilidad, en un PR propio.
