@@ -16,7 +16,7 @@
             <x-ui.acceso-rapido titulo="Estado del sistema" icono="estado" :href="route('estado')">Versión, entorno y conexión con la base de datos.</x-ui.acceso-rapido>
             <x-ui.acceso-rapido titulo="Portafolio" icono="portafolio" :href="route('proyectos.index')">Crea proyectos, asígnales un gerente y sigue su fase.</x-ui.acceso-rapido>
             <x-ui.acceso-rapido titulo="Entregables por fase" icono="proyectos" :href="route('entregables.index')">Qué debe completar cada proyecto para pasar de fase.</x-ui.acceso-rapido>
-            <x-ui.acceso-rapido titulo="Cuadro de mando" icono="cuadro-de-mando">Costo, plazo y alcance de todos los proyectos.</x-ui.acceso-rapido>
+            <x-ui.acceso-rapido titulo="Cuadro de mando" icono="cuadro-de-mando" :href="route('cmi.index')">Salud, fase y alertas de todos los proyectos.</x-ui.acceso-rapido>
         </x-ui.accesos-rapidos>
     </section>
 
@@ -70,8 +70,6 @@
 
     <section aria-labelledby="titulo-cuadro" class="flex flex-col gap-4">
         <h2 id="titulo-cuadro" class="text-titulo-seccion font-semibold text-texto">Cuadro de mando del portafolio</h2>
-        <x-ui.estado-vacio titulo="El cuadro de mando aún no tiene datos.">
-            Mostrará el costo, el plazo y el alcance de cada proyecto con un semáforo verde, amarillo o rojo. Se llenará solo cuando los proyectos registren su avance: por ahora no tienes que hacer nada.
-        </x-ui.estado-vacio>
+        @include('cmi.partes.resumen-portada')
     </section>
 @endsection

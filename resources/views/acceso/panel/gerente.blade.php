@@ -12,7 +12,7 @@
         <h2 id="titulo-accesos" class="text-titulo-seccion font-semibold text-texto">Accesos rápidos</h2>
         <x-ui.accesos-rapidos>
             <x-ui.acceso-rapido titulo="Mis proyectos" icono="proyectos" :href="route('proyectos.index')">Tus proyectos asignados y la fase en la que están.</x-ui.acceso-rapido>
-            <x-ui.acceso-rapido titulo="Cuadro de mando" icono="cuadro-de-mando">Costo, plazo y alcance de tus proyectos con su semáforo.</x-ui.acceso-rapido>
+            <x-ui.acceso-rapido titulo="Cuadro de mando" icono="cuadro-de-mando" :href="route('cmi.index')">Salud, fase y alertas de tus proyectos.</x-ui.acceso-rapido>
             <x-ui.acceso-rapido titulo="Estado del sistema" icono="estado" :href="route('estado')">Versión, entorno y conexión con la base de datos.</x-ui.acceso-rapido>
         </x-ui.accesos-rapidos>
     </section>
@@ -44,9 +44,7 @@
 
         <section aria-labelledby="titulo-cuadro" class="flex flex-col gap-4">
             <h2 id="titulo-cuadro" class="text-titulo-seccion font-semibold text-texto">Mi cuadro de mando</h2>
-            <x-ui.estado-vacio titulo="Tu cuadro de mando aparecerá con tu primer proyecto." class="flex-1">
-                Verás el costo, el plazo y el alcance de tus proyectos con un semáforo verde, amarillo o rojo, para saber dónde actuar primero.
-            </x-ui.estado-vacio>
+            @include('cmi.partes.resumen-portada')
         </section>
     </div>
 @endsection
