@@ -34,7 +34,7 @@
                 <td>{{ implode(' · ', $riesgo->disparadores) ?: 'Sin disparadores' }}</td>
                 <td>
                     @if ($ultimo)
-                        <x-ui.fecha :valor="App\Services\Control\DiaVisible::de($ultimo['fecha'])" formato="fecha" />: {{ $ultimo['nota'] }}
+                        <x-ui.fecha :valor="App\Services\Control\DiaVisible::de($ultimo['fecha'])" formato="fecha" /> · {{ $ultimo['nota'] }}
                     @else
                         Ninguno
                     @endif
