@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Models\Enums\Fase;
 use App\Models\MedicionKpi;
 use App\Models\Proyecto;
@@ -50,6 +51,7 @@ it('no junta a dos gerentes que se llaman igual y agrupa los proyectos sin geren
 });
 
 it('ordena los proyectos con alertas de peor a mejor salud y después por nombre', function () {
+    unset($this->app[ServicioIndicadores::class]); // Zeta solo tiene una medición guardada
     $zeta = Proyecto::factory()->enFase(Fase::Ejecucion)->create(['codigo' => 'PRY-901', 'nombre' => 'Zeta']);
     MedicionKpi::factory()->for($zeta)->indicador('cpi', 0.5)->create();
     Proyecto::factory()->enPausa()->create(['codigo' => 'PRY-902', 'nombre' => 'Alfa']);

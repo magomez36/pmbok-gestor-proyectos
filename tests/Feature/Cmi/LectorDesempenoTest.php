@@ -20,6 +20,7 @@ function medir(Proyecto $proyecto, string $indicador, float $valor, string $cort
 }
 
 it('toma la última medición guardada de cada índice mientras no exista el servicio', function () {
+    unset($this->app[ServicioIndicadores::class]); // también cuando la 008 ya lo registre
     $proyecto = Proyecto::factory()->create();
     medir($proyecto, 'cpi', 0.82, '2026-11-30');
     medir($proyecto, 'cpi', 0.99, '2026-10-31');
@@ -34,6 +35,7 @@ it('toma la última medición guardada de cada índice mientras no exista el ser
 });
 
 it('no mezcla proyectos y deja sin datos al que no tiene mediciones', function () {
+    unset($this->app[ServicioIndicadores::class]); // también cuando la 008 ya lo registre
     [$medido, $soloCosto, $sinDatos] = Proyecto::factory()->count(3)->create();
     medir($medido, 'cpi', 1.01, '2026-11-30');
     medir($medido, 'spi', 1.0, '2026-11-30');
