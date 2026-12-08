@@ -1,6 +1,6 @@
 {{--
     Navegación entre las pantallas de Seguimiento y control (spec 008, research D-14). $actual: clave de la pantalla.
-    El detalle del proyecto (spec 003) aún no enlaza con ellas.
+    Desde el detalle del proyecto se llega con control.partes.enlaces-proyecto.
 --}}
 @php
     $pantallas = [
