@@ -6,6 +6,7 @@ use App\Services\Calidad\AparicionMarca;
 use App\Services\Calidad\LectorClover;
 use App\Services\Calidad\LectorJson;
 use App\Services\Calidad\LectorJunit;
+use App\Services\Calidad\LectorMonitoreo;
 use App\Services\Calidad\LectorSonar;
 use App\Services\Calidad\ResultadoPipeline;
 use App\Services\Calidad\ResumenPr;
@@ -29,7 +30,13 @@ class ResumenPrCommand extends Command
         {--paso-tests= : Resultado del paso de tests}
         {--paso-sonar= : Resultado del paso de SonarQube}
         {--paso-issues= : Resultado del paso de issues nuevos de SonarQube}
+        {--paso-reglas= : Resultado del paso de las reglas de alerta (promtool)}
+        {--paso-monitoreo= : Resultado del paso de monitoreo del entorno temporal}
         {--paso-marcas= : Resultado del paso de marcas}
+        {--monitoreo= : JSON de observabilidad:metricas-pr}
+        {--enlace-captura= : URL del artefacto con la captura del panel}
+        {--enlace-ejecucion= : URL de la ejecución del workflow}
+        {--motivo-monitoreo= : Primer paso del monitoreo que falló, si lo hubo}
         {--pr= : Número del PR}
         {--proyecto-sonar=magomez36_pmbok-gestor-proyectos : Clave del proyecto en SonarQube Cloud}';
 
@@ -39,6 +46,7 @@ class ResumenPrCommand extends Command
         LectorJunit $junit,
         LectorClover $clover,
         LectorSonar $sonar,
+        LectorMonitoreo $monitoreo,
         ResumenPr $resumen,
     ): int {
         $salida = $this->opcion('salida');
@@ -61,6 +69,10 @@ class ResumenPrCommand extends Command
             marcas: $this->marcas(),
             issuesSonar: $sonar->issues($this->opcion('sonar')),
             enlaceIssues: $this->enlaceIssues(),
+            monitoreo: $monitoreo->leer($this->opcion('monitoreo')),
+            enlaceCaptura: $this->opcion('enlace-captura'),
+            enlaceEjecucion: $this->opcion('enlace-ejecucion'),
+            motivoMonitoreo: $this->opcion('motivo-monitoreo'),
         );
 
         if (@file_put_contents($salida, $resumen->generar($resultado)) === false) {

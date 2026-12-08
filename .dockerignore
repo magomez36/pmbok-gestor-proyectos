@@ -15,3 +15,6 @@ docs
 .env.*
 !.env.example
 *.log
+tests
+storage
+bootstrap/cache/*.php

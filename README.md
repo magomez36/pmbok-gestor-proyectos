@@ -9,6 +9,7 @@ Aplicación web para gestionar proyectos de software según el **PMBOK 7.ª edic
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo trabajar en una spec, pedir revisión e integrar |
 | [`AGENTS.md`](AGENTS.md) | Reglas comunes y propiedad de archivos |
 | [`docs/trazabilidad.md`](docs/trazabilidad.md) | Requisitos de `prompt.md` → spec → estado |
+| [`docs/despliegue.md`](docs/despliegue.md) | Entorno desplegado, monitoreo con Prometheus y Grafana, alertas y secretos |
 
 ## Tecnología
 
@@ -88,6 +89,9 @@ El archivo `.env` se crea solo a partir de [`.env.example`](.env.example), que n
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE` | `mongodb`, `27017`, `pmbok` | Conexión a MongoDB |
 | `DB_TIMEOUT_MS` | `2000` | Tiempo máximo de la comprobación de la base de datos |
 | `APP_DISPLAY_TIMEZONE` | `America/Guayaquil` | Zona horaria con la que se muestran las fechas (se guardan en UTC) |
+| `PROMETHEUS_PORT` y `GRAFANA_PORT` | `9090` y `3000` | Puertos locales del perfil `monitoreo` |
+
+Las variables del entorno desplegado (`DB_URI`, `METRICAS_TOKEN`, `DEMO_HABILITADA`, `DEMO_CONTRASENA`…) están en `.env.example` sin valor; cuáles son secretas y dónde se configuran se explica en [`docs/despliegue.md`](docs/despliegue.md#4-secretos-y-variables).
 
 ### MongoDB como réplica de un nodo
 
@@ -96,6 +100,25 @@ MongoDB arranca como réplica de un solo nodo (`rs0`) para poder usar transaccio
 ```text
 mongodb://localhost:27017/pmbok?directConnection=true
 ```
+
+## Entorno desplegado y monitoreo
+
+La aplicación se despliega sola en **Render** (con MongoDB Atlas) en cada merge a `main`, con la imagen de producción del commit y una prueba de humo contra `/estado.json`.
+
+- **Dirección pública:** <https://https-pmbok-gestor-proyectos-onrender-com.onrender.com> (estado en <https://https-pmbok-gestor-proyectos-onrender-com.onrender.com/estado>). Es también el enlace del entorno `produccion` de GitHub. La lectura de métricas de Grafana Cloud cada minuto mantiene despierto el plan gratuito; si aun así se durmió, la primera visita tarda unos segundos.
+- **Usuarios de demostración** del entorno desplegado: los mismos correos y roles de la tabla de arriba (`pmo@pmbok.local` como Superadmin y `gerente1@`, `gerente2@` y `gerente3@pmbok.local` como gerentes), con los mismos 5 proyectos.
+  - La contraseña **no es la del entorno local**: es la de `DEMO_CONTRASENA`, que Manuel entrega por un canal privado.
+  - Si alguien desactiva un usuario o cambia su contraseña, el siguiente arranque lo repara.
+- **Panel y alertas:** en Grafana Cloud. Latencia p95, errores, peticiones por segundo y memoria, con alertas por correo si los errores superan el 5 % o la p95 los 3 s.
+- **En local**, el mismo panel con Prometheus y Grafana:
+
+  ```bash
+  docker compose --profile monitoreo up -d   # Prometheus en http://localhost:9090 y Grafana en http://localhost:3000
+  ```
+
+  Las métricas de la aplicación están en <http://localhost:8080/metrics>, en formato Prometheus. La imagen de desarrollo necesita APCu desde la spec 011: si tu contenedor es anterior, reconstrúyelo una vez con `docker compose up -d --build` (sin APCu el panel sale vacío).
+
+Arquitectura, pasos de configuración, secretos, límites del plan gratuito y qué hacer si falla un despliegue: [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Calidad
 
@@ -117,6 +140,14 @@ docker compose --profile calidad up -d sonarqube   # http://localhost:9000 (admi
 ## Integración continua
 
 Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → 0 issues nuevos de SonarQube (`calidad:verificar-issues-sonar`, falla con uno solo) → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas, el estado del Quality Gate y la lista de issues nuevos. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+
+Además (spec 011), cada PR:
+
+- Prueba las reglas de alerta con `promtool`.
+- Levanta un entorno temporal con la imagen de producción, MongoDB, Prometheus y Grafana.
+- Ejecuta una prueba de carga corta con k6 y añade al comentario la latencia p95, la tasa de errores, las peticiones por segundo, la memoria y la captura del panel. El PR falla si la p95 supera 1 s, los errores el 1 % o la memoria 512 MB.
+
+Cada push a `main` publica la imagen en GHCR, la despliega en Render, comprueba `/estado.json` y sincroniza el panel y las alertas con Grafana Cloud ([`docs/despliegue.md`](docs/despliegue.md)).
 
 ## Sistema de diseño
 

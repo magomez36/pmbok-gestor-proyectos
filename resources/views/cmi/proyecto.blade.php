@@ -1,4 +1,4 @@
-{{-- Cuadro de mando de un proyecto (spec 005, historia 1; contracts/rutas-http.md). Solo lectura. --}}
+{{-- Cuadro de mando de un proyecto (spec 005, historia 1; spec 010, historias 1 y 5). --}}
 @extends('layouts.app')
 
 @include('cmi.partes.menu')
@@ -19,9 +19,17 @@
         :descripcion="'Proyecto '.$proyecto->codigo.' · Gerente: '.($proyecto->gerente?->name ?? 'Sin gerente')"
         :migas="[['Cuadro de mando', route('cmi.index')], [$proyecto->descripcionCorta()]]">
         <x-slot:acciones>
+            @if ($registraSatisfaccion)
+                <x-formulario.boton :href="route('cmi.satisfaccion.create', $proyecto)">Registrar la satisfacción del sponsor</x-formulario.boton>
+            @endif
             <x-formulario.boton variante="secundario" :href="route('proyectos.show', $proyecto)">Ver el detalle del proyecto</x-formulario.boton>
+            <x-formulario.boton variante="secundario" :href="route('cmi.proyecto.exportar', [$proyecto, 'pdf'])">Descargar en PDF</x-formulario.boton>
+            <x-formulario.boton variante="secundario" :href="route('cmi.proyecto.exportar', [$proyecto, 'xlsx'])">Descargar en Excel</x-formulario.boton>
         </x-slot:acciones>
     </x-ui.encabezado-pagina>
+
+    <x-formulario.resumen-errores />
+    <x-formulario.error id="campo-proyecto" :mensaje="$errors->first('proyecto')" />
 
     <x-ui.tarjeta titulo="Salud del proyecto" id="titulo-salud">
         <p class="flex flex-wrap items-center gap-2">
@@ -60,6 +68,13 @@
             @include('cmi.partes.indice', ['etiqueta' => 'Desempeño del costo (CPI)', 'valor' => $ficha->desempeno->cpi, 'semaforo' => $ficha->salud->costo])
             @include('cmi.partes.indice', ['etiqueta' => 'Desempeño del cronograma (SPI)', 'valor' => $ficha->desempeno->spi, 'semaforo' => $ficha->salud->cronograma])
         </x-ui.indicadores>
+    </section>
+
+    <section aria-labelledby="titulo-perspectivas" class="flex flex-col gap-bloque">
+        <h2 id="titulo-perspectivas" class="text-titulo-seccion font-semibold text-texto">Cuadro de mando integral</h2>
+        @foreach ($perspectivas as $perspectiva => $indicadores)
+            @includeWhen($indicadores !== [], 'cmi.partes.perspectiva', ['perspectiva' => App\Models\Enums\PerspectivaCmi::from($perspectiva)])
+        @endforeach
     </section>
 
     <section aria-labelledby="titulo-entregables" class="flex flex-col gap-4">

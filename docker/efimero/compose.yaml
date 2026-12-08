@@ -1,0 +1,119 @@
+# Entorno temporal de cada PR (spec 011, contracts/pipeline.md → "Entorno temporal"; research D-12).
+#
+# Usa la imagen de producción (pmbok-app:produccion) con el mismo límite de memoria que Render y
+# secretos de un solo uso que genera el workflow en build/efimero/ (nunca los de producción):
+#
+#   docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env up -d --wait
+#   docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env --profile carga run --rm k6
+#   docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env down -v
+#
+# build/efimero/.env define APP_KEY, METRICAS_TOKEN, DEMO_CONTRASENA y RENDERER_TOKEN; build/efimero/metricas-token
+# contiene el mismo token para Prometheus. Guía: specs/011-observabilidad/quickstart.md §3.
+name: pmbok-efimero
+
+services:
+  mongodb:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]}) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+      start_interval: 2s
+
+  app:
+    image: pmbok-app:produccion
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      APP_KEY: ${APP_KEY:?Falta APP_KEY en build/efimero/.env}
+      APP_URL: http://app:8000
+      DB_HOST: mongodb
+      DB_DATABASE: pmbok
+      METRICAS_TOKEN: ${METRICAS_TOKEN:?Falta METRICAS_TOKEN en build/efimero/.env}
+      DEMO_HABILITADA: "true"
+      DEMO_CONTRASENA: ${DEMO_CONTRASENA:?Falta DEMO_CONTRASENA en build/efimero/.env}
+      PORT: "8000"
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:${EFIMERO_PUERTO_APP:-8080}:8000"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+      start_interval: 2s
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    depends_on:
+      app:
+        condition: service_healthy
+    command: ["--config.file=/etc/prometheus/config/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    volumes:
+      - ../prometheus:/etc/prometheus/config:ro
+      - ../../build/efimero/metricas-token:/etc/prometheus/secretos/metricas-token:ro
+    ports:
+      - "127.0.0.1:${EFIMERO_PUERTO_PROMETHEUS:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  renderer:
+    image: grafana/grafana-image-renderer:v5.12.12
+    environment:
+      AUTH_TOKEN: ${RENDERER_TOKEN:?Falta RENDERER_TOKEN en build/efimero/.env}
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      renderer:
+        condition: service_started
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_RENDERING_RENDERER_TOKEN: ${RENDERER_TOKEN:?Falta RENDERER_TOKEN en build/efimero/.env}
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/paneles:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${EFIMERO_PUERTO_GRAFANA:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["carga"]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://app:8000
+      DEMO_CONTRASENA: ${DEMO_CONTRASENA:?Falta DEMO_CONTRASENA en build/efimero/.env}
+    volumes:
+      - ../k6:/scripts:ro
+      - ../../build/monitoreo:/resultados
+    command: ["run", "--quiet", "--summary-export=/resultados/k6-resumen.json", "/scripts/carga.js"]

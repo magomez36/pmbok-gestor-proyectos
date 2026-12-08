@@ -4,12 +4,15 @@ namespace App\Providers;
 
 use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\Catalogo;
 use App\Models\DefinicionEntregable;
+use App\Models\IndicadorKpi;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use App\Policies\Acceso\RegistroAuditoriaPolicy;
 use App\Policies\Acceso\UsuarioPolicy;
+use App\Policies\Cmi\ConfiguracionCmiPolicy;
 use App\Policies\Portafolio\DefinicionEntregablePolicy;
 use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
@@ -44,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurarAcceso();
         $this->configurarPortafolio();
+        $this->configurarCmi();
     }
 
     /**
@@ -82,5 +86,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Proyecto::class, ProyectoPolicy::class);
         Gate::policy(DefinicionEntregable::class, DefinicionEntregablePolicy::class);
+    }
+
+    /** Spec 010: Policy de la configuración del cuadro de mando. */
+    private function configurarCmi(): void
+    {
+        Gate::policy(IndicadorKpi::class, ConfiguracionCmiPolicy::class);
+        Gate::policy(Catalogo::class, ConfiguracionCmiPolicy::class);
     }
 }

@@ -24,7 +24,7 @@ it('responde 200 con el contrato JSON cuando todo está operativo', function () 
         ->assertOk()
         ->assertHeader('Content-Type', 'application/json')
         ->assertExactJsonStructure([
-            'aplicacion', 'version', 'entorno', 'comprobado_en', 'estado',
+            'aplicacion', 'version', 'commit', 'entorno', 'comprobado_en', 'estado',
             'dependencias' => [['nombre', 'estado', 'latencia_ms']],
         ])
         ->assertJsonPath('estado', 'operativo')

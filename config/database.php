@@ -35,6 +35,9 @@ return [
         // MongoDB (spec 001, D-08). Paquete oficial mongodb/laravel-mongodb.
         'mongodb' => [
             'driver' => 'mongodb',
+            // Spec 011 (research D-24): cadena mongodb+srv:// de Atlas en producción. Si existe, tiene
+            // prioridad sobre host y port.
+            'dsn' => env('DB_URI') ?: null,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => (int) env('DB_PORT', 27017),
             'database' => env('DB_DATABASE', 'pmbok'),

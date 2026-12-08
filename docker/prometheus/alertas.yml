@@ -1,0 +1,35 @@
+# Reglas de alerta de producción (spec 011, contracts/panel-y-alertas.md; research D-02 y D-18).
+# Las prueba `promtool test rules alertas.test.yml` en cada PR, las evalúa el Prometheus del entorno
+# temporal y del perfil `monitoreo`, y se suben a Grafana Cloud en cada despliegue (sincronizar-cloud.sh).
+# Solo cuentan con al menos 50 peticiones en 10 minutos, para no avisar por un único error con poco tráfico.
+groups:
+  - name: pmbok-produccion
+    interval: 1m
+    rules:
+      - alert: PmbokTasaErroresAlta
+        expr: |
+          (
+            (sum(increase(pmbok_http_peticiones_total{clase="5xx"}[10m])) or vector(0))
+            / sum(increase(pmbok_http_peticiones_total[10m]))
+          ) > 0.05
+          and on()
+          sum(increase(pmbok_http_peticiones_total[10m])) >= 50
+        for: 2m
+        labels:
+          severidad: critica
+          servicio: pmbok
+        annotations:
+          resumen: "Tasa de errores alta en la aplicación PMBOK"
+          descripcion: "El {{ $value | humanizePercentage }} de las peticiones de los últimos 10 minutos terminaron en error 5xx (umbral: 5 %)."
+      - alert: PmbokLatenciaP95Alta
+        expr: |
+          histogram_quantile(0.95, sum by (le) (increase(pmbok_http_duracion_segundos_bucket[10m]))) > 3
+          and on()
+          sum(increase(pmbok_http_peticiones_total[10m])) >= 50
+        for: 2m
+        labels:
+          severidad: aviso
+          servicio: pmbok
+        annotations:
+          resumen: "Latencia p95 alta en la aplicación PMBOK"
+          descripcion: "La latencia p95 de los últimos 10 minutos es {{ $value | humanizeDuration }} (umbral: 3 s)."

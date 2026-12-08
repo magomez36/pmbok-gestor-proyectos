@@ -13,7 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/** Cuadro de mando del portafolio (Superadmin) o de sus proyectos (gerente) (spec 005, historias 2 y 3). */
+/** Cuadro de mando del portafolio (Superadmin) o de sus proyectos (gerente) (spec 005, historias 2 y 3; spec 010, historia 2). */
 class CuadroGeneralController extends Controller
 {
     private const POR_PAGINA = 20;
@@ -25,7 +25,7 @@ class CuadroGeneralController extends Controller
         assert($usuario instanceof User);
 
         $resumen = $cuadro->para($usuario);
-        $pagina = $this->paginar($resumen->fichas);
+        $pagina = $this->paginar($resumen->ranking);
 
         return view('cmi.general', [
             'resumen' => $resumen,
