@@ -94,3 +94,9 @@ it('solo enlaza la configuración al Superadmin', function () {
     $this->actingAs($this->gerente)->get(route('cmi.index'))->assertDontSee(route('cmi.indicadores.index'));
     $this->actingAs(User::factory()->superadmin()->create())->get(route('cmi.index'))->assertSee(route('cmi.indicadores.index'))->assertSee(route('cmi.catalogos.index'));
 });
+
+it('enlaza el cuadro desde el detalle del proyecto a quien puede verlo', function () {
+    $this->actingAs($this->gerente)->get(route('proyectos.show', $this->propio))->assertOk()->assertSee('href="'.route('cmi.proyecto', $this->propio).'"', false);
+
+    expect(trim(view('cmi.partes.enlaces-proyecto', ['proyecto' => $this->ajeno])->render()))->toBe('');
+});
