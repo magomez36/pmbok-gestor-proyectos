@@ -105,7 +105,7 @@ mongodb://localhost:27017/pmbok?directConnection=true
 
 La aplicación se despliega sola en **Render** (con MongoDB Atlas) en cada merge a `main`, con la imagen de producción del commit y una prueba de humo contra `/estado.json`.
 
-- **Dirección pública:** la de la variable `PRODUCCION_URL` del repositorio (*Settings → Secrets and variables → Actions → Variables*), que es también el enlace del entorno `produccion` en GitHub. El plan gratuito se duerme sin tráfico: la primera visita puede tardar unos segundos.
+- **Dirección pública:** la del entorno `produccion` de GitHub (*Deployments*, a la derecha de la página del repositorio). La lectura de métricas de Grafana Cloud cada minuto mantiene despierto el plan gratuito; si aun así se durmió, la primera visita tarda unos segundos.
 - **Usuarios de demostración** del entorno desplegado: los mismos correos y roles de la tabla de arriba (`pmo@pmbok.local` como Superadmin y `gerente1@`, `gerente2@` y `gerente3@pmbok.local` como gerentes), con los mismos 5 proyectos.
   - La contraseña **no es la del entorno local**: es la de `DEMO_CONTRASENA`, que Manuel entrega por un canal privado.
   - Si alguien desactiva un usuario o cambia su contraseña, el siguiente arranque lo repara.
@@ -116,7 +116,7 @@ La aplicación se despliega sola en **Render** (con MongoDB Atlas) en cada merge
   docker compose --profile monitoreo up -d   # Prometheus en http://localhost:9090 y Grafana en http://localhost:3000
   ```
 
-  Las métricas de la aplicación están en <http://localhost:8080/metrics>, en formato Prometheus.
+  Las métricas de la aplicación están en <http://localhost:8080/metrics>, en formato Prometheus. La imagen de desarrollo necesita APCu desde la spec 011: si tu contenedor es anterior, reconstrúyelo una vez con `docker compose up -d --build` (sin APCu el panel sale vacío).
 
 Arquitectura, pasos de configuración, secretos, límites del plan gratuito y qué hacer si falla un despliegue: [`docs/despliegue.md`](docs/despliegue.md).
 

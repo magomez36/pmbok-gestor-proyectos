@@ -282,6 +282,13 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 ---
 
+## Fase 10: Revisión (subagente `revisor-spec`)
+
+- [X] T072 Corregir lo que encontró la revisión (research.md D-33 → "Revisión con `revisor-spec`"): reparto de gerentes y escalonado del primer inicio de sesión en docker/k6/carga.js; motivo del fallo del monitoreo en el comentario (`--motivo-monitoreo` en app/Console/Commands/Calidad/ResumenPrCommand.php, app/Services/Calidad/ResumenPr.php y el paso 8i de .github/workflows/ci.yml, con tests en tests/Unit/Calidad/ResumenPrTest.php y tests/Feature/Calidad/ResumenPrCommandTest.php); registro resuelto dentro del `try` en app/Http/Middleware/Observabilidad/MedirPeticiones.php (test en tests/Feature/Observabilidad/MedirPeticionesTest.php); `trustProxies` limitado a `X-Forwarded-For` y `X-Forwarded-Proto` en bootstrap/app.php (tests en tests/Feature/Despliegue/ConfiguracionProduccionTest.php); límite real de la prueba de humo, `overwrite` del artefacto, `--max-time` en docker/grafana/sincronizar-cloud.sh y etiqueta OCI `version`; spec.md, contratos, quickstart.md, README.md y docs/despliegue.md alineados con el código
+- [ ] T073 Tras T053, escribir la dirección pública de Render en README.md → "Entorno desplegado y monitoreo" (no es un secreto; FR-036, escenario 5.5) y en la fila R-7.7 de docs/trazabilidad.md
+- [ ] T074 **(Manuel)** Tras T069, quitar `feature/spec-011-observabilidad` de las *Deployment branches* del entorno `produccion` para que solo `main` pueda desplegar (docs/despliegue.md §5, paso 4)
+- [X] T075 Repetir el entorno temporal en local (quickstart.md §3) con el código ya fusionado con `main` y el k6 corregido: 0 % de errores en el inicio de sesión y métricas dentro de umbral
+
 ## Dependencias y orden de ejecución
 
 ### Entre fases

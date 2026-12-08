@@ -142,7 +142,7 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
 - **Alternativas descartadas:** `promtool query` (sin evaluación de umbrales ni JSON de salida); hacerlo dentro de k6 (no consulta Prometheus).
 
 ### D-15. Captura del panel: `grafana-image-renderer`
-- **Decisión:** el *plugin* de renderizado oficial, como servicio `renderer` del entorno temporal. El pipeline pide `GET /render/d/pmbok-aplicacion?from=…&to=…&width=1600&height=1300&kiosk&tz=America/Guayaquil` y guarda el PNG. La captura, `metricas.json`, el resumen de k6 y, si algo falla, los registros de los contenedores se suben como el artefacto `monitoreo-pr-<n>`, con 14 días de retención. Si la captura falla, las métricas se publican igual y el comentario dice "captura no disponible" (caso límite).
+- **Decisión:** el *plugin* de renderizado oficial, como servicio `renderer` del entorno temporal. El pipeline pide `GET /render/d/pmbok-aplicacion?from=…&to=…&width=1600&height=1200&kiosk=1&tz=America/Guayaquil` y guarda el PNG. La captura, `metricas.json`, el resumen de k6 y, si algo falla, los registros de los contenedores se suben como el artefacto `monitoreo-pr-<n>`, con 14 días de retención. Si la captura falla, las métricas se publican igual y el comentario dice "captura no disponible" (caso límite).
 - **Justificación:** es el mecanismo de exportación de imágenes de Grafana. Espera a que los paneles terminen sus consultas, algo que una captura con un navegador sin interfaz no garantiza.
 - **Alternativas descartadas:** Chrome sin interfaz del runner con `--virtual-time-budget` (capturas en blanco si Grafana tarda); exportar solo el JSON del panel (no es una captura).
 
@@ -264,7 +264,7 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
 - **Alternativas descartadas:** secretos a nivel de repositorio (los ve cualquier job); un archivo `render.yaml` con los valores (los versionaría).
 
 ### D-27. HTTPS detrás del proxy de Render
-- **Decisión:** en `bootstrap/app.php`, `trustProxies(at: '*')` con las cabeceras `X-Forwarded-*`. En Render, `SESSION_SECURE_COOKIE=true`.
+- **Decisión:** en `bootstrap/app.php`, `trustProxies(at: '*')` solo con `X-Forwarded-For` y `X-Forwarded-Proto`. El host sale de la cabecera `Host` que pone Render, así que un `X-Forwarded-Host` o `X-Forwarded-Port` enviado por el cliente no cambia los enlaces absolutos (corrección de la revisión: evita envenenar el enlace de recuperación de contraseña el día que haya correo). En Render, `SESSION_SECURE_COOKIE=true`.
 - **Justificación:** Render termina TLS y reenvía por HTTP. Sin confiar en el proxy, Laravel generaría enlaces `http://` y redirecciones incorrectas. Confiar en cualquier origen es seguro porque el contenedor solo es accesible a través del proxy de Render. Las cookies seguras no se activan en la imagen, porque el entorno temporal sirve HTTP y la prueba de carga perdería la sesión.
 - **Alternativas descartadas:** listar las IP del proxy de Render (no son públicas ni fijas).
 
@@ -379,6 +379,19 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - Combinaciones: 1440 y 768 px, modo claro y oscuro, con y sin movimiento reducido (8 en total).
     - Resultado: 0 infracciones en las 8 y la fila "Commit" presente.
     - Recorrido con Tab: "Saltar al contenido", el botón de tema ("Activar modo oscuro" o "claro") y la tabla con desplazamiento. Los 3 tienen el foco visible.
+  - **Revisión con `revisor-spec` (2026-12-07):** sin bloqueantes nuevos; corregido lo siguiente (T072):
+    - k6 reparte el escenario `gerente` entre los tres gerentes y escalona 1,5 s el primer inicio de sesión de cada usuario virtual, para no provocar el `WriteConflict` de la 002 en todos los PR de la Ola 2.
+    - El comentario del PR dice qué paso del monitoreo falló (opción `--motivo-monitoreo`).
+    - `MedirPeticiones` resuelve el registro dentro del `try`: un almacén que no se puede crear ya no rompe las peticiones (FR-006).
+    - `trustProxies` solo con `X-Forwarded-For` y `X-Forwarded-Proto` (D-27).
+    - Prueba de humo con un límite real de 600 s; artefacto con `overwrite` y `continue-on-error`; `curl --max-time` en la sincronización; etiqueta OCI `version`.
+    - Spec, contratos, quickstart, README y guía alineados con el código (FR-001 con D-08, FR-025 con D-02, captura de 1200 px, orden de la marca de no verificado, entorno `produccion` con la rama durante la verificación).
+  - **Entorno temporal tras el merge con `main` (T075, 2026-12-08):** tres vueltas en local con la imagen de producción del código fusionado.
+    - Arranque en 28 s y unos 110 s en total.
+    - p95 de 41 ms, **0 % de errores 5xx** (antes, 0,4 %), unos 800 peticiones, 11 por segundo y 135 MB de memoria máxima.
+    - Captura de unos 228 KB y `/metrics` sin token → 401.
+    - Comprobaciones de k6 al 100 % en una vuelta y al 99,7 % en las otras dos: en cada una falla 1 de 9 inicios de sesión por un `WriteConflict` que la aplicación ya no convierte en 5xx, aunque las cuentas no coincidan en el tiempo (la transacción de la 002 hace un solo intento).
+    - El umbral de k6 (95 %) y el de errores (1 %) quedan lejos, así que no bloquea los PR; la corrección de fondo es el `fix/spec-002-…` de los reintentos.
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.

@@ -90,7 +90,7 @@ Los pasos se hacen en este orden. Ninguno pide pegar un secreto en un chat ni en
    - En *Administration → Service accounts*, crea `pmbok-despliegue` con rol Editor y genera un token (`GRAFANA_CLOUD_TOKEN`).
    - En *Alerting → Contact points*, pon tu correo en el punto de contacto por defecto.
 4. **GitHub.**
-   - En *Settings → Environments*, crea `produccion`; en *Deployment branches*, permite solo `main`.
+   - En *Settings → Environments*, crea `produccion`; en *Deployment branches and tags*, elige *Selected branches and tags* y permite `main`. **Mientras se verifica la spec 011**, permite también `feature/spec-011-observabilidad` (el disparador temporal de la rama despliega desde ella) y quítala al retirar ese disparador. Restringir el entorno a `main` es lo que impide que un PR que edite el workflow lea sus secretos.
    - Añade como secretos del entorno `GRAFANA_CLOUD_URL` y `GRAFANA_CLOUD_TOKEN`.
 5. **GHCR.** Tras el primer push a `main`, en *Packages → pmbok-gestor-proyectos → Package settings*, cambia la visibilidad a **Public** para que Render la descargue sin credenciales.
 6. **Render (Free).**
@@ -141,6 +141,8 @@ Las reglas originales vuelven a su estado en el siguiente despliegue.
 | `/estado.json` responde `degradado` | La base de datos: el estado de Atlas y `DB_URI`. |
 | `grafana-cloud` falla | El cuerpo de la respuesta en el log del job. Si no encuentra el Prometheus del *stack*, define `GRAFANA_CLOUD_DATASOURCE_UID`. |
 | El monitoreo del PR falla | El artefacto `monitoreo-pr-<n>`: `metricas.json` dice qué métrica superó su umbral, y `registros.txt` guarda los logs del entorno temporal si no arrancó. |
+| Un despliegue de `main` aparece como cancelado | Es normal con varios merges seguidos: los despliegues se ejecutan de uno en uno y GitHub solo deja uno en espera, así que el intermedio se cancela y se despliega el último (que lleva todos los cambios). |
+| `Reglas` o `Monitoreo` fallan al descargar una imagen (`toomanyrequests`) | Límite de descargas anónimas de Docker Hub en los ejecutores de GitHub. Relanza el job; si se repite, añade `docker/login-action` con un token de solo lectura de Docker Hub. |
 | Volver a la versión anterior | En Render, *Manual Deploy → Deploy an existing image* con el `sha` anterior, o revertir el commit en `main`. |
 
 ## 8. Límites del plan gratuito y limitaciones conocidas

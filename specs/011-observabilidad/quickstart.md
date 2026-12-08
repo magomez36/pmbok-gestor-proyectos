@@ -13,12 +13,14 @@ Guía de validación. Los detalles están en [contracts/](contracts/) y en [data
 docker compose up -d
 docker compose exec app composer calidad                                  # incluye los tests de Observabilidad, Despliegue, Estado y Calidad
 docker compose exec app vendor/bin/pest tests/Feature/Observabilidad tests/Unit/Observabilidad tests/Feature/Despliegue
-docker compose --profile monitoreo run --rm --entrypoint promtool prometheus test rules /etc/prometheus/alertas.test.yml
+docker compose --profile monitoreo run --rm --entrypoint promtool prometheus test rules /etc/prometheus/config/alertas.test.yml
 ```
 
 Se espera: todo en verde y `promtool` con `SUCCESS` en los seis casos de [contracts/panel-y-alertas.md](contracts/panel-y-alertas.md).
 
 ## 2. Métricas y panel en local (historia 6)
+
+La imagen de desarrollo necesita APCu desde esta spec: si tu contenedor `app` es anterior, reconstrúyelo una vez con `docker compose up -d --build`. Sin APCu las métricas se guardan en memoria por petición y el panel sale vacío, sin ningún error.
 
 ```bash
 docker compose --profile monitoreo up -d

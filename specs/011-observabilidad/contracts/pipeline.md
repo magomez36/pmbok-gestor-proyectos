@@ -24,18 +24,18 @@ Los pasos marcados ★ son nuevos. El orden respeta `prompt.md` §7: build y an�
 | 6 | Tests con cobertura (Pest) | (sin cambios) | |
 | 6b ★ | **Reglas de alerta (promtool)** (`id: reglas`) | `!cancelled()` | `docker run --rm --entrypoint promtool -v $PWD/docker/prometheus:/reglas:ro prom/prometheus:<versión> test rules /reglas/alertas.test.yml`; `continue-on-error: true` |
 | 7-7c | SonarQube, lectura del Quality Gate e issues nuevos | (sin cambios) | |
-| 8a ★ | Construir la imagen de producción | PR, instalación y tests correctos | `docker/build-push-action` con `load: true`, `tags: pmbok-app:produccion`, `build-args: APP_COMMIT=${{ github.sha }}`, `cache-from/to: type=gha,scope=produccion`; `timeout-minutes: 6` |
+| 8 | Marca de no verificado | (sin cambios) | Se queda antes del monitoreo: no depende de él y así su resultado sale en el comentario aunque el entorno temporal tarde |
+| 8a ★ | Construir la imagen de producción | PR, instalación y tests correctos | `docker/build-push-action` con `load: true`, `tags: pmbok-app:produccion`, `build-args: APP_COMMIT=${{ github.sha }}`, `cache-from/to: type=gha,scope=produccion`; `timeout-minutes: 8` (la primera construcción sin caché tarda unos 6 min) |
 | 8b ★ | Preparar el entorno temporal | igual | Genera `APP_KEY` (`base64:` + 32 bytes), `METRICAS_TOKEN`, `DEMO_CONTRASENA` y `RENDERER_TOKEN` con `openssl rand`, los oculta con `::add-mask::` y los escribe en `build/efimero/.env` y `build/efimero/metricas-token` (fuera del repositorio); `chmod 777 build/monitoreo` para el resumen de k6 |
 | 8c ★ | Levantar el entorno temporal | igual | `docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env up -d --wait --wait-timeout 240`; `timeout-minutes: 5` |
 | 8d ★ | Prueba de carga (k6) | igual | Guarda `DESDE` y `HASTA` (epoch) en `GITHUB_ENV`; `docker compose … run --rm k6`; resumen en `build/monitoreo/k6-resumen.json`; `timeout-minutes: 3` |
 | 8e ★ | Métricas de Prometheus | igual | `sleep 10` (última lectura) y `php artisan observabilidad:metricas-pr --prometheus=http://127.0.0.1:9090 --desde=$DESDE --hasta=$HASTA --salida=build/monitoreo/metricas.json` |
 | 8f ★ | Captura del panel de Grafana | `always()` dentro del PR si 8c fue correcto | `curl -fsS "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=<(DESDE−30)·1000>&to=<HASTA·1000>&width=1600&height=1200&kiosk=1&tz=America%2FGuayaquil" -o build/monitoreo/panel-grafana.png`; `continue-on-error: true` (no hace fallar el monitoreo) |
 | 8g ★ | Registros del entorno | si falló 8c, 8d u 8e | `docker compose … logs --no-color > build/monitoreo/registros.txt` |
-| 8h ★ | Subir el artefacto (`id: artefacto`) | si existe `build/monitoreo/` | `actions/upload-artifact`, nombre `monitoreo-pr-<n>`, `retention-days: 14`; da `artifact-url` |
-| 8i ★ | Resultado del monitoreo (`id: monitoreo`) | PR | Falla si 8a, 8b, 8c, 8d u 8e fallaron; `skipped` si no se ejecutaron; `continue-on-error: true` |
+| 8h ★ | Subir el artefacto (`id: artefacto`) | si existe `build/monitoreo/` | `actions/upload-artifact`, nombre `monitoreo-pr-<n>`, `retention-days: 14`, `overwrite: true` (relanzar el job no choca con el intento anterior); `continue-on-error: true`; da `artifact-url` |
+| 8i ★ | Resultado del monitoreo (`id: monitoreo`) | PR | Falla si 8a, 8b, 8c, 8d u 8e fallaron; `skipped` si no se ejecutaron; `continue-on-error: true`. Deja en la salida `motivo` el primer paso que falló (imagen, preparación, arranque, k6, o métricas sin `metricas.json`), que el comentario muestra (escenario 1.6 y caso límite "arranque lento") |
 | 8j ★ | Apagar el entorno temporal | `always()` | `docker compose … down -v --remove-orphans` |
-| 9 | Marca de no verificado | (sin cambios) | |
-| 10 | Generar el resumen del PR | (sin cambios) | Opciones nuevas: `--monitoreo`, `--paso-reglas`, `--paso-monitoreo`, `--enlace-captura=${{ steps.artefacto.outputs.artifact-url }}` y `--enlace-ejecucion=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}` |
+| 10 | Generar el resumen del PR | (sin cambios) | Opciones nuevas: `--monitoreo`, `--paso-reglas`, `--paso-monitoreo`, `--enlace-captura=${{ steps.artefacto.outputs.artifact-url }}`, `--enlace-ejecucion=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}` y `--motivo-monitoreo="$MOTIVO_MONITOREO"` (salida `motivo` de 8i, por variable de entorno) |
 | 11 | Publicar el comentario | (sin cambios) | |
 | 12 | Resultado final | (sin cambios) | Añade `Reglas:${{ steps.reglas.outcome }}` y `Monitoreo:${{ steps.monitoreo.outcome }}` |
 

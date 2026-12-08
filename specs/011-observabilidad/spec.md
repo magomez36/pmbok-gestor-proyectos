@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-07
 
-**Estado**: Borrador
+**Estado**: Implementada, en revisión; falta la verificación en producción (T053, T054 y T061)
 
 **Entrada**: descripción de `plan.md` §4 (spec 011): "Como equipo necesitamos ver el comportamiento en ejecución de la aplicación en cada Pull Request y en producción. En cada PR se despliega un entorno temporal, se ejecuta una prueba de carga corta y se recogen métricas de latencia (p95), tasa de errores, peticiones por segundo y consumo de memoria. El comentario automático del PR se amplía con esas métricas y con un enlace o captura del panel de monitoreo. En producción, el panel de monitoreo está siempre disponible y se generan alertas cuando la tasa de errores o la latencia superan los umbrales definidos."
 
@@ -155,7 +155,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 
 **Medidas de la aplicación**
 
-- **FR-001**: La aplicación MUST medir cada petición HTTP que atiende: número de peticiones y distribución de la duración, con las etiquetas ruta (el nombre de la ruta, o "sin_ruta" si no coincide ninguna), método y clase de resultado (2xx, 3xx, 4xx, 5xx).
+- **FR-001**: La aplicación MUST medir cada petición HTTP que atiende: número de peticiones, con las etiquetas ruta (el nombre de la ruta, o "sin_ruta" si no coincide ninguna), método y clase de resultado (2xx, 3xx, 4xx, 5xx); y distribución de la duración, con las etiquetas ruta y método (sin la clase, para no multiplicar las series: research D-08).
 - **FR-002**: La aplicación MUST publicar la memoria que usa (memoria residente del proceso) y su límite configurado, si existe.
 - **FR-003**: La aplicación MUST publicar las medidas en el formato de texto estándar del servicio de monitoreo, en una dirección propia, sin sesión y sin pasar por las pantallas.
 - **FR-004**: Si hay una credencial de lectura configurada, la dirección de las medidas MUST exigirla y rechazar sin datos a quien no la presente. En producción, si no hay credencial configurada, la dirección MUST responder como si no existiera.
@@ -188,7 +188,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 **Monitoreo y alertas de producción**
 
 - **FR-024**: El panel de monitoreo MUST estar versionado en el repositorio y ser el mismo en local, en el PR y en producción. Tiene paneles de latencia p95 (global y por ruta), tasa de errores, peticiones por segundo y memoria frente a su límite.
-- **FR-025**: Las reglas de alerta MUST estar versionadas en el repositorio y cubrir: tasa de errores > 5 % y latencia p95 > 3 s, ambas sostenidas durante 10 minutos y solo con al menos 50 peticiones en esos 10 minutos. Las alertas MUST notificarse por correo al punto de contacto configurado en el servicio en la nube (la dirección no está en el repositorio).
+- **FR-025**: Las reglas de alerta MUST estar versionadas en el repositorio y cubrir: tasa de errores > 5 % y latencia p95 > 3 s, ambas calculadas sobre una ventana de 10 minutos, mantenidas durante 2 minutos antes de notificar y solo con al menos 50 peticiones en esos 10 minutos (research D-02). Las alertas MUST notificarse por correo al punto de contacto configurado en el servicio en la nube (la dirección no está en el repositorio).
 - **FR-026**: Las reglas de alerta MUST tener tests automáticos que comprueben que se disparan por encima del umbral y no por debajo, y que no se disparan sin tráfico.
 - **FR-027**: Al desplegar, el pipeline MUST aplicar el panel y las reglas de alerta al servicio de monitoreo en la nube de forma idempotente.
 - **FR-028**: El servicio de monitoreo en la nube MUST leer las medidas de producción con la credencial de lectura, a un intervalo que respete el límite de series del plan gratuito.
