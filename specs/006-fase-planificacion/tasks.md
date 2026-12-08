@@ -254,7 +254,7 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ## Fase 13: Pulido y transversal
 
-- [ ] T088 [P] Actualizar la fila R-3.4 de docs/trazabilidad.md a `cumplido` con los enlaces a los tests (sin tocar filas ajenas)
+- [X] T088 [P] Actualizar la fila R-3.4 de docs/trazabilidad.md a `cumplido` con los enlaces a los tests (sin tocar filas ajenas)
 - [ ] T089 [P] Revisar la cobertura de app/Services/Planificacion (≥ 80 %) con `composer calidad` y añadir tests si falta
 - [ ] T090 Verificación automatizada del [quickstart.md](quickstart.md) con Playwright en Docker (escenarios 1-17) con un proyecto de prueba, sin modificar los proyectos de demostración, midiendo SC-001 con la ejecución automatizada (indicando que no es el tiempo de una persona); resultado en research.md
 - [ ] T091 Verificación de accesibilidad automatizada: axe-core (WCAG 2.0/2.1/2.2 A y AA) en cada pantalla, en modo claro y oscuro, a 1440 y 768 px y con movimiento reducido; recorrido con el teclado del Gantt, la RACI y un formulario; zoom al 200 %; lo que no se pueda comprobar se anota con la marca de no verificado y el motivo; resultado en research.md
