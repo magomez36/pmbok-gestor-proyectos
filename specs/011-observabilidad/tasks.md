@@ -276,7 +276,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T066 [P] Actualizar AGENTS.md (fila de la 011 con las carpetas de research D-30) y CLAUDE.md (estado del proyecto y comandos de monitoreo)
 - [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
 - [X] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
-- [ ] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
+- [X] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
 - [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
 - [X] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
 

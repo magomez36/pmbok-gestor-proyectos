@@ -408,6 +408,11 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - El job `grafana-cloud` detecta el origen de datos `grafanacloud-prom`, crea la carpeta y sube el panel.
     - La API de conversión de reglas responde **403 Access denied** con la cuenta de servicio de rol Editor.
     - Según la documentación de la API de migración de Grafana, hacen falta también "Alerting: Set provisioning status" y "Datasources: Reader". El rol Editor de Grafana Cloud no los incluye; el Grafana local, sin RBAC, sí lo permitía.
+  - **Grafana Cloud tras ajustar el permiso (T061, 2026-12-08):**
+    - Manuel ajustó el permiso de la cuenta de servicio `pmbok-despliegue`.
+    - `grafana-cloud` relanzado dos veces (run 47989535063): las dos dan "Panel subido" y "Reglas de alerta sincronizadas", sin errores. La API reemplaza el grupo `pmbok-produccion` por nombre (idempotente).
+    - Falta que Manuel compruebe en la interfaz el panel con datos de producción y la alerta de prueba por correo.
+  - **Disparador temporal retirado (T069, 2026-12-08):** `push` solo en `main`, y el job `imagen` solo en push a `main`, siempre con `:sha` y `:latest`. Manuel quita la rama de las *Deployment branches* del entorno `produccion` (T074).
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.
