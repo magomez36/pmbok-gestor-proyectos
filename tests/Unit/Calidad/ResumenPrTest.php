@@ -249,3 +249,34 @@ it('indica que las peticiones no están disponibles si Prometheus no respondió'
         ->toContain('**Motivo:** Prometheus no respondió')
         ->toContain('Peticiones no disponibles en 70 s · Captura del panel no disponible');
 });
+
+it('explica qué paso falló si el entorno temporal no llegó a dar métricas', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'motivoMonitoreo' => 'el entorno temporal no arrancó a tiempo',
+        'enlaceEjecucion' => 'https://github.com/o/r/actions/runs/1',
+    ]));
+
+    expect($markdown)
+        ->toContain("### Monitoreo del entorno temporal\n\nMonitoreo no disponible: el entorno temporal no arrancó a tiempo. Revisa la ejecución. · [Ejecución del pipeline](https://github.com/o/r/actions/runs/1)")
+        ->not->toContain('no se ejecutó o no arrancó');
+});
+
+it('añade al motivo de las métricas el paso que falló aunque las métricas estén dentro de umbral', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'monitoreo' => metricasMonitoreo(),
+        'motivoMonitoreo' => 'la prueba de carga (k6) falló: no terminó o menos del 95 % de sus comprobaciones fueron correctas',
+    ]));
+
+    expect($markdown)
+        ->toContain('| Latencia p95 | 184,2 ms | ≤ 1.000 ms | ✅ Dentro |')
+        ->toContain('**Motivo:** La prueba de carga (k6) falló: no terminó o menos del 95 % de sus comprobaciones fueron correctas');
+});
+
+it('une el motivo de las métricas y el del paso que falló', function () {
+    $markdown = (new ResumenPr)->generar(resultado([
+        'monitoreo' => metricasMonitoreo(['estado' => 'fuera_de_umbral', 'motivo' => 'La latencia p95 supera el umbral']),
+        'motivoMonitoreo' => 'la prueba de carga (k6) falló',
+    ]));
+
+    expect($markdown)->toContain('**Motivo:** La latencia p95 supera el umbral; la prueba de carga (k6) falló');
+});

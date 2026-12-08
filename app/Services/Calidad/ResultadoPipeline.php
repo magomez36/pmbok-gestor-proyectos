@@ -28,5 +28,6 @@ final readonly class ResultadoPipeline
         public ?MetricasPr $monitoreo = null,
         public ?string $enlaceCaptura = null,
         public ?string $enlaceEjecucion = null,
+        public ?string $motivoMonitoreo = null,
     ) {}
 }

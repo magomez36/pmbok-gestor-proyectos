@@ -149,8 +149,12 @@ final class ResumenPr
         $ejecucion = $resultado->enlaceEjecucion === null ? '' : " · [Ejecución del pipeline]({$resultado->enlaceEjecucion})";
         $monitoreo = $resultado->monitoreo;
 
+        $motivoPaso = $resultado->motivoMonitoreo === null || trim($resultado->motivoMonitoreo) === ''
+            ? null
+            : trim($resultado->motivoMonitoreo);
+
         if ($monitoreo === null) {
-            $lineas[] = 'Monitoreo no disponible: el entorno temporal no se ejecutó o no arrancó. Revisa la ejecución.'.$ejecucion;
+            $lineas[] = 'Monitoreo no disponible: '.($motivoPaso ?? 'el entorno temporal no se ejecutó o no arrancó').'. Revisa la ejecución.'.$ejecucion;
 
             return $lineas;
         }
@@ -163,8 +167,11 @@ final class ResumenPr
         }
 
         $lineas[] = '';
-        if ($monitoreo->motivo !== null) {
-            $lineas[] = "**Motivo:** {$monitoreo->motivo}";
+        // El motivo de las métricas y, si el pipeline lo indica, el paso que falló (por ejemplo, k6 con las
+        // métricas dentro de umbral).
+        $motivos = array_values(array_filter([$monitoreo->motivo, $motivoPaso], fn (?string $motivo) => $motivo !== null));
+        if ($motivos !== []) {
+            $lineas[] = '**Motivo:** '.ucfirst(implode('; ', $motivos));
             $lineas[] = '';
         }
 

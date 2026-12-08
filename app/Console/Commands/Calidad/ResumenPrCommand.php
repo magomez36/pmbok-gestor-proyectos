@@ -36,6 +36,7 @@ class ResumenPrCommand extends Command
         {--monitoreo= : JSON de observabilidad:metricas-pr}
         {--enlace-captura= : URL del artefacto con la captura del panel}
         {--enlace-ejecucion= : URL de la ejecución del workflow}
+        {--motivo-monitoreo= : Primer paso del monitoreo que falló, si lo hubo}
         {--pr= : Número del PR}
         {--proyecto-sonar=magomez36_pmbok-gestor-proyectos : Clave del proyecto en SonarQube Cloud}';
 
@@ -71,6 +72,7 @@ class ResumenPrCommand extends Command
             monitoreo: $monitoreo->leer($this->opcion('monitoreo')),
             enlaceCaptura: $this->opcion('enlace-captura'),
             enlaceEjecucion: $this->opcion('enlace-ejecucion'),
+            motivoMonitoreo: $this->opcion('motivo-monitoreo'),
         );
 
         if (@file_put_contents($salida, $resumen->generar($resultado)) === false) {

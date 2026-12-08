@@ -133,3 +133,15 @@ it('indica que no hay monitoreo si falta el JSON', function () {
         ->toContain('| Monitoreo (Prometheus y Grafana) | ⏭️ No ejecutado |')
         ->toContain('Monitoreo no disponible: el entorno temporal no se ejecutó o no arrancó.');
 });
+
+it('muestra el motivo del fallo del monitoreo que le pasa el pipeline', function () {
+    $this->artisan('calidad:resumen-pr', [
+        '--salida' => $this->salida,
+        '--monitoreo' => '/no/existe/metricas.json',
+        '--paso-monitoreo' => 'failure',
+        '--motivo-monitoreo' => 'no se pudo construir la imagen de producción',
+    ])->assertExitCode(0);
+
+    expect(file_get_contents($this->salida))
+        ->toContain('Monitoreo no disponible: no se pudo construir la imagen de producción. Revisa la ejecución.');
+});
