@@ -2,6 +2,7 @@
 
 namespace App\Services\Cmi;
 
+use App\Contracts\Indicadores\KpisProyecto;
 use Carbon\CarbonImmutable;
 
 /**
@@ -18,8 +19,9 @@ final readonly class Desempeno
 
     /**
      * @param  CarbonImmutable|null  $fechaCorte  día de los datos, en la zona de presentación (research D-13)
+     * @param  KpisProyecto|null  $kpis  todos los indicadores del proyecto, si los calculó el servicio (spec 010, D-01)
      */
-    public function __construct(?float $cpi, ?float $spi, public ?CarbonImmutable $fechaCorte = null)
+    public function __construct(?float $cpi, ?float $spi, public ?CarbonImmutable $fechaCorte = null, public ?KpisProyecto $kpis = null)
     {
         $this->cpi = $cpi === null ? null : round($cpi, self::DECIMALES);
         $this->spi = $spi === null ? null : round($spi, self::DECIMALES);
