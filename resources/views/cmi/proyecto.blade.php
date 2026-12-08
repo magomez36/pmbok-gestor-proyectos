@@ -23,6 +23,8 @@
                 <x-formulario.boton :href="route('cmi.satisfaccion.create', $proyecto)">Registrar la satisfacción del sponsor</x-formulario.boton>
             @endif
             <x-formulario.boton variante="secundario" :href="route('proyectos.show', $proyecto)">Ver el detalle del proyecto</x-formulario.boton>
+            <x-formulario.boton variante="secundario" :href="route('cmi.proyecto.exportar', [$proyecto, 'pdf'])">Descargar en PDF</x-formulario.boton>
+            <x-formulario.boton variante="secundario" :href="route('cmi.proyecto.exportar', [$proyecto, 'xlsx'])">Descargar en Excel</x-formulario.boton>
         </x-slot:acciones>
     </x-ui.encabezado-pagina>
 

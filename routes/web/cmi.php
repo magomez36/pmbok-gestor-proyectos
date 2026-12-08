@@ -3,6 +3,7 @@
 use App\Http\Controllers\Cmi\CatalogoController;
 use App\Http\Controllers\Cmi\CuadroGeneralController;
 use App\Http\Controllers\Cmi\CuadroProyectoController;
+use App\Http\Controllers\Cmi\ExportacionController;
 use App\Http\Controllers\Cmi\IndicadorController;
 use App\Http\Controllers\Cmi\SatisfaccionController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('interno')->group(function () {
     Route::get('/cuadro-de-mando', CuadroGeneralController::class)->name('cmi.index');
     Route::get('/proyectos/{proyecto}/cuadro-de-mando', CuadroProyectoController::class)->name('cmi.proyecto');
+
+    Route::get('/cuadro-de-mando/exportar/{formato}', [ExportacionController::class, 'general'])->whereIn('formato', ['pdf', 'xlsx'])->name('cmi.exportar');
+    Route::get('/proyectos/{proyecto}/cuadro-de-mando/exportar/{formato}', [ExportacionController::class, 'proyecto'])->whereIn('formato', ['pdf', 'xlsx'])->name('cmi.proyecto.exportar');
 
     Route::get('/proyectos/{proyecto}/cuadro-de-mando/satisfaccion', [SatisfaccionController::class, 'create'])->name('cmi.satisfaccion.create');
     Route::post('/proyectos/{proyecto}/cuadro-de-mando/satisfaccion', [SatisfaccionController::class, 'store'])->name('cmi.satisfaccion.store');

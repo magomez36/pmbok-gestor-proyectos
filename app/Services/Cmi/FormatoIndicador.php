@@ -24,6 +24,18 @@ final class FormatoIndicador
         };
     }
 
+    /** Formato de número de una celda de Excel con la misma unidad (research D-06). */
+    public static function excel(UnidadIndicador $unidad): string
+    {
+        return match ($unidad) {
+            UnidadIndicador::Indice => '0.00',
+            UnidadIndicador::Porcentaje => '0.00" %"',
+            UnidadIndicador::Cantidad => '#,##0',
+            UnidadIndicador::Puntuacion => '0" de 5"',
+            UnidadIndicador::Horas => '0.00" h"',
+        };
+    }
+
     /** Hasta dos decimales, sin los ceros finales: 80, 12,5 u 8,25. */
     private static function sinCeros(float $valor): string
     {

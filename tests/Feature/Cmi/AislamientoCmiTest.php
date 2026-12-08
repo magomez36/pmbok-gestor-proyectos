@@ -3,6 +3,8 @@
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
+use App\Policies\Cmi\ConfiguracionCmiPolicy;
+use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Tests\Support\TruncaMongo;
 
 uses(TruncaMongo::class);
@@ -44,4 +46,51 @@ it('abre al Superadmin el cuadro de cualquier proyecto', function () {
 it('pide iniciar sesión', function () {
     $this->get(route('cmi.index'))->assertRedirect(route('login'));
     $this->get(route('cmi.proyecto', $this->propio))->assertRedirect(route('login'));
+});
+
+// Spec 010: las rutas nuevas (FR-007, FR-008, FR-010, SC-004; contracts/rutas-http.md).
+
+dataset('rutas del proyecto', [
+    'exportar PDF' => ['GET', 'cmi.proyecto.exportar', ['pdf']],
+    'exportar Excel' => ['GET', 'cmi.proyecto.exportar', ['xlsx']],
+    'formulario de satisfacción' => ['GET', 'cmi.satisfaccion.create', []],
+    'registrar satisfacción' => ['POST', 'cmi.satisfaccion.store', []],
+]);
+
+dataset('rutas de configuración', [
+    'indicadores' => ['GET', 'cmi.indicadores.index', []],
+    'editar indicador' => ['GET', 'cmi.indicadores.edit', ['cpi']],
+    'guardar indicador' => ['PUT', 'cmi.indicadores.update', ['cpi']],
+    'catálogos' => ['GET', 'cmi.catalogos.index', []],
+    'nuevo valor' => ['GET', 'cmi.catalogos.valores.create', ['tipos_costo']],
+    'crear valor' => ['POST', 'cmi.catalogos.valores.store', ['tipos_costo']],
+    'editar valor' => ['GET', 'cmi.catalogos.valores.edit', ['tipos_costo', 'material']],
+    'guardar valor' => ['PUT', 'cmi.catalogos.valores.update', ['tipos_costo', 'material']],
+]);
+
+it('responde 404 al gerente en las rutas de un proyecto ajeno y pide sesión', function (string $metodo, string $ruta, array $mas) {
+    $url = route($ruta, [$this->ajeno, ...$mas]);
+
+    $this->call($metodo, $url)->assertRedirect(route('login'));
+    $this->actingAs($this->gerente)->call($metodo, $url)->assertNotFound();
+})->with('rutas del proyecto');
+
+it('no deja al Superadmin registrar la satisfacción', function () {
+    $this->actingAs(User::factory()->superadmin()->create());
+
+    $this->get(route('cmi.satisfaccion.create', $this->propio))->assertForbidden();
+    $this->post(route('cmi.satisfaccion.store', $this->propio), ['valor' => '5', 'fecha' => '2026-01-01'])->assertForbidden();
+});
+
+it('reserva la configuración al Superadmin', function (string $metodo, string $ruta, array $parametros) {
+    $this->seed(CatalogoInicialSeeder::class);
+    $url = route($ruta, $parametros);
+
+    $this->call($metodo, $url)->assertRedirect(route('login'));
+    $this->actingAs($this->gerente)->call($metodo, $url)->assertForbidden()->assertSee(ConfiguracionCmiPolicy::MENSAJE);
+})->with('rutas de configuración');
+
+it('solo enlaza la configuración al Superadmin', function () {
+    $this->actingAs($this->gerente)->get(route('cmi.index'))->assertDontSee(route('cmi.indicadores.index'));
+    $this->actingAs(User::factory()->superadmin()->create())->get(route('cmi.index'))->assertSee(route('cmi.indicadores.index'))->assertSee(route('cmi.catalogos.index'));
 });

@@ -9,7 +9,16 @@
 
 @section('contenido')
     <x-ui.encabezado-pagina :titulo="$titulo"
-        :descripcion="$esSuperadmin ? 'Salud, fase y gerente de todos los proyectos, y cuáles necesitan atención.' : 'Salud y fase de tus proyectos, y cuáles necesitan atención.'" />
+        :descripcion="$esSuperadmin ? 'Salud, fase y gerente de todos los proyectos, y cuáles necesitan atención.' : 'Salud y fase de tus proyectos, y cuáles necesitan atención.'">
+        <x-slot:acciones>
+            @can('viewAny', App\Models\IndicadorKpi::class)
+                <x-formulario.boton variante="secundario" :href="route('cmi.indicadores.index')">Metas y umbrales</x-formulario.boton>
+                <x-formulario.boton variante="secundario" :href="route('cmi.catalogos.index')">Catálogos de valores</x-formulario.boton>
+            @endcan
+            <x-formulario.boton variante="secundario" :href="route('cmi.exportar', 'pdf')">Descargar en PDF</x-formulario.boton>
+            <x-formulario.boton variante="secundario" :href="route('cmi.exportar', 'xlsx')">Descargar en Excel</x-formulario.boton>
+        </x-slot:acciones>
+    </x-ui.encabezado-pagina>
 
     @if ($resumen->fichas === [])
         @if ($esSuperadmin)
