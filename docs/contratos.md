@@ -115,7 +115,26 @@ Toda pantalla de un proyecto muestra las cinco fases y qué falta para avanzar (
 | Ruta | Para qué |
 |---|---|
 | `proyectos.index` | Portafolio (Superadmin) o "Mis proyectos" (gerente), con filtros. |
-| `proyectos.show` | Detalle del proyecto: fase actual, entregables, acciones de fase e historial. Enlázalo desde las migas de tus pantallas: `[['Portafolio', route('proyectos.index')], [$proyecto->descripcionCorta(), route('proyectos.show', $proyecto)], ['Tu pantalla']]`. |
+| `proyectos.show` | Detalle del proyecto: fase actual, entregables, acciones de fase, accesos de las demás specs ([§8](#8-accesos-desde-el-detalle-del-proyecto)) e historial. Enlázalo desde las migas de tus pantallas: `[['Portafolio', route('proyectos.index')], [$proyecto->descripcionCorta(), route('proyectos.show', $proyecto)], ['Tu pantalla']]`. |
 | `entregables.index` | Configuración de los entregables por fase (solo Superadmin). |
 
 Todas, con su respuesta, en [rutas-http.md](../specs/003-portafolio-fases/contracts/rutas-http.md).
+
+## 8. Accesos desde el detalle del proyecto
+
+El detalle del proyecto (`proyectos.show`) tiene una sección **"Accesos del proyecto"** donde cada spec pone las tarjetas que llevan a sus pantallas de ese proyecto (el acta y los interesados, la planificación, el seguimiento, el CMI…). **No se toca la vista de detalle:** basta con crear un parcial en tu área.
+
+- **Archivo:** `resources/views/{area}/partes/enlaces-proyecto.blade.php`, con `{area}` una de las áreas que consulta `App\Services\Portafolio\EnlacesDelProyecto::AREAS`, en este orden: `inicio`, `planificacion`, `ejecucion`, `control`, `cierre` y `cmi`.
+- **Recibe:** `$proyecto`. La persona con sesión es `auth()->user()`.
+- **Pinta:** cero o más `x-ui.acceso-rapido` (cada uno es un `<li>`; la lista y el `<h2>` los pone el detalle). Sin `href` sale como "Próximamente". Usa títulos que se entiendan fuera de contexto ("Acta de constitución", no "Ver").
+- **Permisos:** el parcial decide quién ve cada tarjeta con `@can` (los Gates `proyecto.*` de la 002 o tu Policy). Si no pinta nada para esa persona, se omite; si ningún área pinta nada, la sección no aparece.
+- **Test:** en tu área, que el detalle muestre tus tarjetas a quien debe y no a quien no (por ejemplo, `tests/Feature/Inicio/EnlacesDetalleProyectoTest.php`).
+
+```blade
+{{-- Accesos de la fase de Inicio en el detalle del proyecto (spec 004, FR-020; docs/contratos.md §8). --}}
+@can('proyecto.ver', $proyecto)
+    <x-ui.acceso-rapido titulo="Acta de constitución" icono="proyectos" :href="route('inicio.acta.show', $proyecto)">Objetivo, alcance, presupuesto y aprobación del sponsor.</x-ui.acceso-rapido>
+@endcan
+```
+
+Un área nueva que necesite tarjetas en el detalle se añade a `EnlacesDelProyecto::AREAS` en un PR propio de la 003 (rama `fix/spec-003-…`).

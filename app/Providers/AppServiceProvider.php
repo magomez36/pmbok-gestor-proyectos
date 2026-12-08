@@ -2,18 +2,23 @@
 
 namespace App\Providers;
 
+use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Http\Middleware\Acceso\AsegurarCuentaActiva;
+use App\Models\Catalogo;
 use App\Models\DefinicionEntregable;
+use App\Models\IndicadorKpi;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use App\Policies\Acceso\RegistroAuditoriaPolicy;
 use App\Policies\Acceso\UsuarioPolicy;
+use App\Policies\Cmi\ConfiguracionCmiPolicy;
 use App\Policies\Portafolio\DefinicionEntregablePolicy;
 use App\Policies\Portafolio\ProyectoPolicy;
 use App\Services\Acceso\Proyectos\AccesoProyectos;
 use App\Services\Acceso\Proyectos\AsignadoAGerente;
 use App\Services\Acceso\RegistroDenegaciones;
+use App\Services\Control\Indicadores\CalculadoraIndicadores;
 use App\Services\Estado\VerificadorBaseDatos;
 use App\Services\Estado\VerificadorMongoDb;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -32,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(VerificadorBaseDatos::class, VerificadorMongoDb::class);
+        $this->app->bind(ServicioIndicadores::class, CalculadoraIndicadores::class);
     }
 
     /**
@@ -41,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurarAcceso();
         $this->configurarPortafolio();
+        $this->configurarCmi();
     }
 
     /**
@@ -79,5 +86,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Proyecto::class, ProyectoPolicy::class);
         Gate::policy(DefinicionEntregable::class, DefinicionEntregablePolicy::class);
+    }
+
+    /** Spec 010: Policy de la configuración del cuadro de mando. */
+    private function configurarCmi(): void
+    {
+        Gate::policy(IndicadorKpi::class, ConfiguracionCmiPolicy::class);
+        Gate::policy(Catalogo::class, ConfiguracionCmiPolicy::class);
     }
 }

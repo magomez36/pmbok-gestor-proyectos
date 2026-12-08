@@ -10,9 +10,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "mongodb/laravel-mongodb": "^5.12",
+        "openspout/openspout": "^5.15",
         "promphp/prometheus_client_php": "^2"
     },
     "require-dev": {
@@ -94,6 +96,7 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
+        "process-timeout": 1200,
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
