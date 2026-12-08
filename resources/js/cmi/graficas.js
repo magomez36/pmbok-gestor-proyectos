@@ -46,8 +46,10 @@ function dibujar(contenedor) {
 
     // Visible antes de crear la gráfica: Chart.js mide el contenedor.
     contenedor.hidden = false;
+    const lienzo = contenedor.querySelector('canvas');
+    lienzo.parentElement.style.height = `${3 + 2.5 * etiquetas.length}rem`;
     const fuente = { family: getComputedStyle(contenedor).fontFamily, size: 14 };
-    const grafica = new Chart(contenedor.querySelector('canvas'), {
+    const grafica = new Chart(lienzo, {
         type: 'bar',
         data: { labels: etiquetas, datasets: [{ label: 'Proyectos', data: valores, maxBarThickness: 28 }] },
         options: {

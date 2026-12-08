@@ -50,7 +50,7 @@ class LectorDesempeno
         $resultado = [];
         foreach ($proyectos as $proyecto) {
             $delProyecto = $kpis[$proyecto->id] ?? null;
-            $resultado[$proyecto->id] = new Desempeno($delProyecto?->cpi, $delProyecto?->spi, $hoy);
+            $resultado[$proyecto->id] = new Desempeno($delProyecto?->cpi, $delProyecto?->spi, $hoy, $delProyecto);
         }
 
         return $resultado;
