@@ -183,15 +183,15 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T061 [P] [US7] Test de `GuardarComunicacionRequest` (data-model.md `Comunicacion.informacion`, `.interesado_ids`, `.metodo`, `.frecuencia`, `.formato`) en tests/Feature/Planificacion/GuardarComunicacionRequestTest.php
-- [ ] T062 [P] [US7] Test de `ComunicacionesService`: alta, edición y baja; interesados de otro proyecto o repetidos; responsable del proyecto; entregable completo y reabierto; bitácora `planificacion.comunicacion.*`; tras el alta, `InteresadosService::impedimentoParaEliminar()` (004) impide borrar a la audiencia, en tests/Feature/Planificacion/ComunicacionesServiceTest.php
-- [ ] T063 [P] [US7] Test HTTP: lista con la audiencia por nombre, estado vacío que remite a los interesados, crear sin interesados redirige con el motivo, grupo de casillas con leyenda y error, en tests/Feature/Planificacion/ComunicacionesHttpTest.php
+- [X] T061 [P] [US7] Test de `GuardarComunicacionRequest` (data-model.md `Comunicacion.informacion`, `.interesado_ids`, `.metodo`, `.frecuencia`, `.formato`) en tests/Feature/Planificacion/GuardarComunicacionRequestTest.php
+- [X] T062 [P] [US7] Test de `ComunicacionesService`: alta, edición y baja; interesados de otro proyecto o repetidos; responsable del proyecto; entregable completo y reabierto; bitácora `planificacion.comunicacion.*`; tras el alta, `InteresadosService::impedimentoParaEliminar()` (004) impide borrar a la audiencia, en tests/Feature/Planificacion/ComunicacionesServiceTest.php
+- [X] T063 [P] [US7] Test HTTP: lista con la audiencia por nombre, estado vacío que remite a los interesados, crear sin interesados redirige con el motivo, grupo de casillas con leyenda y error, en tests/Feature/Planificacion/ComunicacionesHttpTest.php
 
 ### Implementación
 
-- [ ] T064 [US7] `ComunicacionesService` (data-model.md `Comunicacion.interesado_ids` del proyecto y sin repetir, `Comunicacion.responsable_miembro_id` del proyecto) en app/Services/Planificacion/ComunicacionesService.php
-- [ ] T065 [P] [US7] `GuardarComunicacionRequest` (data-model.md `Comunicacion.informacion`, `.metodo`, `.frecuencia`, `.formato`) en app/Http/Requests/Planificacion/GuardarComunicacionRequest.php
-- [ ] T066 [US7] `ComunicacionController`, rutas y vistas `comunicaciones/index` y `comunicaciones/formulario`
+- [X] T064 [US7] `ComunicacionesService` (data-model.md `Comunicacion.interesado_ids` del proyecto y sin repetir, `Comunicacion.responsable_miembro_id` del proyecto) en app/Services/Planificacion/ComunicacionesService.php
+- [X] T065 [P] [US7] `GuardarComunicacionRequest` (data-model.md `Comunicacion.informacion`, `.metodo`, `.frecuencia`, `.formato`) en app/Http/Requests/Planificacion/GuardarComunicacionRequest.php
+- [X] T066 [US7] `ComunicacionController`, rutas y vistas `comunicaciones/index` y `comunicaciones/formulario`
 
 ---
 

@@ -220,6 +220,16 @@ final class Planificacion
         ];
     }
 
+    /**
+     * @param  list<string>  $interesados
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function datosDeComunicacion(array $interesados, array $cambios = []): array
+    {
+        return ['informacion' => 'Informe de avance', 'interesado_ids' => $interesados, 'metodo' => 'Correo', 'frecuencia' => 'Quincenal', 'formato' => 'Informe con indicadores', 'responsable_miembro_id' => null, ...$cambios];
+    }
+
     /** Hace fallar toda escritura en la bitácora, como si MongoDB no respondiera. */
     public static function hacerFallarLaBitacora(): void
     {
