@@ -289,3 +289,9 @@ Línea C: US7 (T061-T066) → US8 (T067-T072)
 2. **Incremento 2**: US2-US5 (alcance, cronograma con Gantt, presupuesto y RACI): la base de las líneas base.
 3. **Incremento 3**: US6-US8 (riesgos, comunicaciones y criterios): todos los entregables previos.
 4. **Cierre**: US9 (aprobación y congelación), US10 (aislamiento, resumen y accesos), trazabilidad, verificación, converge, revisor y PR.
+
+## Phase 14: Convergence
+
+- [ ] T094 Añadir el caso "si la bitácora falla no queda nada" a los tests de CronogramaService, RaciService, RiesgosService, ComunicacionesService y de los criterios (tests/Feature/Planificacion/) per FR-002 (partial)
+- [ ] T095 Comprobar en tests/Feature/Planificacion/AislamientoPlanificacionTest.php que cada intento de cambio del Superadmin deja su entrada `acceso.denegado` en la bitácora per US10/AC2 (partial)
+- [ ] T096 Documentar en specs/006-fase-planificacion/research.md la regla de AlcanceService que impide mover dentro de otro un elemento de primer nivel con roles RACI y el punto de prueba `AprobacionPlanificacion::antesDeMarcar()` per plan: D-12, D-09 (unrequested)
