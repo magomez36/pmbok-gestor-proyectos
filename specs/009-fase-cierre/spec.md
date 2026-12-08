@@ -6,9 +6,21 @@
 
 **Creada**: 2026-12-08
 
-**Estado**: Borrador
+**Estado**: Aclarada (2026-12-08), lista para el plan
 
 **Entrada**: descripción de `plan.md` §4 (spec 009): "Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados y que no quedan solicitudes de cambio pendientes, generar un informe final que compare el resultado real con las líneas base de alcance, cronograma, costo y calidad, y consolidar las lecciones aprendidas. Tras la aprobación del cierre, el proyecto queda archivado en modo de solo lectura, se puede consultar y sus lecciones aprendidas quedan disponibles para otros proyectos del portafolio."
+
+## Clarifications
+
+### Session 2026-12-08
+
+Modo autónomo autorizado por Valentina: en cada pregunta se adoptó la opción recomendada, según `plan.md`, la constitución, `docs/contratos.md` y el PMBOK 7 (registrado en `research.md`, D-01 a D-05). Ninguna decisión cambia un contrato de la 003 ni el comportamiento de otra spec.
+
+- Q: ¿Qué ve de otro proyecto un gerente en la biblioteca de lecciones, si el principio II le impide acceder a proyectos ajenos? → A: Ve el contenido de la lección (título, descripción, recomendación, tipo, categoría, fase, dominios y año de cierre), que es un activo de la organización que `plan.md` quiere compartir, pero no el código, el nombre ni el enlace del proyecto: aparece como "Otro proyecto del portafolio". El Superadmin y el gerente del proyecto ven el proyecto (FR-015, FR-016).
+- Q: ¿Quién aprueba el informe final y quién aprueba el cierre? → A: El gerente aprueba el informe, que queda fijado (como el resto de los documentos del proyecto, `aprobado_por` es quien lo aprueba en el sistema); la aprobación del cierre la da el sponsor y el gerente la registra con su fecha, nombre, rol y comentario, como en los demás pasos de fase de la 003 (FR-008, FR-011).
+- Q: ¿Cuándo cuenta como terminado un elemento del alcance en el informe? → A: Un elemento final de la línea base de alcance (sin hijos) cuenta como terminado si tiene al menos una actividad que no es hito y todas están al 100 %; uno sin actividades cuenta como no terminado y el informe lo dice (FR-006).
+- Q: ¿Qué pasa si, con un entregable del Cierre ya completo, su condición deja de cumplirse por un cambio hecho en otra pantalla (un entregable rechazado en la 007, una solicitud nueva o una lección nueva en la 008)? → A: Esta spec vuelve a comprobar las tres condiciones en cada una de sus acciones y al intentar cerrar, y reabre el entregable que ya no se cumple, con el motivo. Las pantallas del cierre muestran siempre la situación real aunque el entregable siga marcado (FR-003, FR-012).
+- Q: ¿Se registran las lecciones de cierre con un formulario propio de esta spec? → A: No: se registran con la pantalla de lecciones de la spec 008, que las guarda con la fase actual (Cierre); esta spec enlaza con ella, las consolida y no duplica el formulario (FR-009).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -101,7 +113,7 @@ Las lecciones consolidadas de los proyectos cerrados quedan disponibles para los
 
 **Escenarios de aceptación**:
 
-1. **Dado** lecciones consolidadas de proyectos cerrados, **cuando** una persona abre la biblioteca, **entonces** las ve de la más reciente a la más antigua, con su título, descripción, recomendación, tipo, categoría, fase, dominios y fecha de cierre del proyecto, paginadas.
+1. **Dado** lecciones consolidadas de proyectos cerrados, **cuando** una persona abre la biblioteca, **entonces** las ve de la más reciente a la más antigua, con su título, descripción, recomendación, tipo, categoría, fase, dominios y año de cierre del proyecto, paginadas.
 2. **Dado** la biblioteca, **cuando** la persona busca un texto o filtra por categoría, tipo, fase o dominio, **entonces** solo ve las lecciones que cumplen todo lo elegido; sin resultados, ve un mensaje que lo explica.
 3. **Dado** una lección de un proyecto que la persona no puede consultar, **cuando** la ve en la biblioteca, **entonces** el proyecto se muestra como "Otro proyecto del portafolio", sin nombre, código ni enlace; con uno que sí puede consultar, se muestran su código, su nombre y el enlace.
 4. **Dado** un proyecto sin cerrar, **cuando** alguien abre la biblioteca, **entonces** sus lecciones no aparecen, aunque estén consolidadas.
@@ -156,7 +168,7 @@ Cada pantalla del cierre aplica la regla de acceso por proyecto, muestra el indi
 **Informe final**
 
 - **FR-006**: El informe MUST calcular la comparación con las líneas base vigentes:
-  - **alcance**: elementos finales (sin hijos) de la línea base de alcance, y cuántos están terminados (todas sus actividades al 100 %);
+  - **alcance**: elementos finales (sin hijos) de la línea base de alcance, y cuántos están terminados (al menos una actividad que no es hito y todas al 100 %);
   - **cronograma**: fin planificado (el último fin de la línea base de cronograma), fin real (el último fin real de las actividades, si todas están terminadas), diferencia en días e hitos cumplidos de los planificados;
   - **costo**: presupuesto (BAC de la línea base de costo), costo real (AC) y los indicadores del valor ganado de la spec 008 a la fecha de hoy (valor ganado, CPI, SPI y estimación a la conclusión);
   - **calidad**: criterios de calidad del plan cumplidos de los totales, según la evaluación del gerente.
