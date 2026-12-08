@@ -163,17 +163,17 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T053 [P] [US6] Test unitario de `NivelRiesgo::deSeveridad()` con las 25 combinaciones de probabilidad × impacto (SC-004) y sus etiquetas e insignias, en tests/Unit/Planificacion/NivelRiesgoTest.php (research D-03)
-- [ ] T054 [P] [US6] Test de `GuardarRiesgoRequest` (data-model.md `Riesgo.descripcion`, `.tipo`, `.probabilidad`, `.impacto`, `.estrategia`, `.plan_respuesta`, `.responsable_miembro_id`, `.disparadores`) en tests/Feature/Planificacion/GuardarRiesgoRequestTest.php
-- [ ] T055 [P] [US6] Test de `RiesgosService`: código R-01, R-02… (el siguiente al mayor; reintento ante el índice único), severidad calculada al crear y al editar (data-model.md `Riesgo.severidad`), estado `identificado` y seguimientos vacíos al crear y sin tocar al editar, tipo del catálogo, responsable del proyecto, eliminación impedida con seguimiento o estado distinto de identificado, entregable completo y reabierto, editable en cualquier fase salvo cerrado, bitácora `planificacion.riesgo.*`, en tests/Feature/Planificacion/RiesgosServiceTest.php
-- [ ] T056 [P] [US6] Test HTTP del registro: orden por severidad, nivel en texto, recuento por nivel, estado vacío, formulario, en tests/Feature/Planificacion/RiesgosHttpTest.php
+- [X] T053 [P] [US6] Test unitario de `NivelRiesgo::deSeveridad()` con las 25 combinaciones de probabilidad × impacto (SC-004) y sus etiquetas e insignias, en tests/Unit/Planificacion/NivelRiesgoTest.php (research D-03)
+- [X] T054 [P] [US6] Test de `GuardarRiesgoRequest` (data-model.md `Riesgo.descripcion`, `.tipo`, `.probabilidad`, `.impacto`, `.estrategia`, `.plan_respuesta`, `.responsable_miembro_id`, `.disparadores`) en tests/Feature/Planificacion/GuardarRiesgoRequestTest.php
+- [X] T055 [P] [US6] Test de `RiesgosService`: código R-01, R-02… (el siguiente al mayor; reintento ante el índice único), severidad calculada al crear y al editar (data-model.md `Riesgo.severidad`), estado `identificado` y seguimientos vacíos al crear y sin tocar al editar, tipo del catálogo, responsable del proyecto, eliminación impedida con seguimiento o estado distinto de identificado, entregable completo y reabierto, editable en cualquier fase salvo cerrado, bitácora `planificacion.riesgo.*`, en tests/Feature/Planificacion/RiesgosServiceTest.php
+- [X] T056 [P] [US6] Test HTTP del registro: orden por severidad, nivel en texto, recuento por nivel, estado vacío, formulario, en tests/Feature/Planificacion/RiesgosHttpTest.php
 
 ### Implementación
 
-- [ ] T057 [P] [US6] Enum `NivelRiesgo` en app/Services/Planificacion/NivelRiesgo.php
-- [ ] T058 [US6] `RiesgosService` (data-model.md `Riesgo.codigo`, `Riesgo.severidad` calculada, `Riesgo.estado` y `Riesgo.seguimientos` iniciales y sin tocar al editar, `Riesgo.tipo` activo del catálogo, `Riesgo.responsable_miembro_id` del proyecto) en app/Services/Planificacion/RiesgosService.php
-- [ ] T059 [P] [US6] `GuardarRiesgoRequest` (data-model.md `Riesgo.descripcion`, `.probabilidad`, `.impacto`, `.estrategia`, `.plan_respuesta`, `.disparadores`) en app/Http/Requests/Planificacion/GuardarRiesgoRequest.php
-- [ ] T060 [US6] `RiesgoController`, rutas y vistas `riesgos/index` y `riesgos/formulario`
+- [X] T057 [P] [US6] Enum `NivelRiesgo` en app/Services/Planificacion/NivelRiesgo.php
+- [X] T058 [US6] `RiesgosService` (data-model.md `Riesgo.codigo`, `Riesgo.severidad` calculada, `Riesgo.estado` y `Riesgo.seguimientos` iniciales y sin tocar al editar, `Riesgo.tipo` activo del catálogo, `Riesgo.responsable_miembro_id` del proyecto) en app/Services/Planificacion/RiesgosService.php
+- [X] T059 [P] [US6] `GuardarRiesgoRequest` (data-model.md `Riesgo.descripcion`, `.probabilidad`, `.impacto`, `.estrategia`, `.plan_respuesta`, `.disparadores`) en app/Http/Requests/Planificacion/GuardarRiesgoRequest.php
+- [X] T060 [US6] `RiesgoController`, rutas y vistas `riesgos/index` y `riesgos/formulario`
 
 ---
 

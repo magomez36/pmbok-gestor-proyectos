@@ -8,6 +8,7 @@ use App\Models\Comunicacion;
 use App\Models\ElementoAlcance;
 use App\Models\EntregableProyecto;
 use App\Models\Enums\EnfoqueDesarrollo;
+use App\Models\Enums\EstrategiaRiesgo;
 use App\Models\Enums\RolRaci;
 use App\Models\Enums\TipoElementoAlcance;
 use App\Models\Interesado;
@@ -191,6 +192,32 @@ final class Planificacion
     public static function datosDePartida(array $cambios = []): array
     {
         return ['categoria' => 'personal', 'descripcion' => 'Equipo de desarrollo', 'monto_centavos' => 2_500_000, 'actividad_id' => null, 'es_reserva' => false, ...$cambios];
+    }
+
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function formularioDeRiesgo(string $responsableId, array $cambios = []): array
+    {
+        return [
+            'descripcion' => 'Baja participación de los usuarios en las pruebas.', 'tipo' => 'organizacional', 'probabilidad' => '4', 'impacto' => '5',
+            'estrategia' => 'mitigar', 'plan_respuesta' => 'Agendar las pruebas con un mes de antelación.', 'responsable_miembro_id' => $responsableId,
+            'disparadores' => "Menos del 50 % confirma su asistencia.\nSe cancelan dos sesiones seguidas.", ...$cambios,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    public static function datosDeRiesgo(string $responsableId, array $cambios = []): array
+    {
+        return [
+            'descripcion' => 'Baja participación de los usuarios en las pruebas.', 'tipo' => 'organizacional', 'probabilidad' => 4, 'impacto' => 5,
+            'estrategia' => EstrategiaRiesgo::Mitigar, 'plan_respuesta' => 'Agendar las pruebas con un mes de antelación.', 'responsable_miembro_id' => $responsableId,
+            'disparadores' => ['Menos del 50 % confirma su asistencia.'], ...$cambios,
+        ];
     }
 
     /** Hace fallar toda escritura en la bitácora, como si MongoDB no respondiera. */
