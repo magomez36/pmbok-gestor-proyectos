@@ -145,6 +145,8 @@ Resultado: **56 comprobaciones, todas correctas.**
 | 16 | Superadmin en 4 pantallas de PRY-002: sin enlaces "Editar"; un POST a mano da 403 con el mensaje de solo lectura | ✅ 5/5 |
 | 17 | PRY-003 (Ejecución): alcance en "Solo lectura"; riesgos con "Registrar un riesgo" | ✅ 2/2 |
 
+**Segunda ejecución (08/12/2026, 12:30 UTC), tras traer `main` con la spec 011 y reconstruir la imagen de la app:** los mismos escenarios sobre un proyecto de prueba nuevo, **PRY-909**, más 14 comprobaciones del Superadmin (`pmo@pmbok.local`) sobre ese proyecto. Las 10 pantallas de la planificación responden 200 sin enlaces ni botones de acción; el alta de miembro, el alta de riesgo y la aprobación responden 403; un POST a mano de un miembro responde 403. Resultado: **70 comprobaciones, todas correctas**; SC-001 en 28,2 s de ejecución automatizada. El análisis de accesibilidad y el recorrido con el teclado dieron el mismo resultado que la primera vez (0 violaciones en 264 análisis).
+
 **Problema encontrado y corregido durante la verificación:** en la primera ejecución, al volver al formulario de la RACI tras el error de "dos Aprobadores", los roles elegidos se perdían: los controles con corchetes (`roles[…]`) no recuperan `old()` solos. La vista ahora pasa `old('roles.{id}')` (como ya hacían las dependencias del cronograma) y `RaciHttpTest` lo comprueba.
 
 **Tiempo de SC-001: es de la ejecución automatizada, no de una persona.** Escenarios 2 a 11 (planificación mínima completa y aprobada, con dos errores provocados): **23,5 s** (límite: 30 min). Solo demuestra que el flujo se completa sin pasos de más; no mide cuánto tarda una persona en pensar y escribir.
