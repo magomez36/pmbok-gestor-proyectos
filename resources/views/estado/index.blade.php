@@ -18,6 +18,14 @@
                 <dd>{{ $estado->aplicacion }}</dd>
                 <dt>Versión</dt>
                 <dd>{{ $estado->version }}</dd>
+                <dt>Commit</dt>
+                <dd>
+                    @if ($estado->commitCorto() === null)
+                        No disponible
+                    @else
+                        <code>{{ $estado->commitCorto() }}</code>
+                    @endif
+                </dd>
                 <dt>Entorno</dt>
                 <dd>{{ $estado->entorno }}</dd>
                 <dt>Comprobado el</dt>

@@ -2,6 +2,10 @@
 
 namespace App\Services\Calidad;
 
+use App\Services\Observabilidad\MetricaPr;
+use App\Services\Observabilidad\MetricasPr;
+use App\Services\Observabilidad\ResultadoMetrica;
+
 /**
  * Genera el Markdown del comentario del PR (contracts/comandos-calidad.md, "Formato del comentario").
  */
@@ -11,6 +15,8 @@ final class ResumenPr
 
     private const NO_DISPONIBLE = '⚪ No disponible';
 
+    private const VALOR_NO_DISPONIBLE = 'no disponible';
+
     /** @var array<string, string> paso => texto de la tabla */
     public const PASOS = [
         'pint' => 'Formato (Pint)',
@@ -19,7 +25,17 @@ final class ResumenPr
         'tests' => 'Tests (Pest)',
         'sonar' => 'SonarQube Cloud',
         'issues' => 'Issues nuevos de SonarQube',
+        'reglas' => 'Reglas de alerta (promtool)',
+        'monitoreo' => 'Monitoreo (Prometheus y Grafana)',
         'marcas' => 'Marca de no verificado',
+    ];
+
+    /** @var array<string, array{string, string}> métrica => [nombre, unidad] (spec 011) */
+    private const METRICAS = [
+        'latencia_p95_ms' => ['Latencia p95', ' ms'],
+        'tasa_errores_pct' => ['Tasa de errores', ' %'],
+        'peticiones_por_segundo' => ['Peticiones por segundo', ''],
+        'memoria_max_mb' => ['Memoria máxima', ' MB'],
     ];
 
     public function generar(ResultadoPipeline $resultado): string
@@ -41,6 +57,7 @@ final class ResumenPr
         $lineas[] = '**Cobertura global:** '.$this->porcentaje($resultado->coberturaGlobal);
         $lineas[] = '**Cobertura del código nuevo:** '.$this->porcentaje($resultado->coberturaCodigoNuevo);
         $lineas[] = '**Quality Gate:** '.$this->qualityGate($resultado);
+        array_push($lineas, '', ...$this->monitoreo($resultado));
 
         $issues = $resultado->issuesSonar;
         if ($issues !== null && $issues->total > 0) {
@@ -101,7 +118,7 @@ final class ResumenPr
     private function tests(?array $tests): string
     {
         if ($tests === null) {
-            return 'no disponible';
+            return self::VALOR_NO_DISPONIBLE;
         }
 
         return sprintf(
@@ -120,7 +137,85 @@ final class ResumenPr
 
     private function porcentaje(?float $valor): string
     {
-        return $valor === null ? 'no disponible' : number_format($valor, 1, ',', '.').' %';
+        return $valor === null ? self::VALOR_NO_DISPONIBLE : number_format($valor, 1, ',', '.').' %';
+    }
+
+    /**
+     * Sección "Monitoreo del entorno temporal" (spec 011, contracts/comandos.md → calidad:resumen-pr).
+     *
+     * @return list<string>
+     */
+    private function monitoreo(ResultadoPipeline $resultado): array
+    {
+        $lineas = ['### Monitoreo del entorno temporal', ''];
+        $ejecucion = $resultado->enlaceEjecucion === null ? '' : " · [Ejecución del pipeline]({$resultado->enlaceEjecucion})";
+        $monitoreo = $resultado->monitoreo;
+
+        $motivoPaso = $resultado->motivoMonitoreo === null || trim($resultado->motivoMonitoreo) === ''
+            ? null
+            : trim($resultado->motivoMonitoreo);
+
+        if ($monitoreo === null) {
+            $lineas[] = 'Monitoreo no disponible: '.($motivoPaso ?? 'el entorno temporal no se ejecutó o no arrancó').'. Revisa la ejecución.'.$ejecucion;
+
+            return $lineas;
+        }
+
+        $lineas[] = '| Métrica | Valor | Umbral | Resultado |';
+        $lineas[] = '|---|---|---|---|';
+        foreach (self::METRICAS as $clave => [$nombre, $unidad]) {
+            $metrica = $monitoreo->metricas[$clave];
+            $lineas[] = "| {$nombre} | {$this->valorMetrica($metrica, $unidad)} | {$this->umbral($metrica, $unidad)} | {$this->resultadoMetrica($metrica)} |";
+        }
+
+        $lineas[] = '';
+        // El motivo de las métricas y, si el pipeline lo indica, el paso que falló (por ejemplo, k6 con las
+        // métricas dentro de umbral).
+        $motivos = array_values(array_filter([$monitoreo->motivo, $motivoPaso], fn (?string $motivo) => $motivo !== null));
+        if ($motivos !== []) {
+            $lineas[] = '**Motivo:** '.ucfirst(implode('; ', $motivos));
+            $lineas[] = '';
+        }
+
+        $captura = $resultado->enlaceCaptura === null
+            ? 'Captura del panel no disponible'
+            : "[Captura del panel de Grafana]({$resultado->enlaceCaptura})";
+        $lineas[] = "{$this->peticiones($monitoreo)} en {$monitoreo->segundos} s · {$captura}{$ejecucion}";
+
+        return $lineas;
+    }
+
+    private function peticiones(MetricasPr $monitoreo): string
+    {
+        return $monitoreo->peticiones === null
+            ? 'Peticiones no disponibles'
+            : number_format($monitoreo->peticiones, 0, ',', '.').' peticiones';
+    }
+
+    private function valorMetrica(MetricaPr $metrica, string $unidad): string
+    {
+        return $metrica->valor === null ? self::VALOR_NO_DISPONIBLE : number_format($metrica->valor, 1, ',', '.').$unidad;
+    }
+
+    private function umbral(MetricaPr $metrica, string $unidad): string
+    {
+        if ($metrica->umbral === null) {
+            return '—';
+        }
+
+        $decimales = fmod($metrica->umbral, 1.0) === 0.0 ? 0 : 1;
+
+        return '≤ '.number_format($metrica->umbral, $decimales, ',', '.').$unidad;
+    }
+
+    private function resultadoMetrica(MetricaPr $metrica): string
+    {
+        return match ($metrica->resultado) {
+            ResultadoMetrica::Dentro => '✅ Dentro',
+            ResultadoMetrica::Fuera => '❌ Fuera',
+            ResultadoMetrica::Informativa => 'ℹ️ Informativa',
+            ResultadoMetrica::NoDisponible => self::NO_DISPONIBLE,
+        };
     }
 
     private function qualityGate(ResultadoPipeline $resultado): string

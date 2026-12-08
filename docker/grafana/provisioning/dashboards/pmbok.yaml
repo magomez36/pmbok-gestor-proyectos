@@ -1,0 +1,12 @@
+# Carga los paneles de docker/grafana/paneles en la carpeta "PMBOK" (spec 011, research D-17).
+apiVersion: 1
+
+providers:
+  - name: pmbok
+    folder: PMBOK
+    folderUid: pmbok
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

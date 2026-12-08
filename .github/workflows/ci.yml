@@ -1,6 +1,9 @@
 # Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
 # Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
-# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → SonarQube Cloud → issues nuevos de SonarQube → marca de no verificado → comentario.
+# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → reglas de alerta → SonarQube Cloud → issues nuevos de SonarQube → marca de no verificado → monitoreo del entorno temporal → comentario.
+# Spec 011 (specs/011-observabilidad/contracts/pipeline.md): en cada PR, entorno temporal con la imagen de
+# producción, prueba de carga y métricas en el comentario; en cada push a main, imagen en GHCR, despliegue en
+# Render con prueba de humo y sincronización del panel y las alertas con Grafana Cloud.
 name: CI
 
 on:
@@ -12,7 +15,8 @@ on:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # En main los despliegues se encolan, nunca se cancelan a medias.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -22,12 +26,13 @@ jobs:
   calidad:
     name: calidad
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     env:
       DB_HOST: 127.0.0.1
       SONAR_PROYECTO: magomez36_pmbok-gestor-proyectos
       ES_PR: ${{ github.event_name == 'pull_request' }}
+      EFIMERO: docker compose -f docker/efimero/compose.yaml --env-file build/efimero/.env
 
     steps:
       # 1
@@ -110,10 +115,17 @@ jobs:
         continue-on-error: true
         run: composer test
 
-      # 7
+      # 6b. Reglas de alerta de producción (spec 011, contracts/panel-y-alertas.md → "Casos de prueba").
+      - name: Reglas de alerta (promtool)
+        id: reglas
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: docker run --rm --entrypoint promtool -v "$PWD/docker/prometheus:/reglas:ro" prom/prometheus:v3.16.0 test rules /reglas/alertas.test.yml
+
+      # 7. Solo en PR y en main: SonarQube Cloud (plan gratuito) no analiza otras ramas.
       - name: SonarQube Cloud
         id: sonar
-        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.instalar.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.instalar.outcome == 'success' && (env.ES_PR == 'true' || github.ref == 'refs/heads/main') }}
         continue-on-error: true
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
@@ -158,9 +170,152 @@ jobs:
         continue-on-error: true
         run: php artisan calidad:verificar-marcas --base=origin/${{ github.base_ref }} --json=build/marcas.json
 
+      # 8a-8j. Monitoreo del entorno temporal (spec 011, contracts/pipeline.md → "Job calidad"): solo en PR y
+      # con los tests en verde. Los secretos se generan para esta ejecución y nunca son los de producción.
+      - name: Preparar Docker Buildx
+        if: ${{ !cancelled() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' && steps.tests.outcome == 'success' }}
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # 8a
+      - name: Construir la imagen de producción
+        id: imagen_pr
+        if: ${{ !cancelled() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' && steps.tests.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 8
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/produccion/Dockerfile
+          load: true
+          tags: pmbok-app:produccion
+          build-args: APP_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=produccion
+          cache-to: type=gha,mode=max,scope=produccion
+
+      # 8b
+      - name: Preparar el entorno temporal
+        id: efimero_preparar
+        if: ${{ !cancelled() && steps.imagen_pr.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          mkdir -p build/efimero build/monitoreo
+          chmod 777 build/monitoreo
+          app_key="base64:$(openssl rand -base64 32)"
+          token="$(openssl rand -hex 32)"
+          contrasena="$(openssl rand -base64 18 | tr -d '/+=')"
+          renderer="$(openssl rand -hex 24)"
+          for secreto in "$app_key" "$token" "$contrasena" "$renderer"; do echo "::add-mask::$secreto"; done
+          umask 077
+          printf 'APP_KEY=%s\nMETRICAS_TOKEN=%s\nDEMO_CONTRASENA=%s\nRENDERER_TOKEN=%s\n' "$app_key" "$token" "$contrasena" "$renderer" > build/efimero/.env
+          printf '%s' "$token" > build/efimero/metricas-token
+          chmod 644 build/efimero/metricas-token
+
+      # 8c
+      - name: Levantar el entorno temporal
+        id: efimero_levantar
+        if: ${{ !cancelled() && steps.efimero_preparar.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: $EFIMERO up -d --wait --wait-timeout 240
+
+      # 8d
+      - name: Prueba de carga (k6)
+        id: carga
+        if: ${{ !cancelled() && steps.efimero_levantar.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set +e
+          echo "DESDE=$(date +%s)" >> "$GITHUB_ENV"
+          $EFIMERO --profile carga run --rm k6
+          estado=$?
+          echo "HASTA=$(date +%s)" >> "$GITHUB_ENV"
+          exit $estado
+
+      # 8e
+      - name: Métricas de Prometheus
+        id: metricas
+        if: ${{ !cancelled() && steps.efimero_levantar.outcome == 'success' && steps.carga.outcome != 'skipped' && env.HASTA != '' }}
+        continue-on-error: true
+        run: |
+          sleep 10
+          php artisan observabilidad:metricas-pr --prometheus=http://127.0.0.1:9090 --desde="$DESDE" --hasta="$HASTA" --salida=build/monitoreo/metricas.json
+
+      # 8f
+      - name: Captura del panel de Grafana
+        id: captura
+        if: ${{ !cancelled() && steps.efimero_levantar.outcome == 'success' && env.HASTA != '' }}
+        continue-on-error: true
+        run: |
+          desde=$(( (DESDE - 30) * 1000 )); hasta=$(( HASTA * 1000 ))
+          curl -fsS --max-time 120 -o build/monitoreo/panel-grafana.png \
+            "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=${desde}&to=${hasta}&width=1600&height=1200&kiosk=1&tz=America%2FGuayaquil"
+
+      # 8g
+      - name: Registros del entorno temporal
+        if: ${{ !cancelled() && (steps.efimero_levantar.outcome == 'failure' || steps.carga.outcome == 'failure' || steps.metricas.outcome == 'failure') }}
+        run: $EFIMERO logs --no-color > build/monitoreo/registros.txt 2>&1 || true
+
+      # 8h
+      - name: Subir el artefacto del monitoreo
+        id: artefacto
+        if: ${{ !cancelled() && env.ES_PR == 'true' && hashFiles('build/monitoreo/*') != '' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: monitoreo-pr-${{ github.event.pull_request.number }}
+          overwrite: true
+          path: |
+            build/monitoreo/metricas.json
+            build/monitoreo/k6-resumen.json
+            build/monitoreo/panel-grafana.png
+            build/monitoreo/registros.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 8i
+      - name: Resultado del monitoreo
+        id: monitoreo
+        if: ${{ !cancelled() && steps.imagen_pr.outcome != '' && steps.imagen_pr.outcome != 'skipped' }}
+        continue-on-error: true
+        env:
+          IMAGEN: ${{ steps.imagen_pr.outcome }}
+          PREPARAR: ${{ steps.efimero_preparar.outcome }}
+          LEVANTAR: ${{ steps.efimero_levantar.outcome }}
+          CARGA: ${{ steps.carga.outcome }}
+          METRICAS: ${{ steps.metricas.outcome }}
+        run: |
+          fallo=0
+          for paso in "Imagen:$IMAGEN" "Preparación:$PREPARAR" "Arranque:$LEVANTAR" "Prueba de carga:$CARGA" "Métricas:$METRICAS"; do
+            nombre="${paso%%:*}"; resultado="${paso#*:}"
+            echo "$nombre: ${resultado:-no ejecutado}"
+            if [ "$resultado" != "success" ]; then fallo=1; fi
+          done
+          # Primer paso que falló, para el comentario del PR (escenario 1.6). Si fallan solo las métricas y
+          # existe metricas.json, el motivo ya va en el JSON (umbral superado o sin datos).
+          motivo=""
+          if [ "$IMAGEN" != "success" ]; then motivo="no se pudo construir la imagen de producción"
+          elif [ "$PREPARAR" != "success" ]; then motivo="no se pudo preparar el entorno temporal"
+          elif [ "$LEVANTAR" != "success" ]; then motivo="el entorno temporal no arrancó a tiempo (los registros están en el artefacto)"
+          elif [ "$CARGA" != "success" ]; then motivo="la prueba de carga (k6) falló: no terminó a tiempo o menos del 95 % de sus comprobaciones fueron correctas"
+          elif [ "$METRICAS" != "success" ] && [ ! -f build/monitoreo/metricas.json ]; then motivo="no se pudieron obtener las métricas de Prometheus"
+          fi
+          echo "motivo=$motivo" >> "$GITHUB_OUTPUT"
+          if [ "$fallo" = "1" ]; then
+            echo "::error::El monitoreo del entorno temporal no se completó o alguna métrica superó su umbral."
+            exit 1
+          fi
+
+      # 8j
+      - name: Apagar el entorno temporal
+        if: ${{ always() && steps.efimero_preparar.outcome == 'success' }}
+        run: $EFIMERO down -v --remove-orphans || true
+
       # 9
       - name: Generar el resumen del PR
         if: ${{ always() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' }}
+        env:
+          MOTIVO_MONITOREO: ${{ steps.monitoreo.outputs.motivo }}
         run: >
           php artisan calidad:resumen-pr
           --salida=build/resumen-pr.md
@@ -175,6 +330,12 @@ jobs:
           --paso-sonar=${{ steps.sonar.outcome }}
           --paso-issues=${{ steps.issues.outcome }}
           --paso-marcas=${{ steps.marcas.outcome }}
+          --paso-reglas=${{ steps.reglas.outcome }}
+          --paso-monitoreo=${{ steps.monitoreo.outcome }}
+          --monitoreo=build/monitoreo/metricas.json
+          --enlace-captura=${{ steps.captura.outcome == 'success' && steps.artefacto.outputs.artifact-url || '' }}
+          --enlace-ejecucion=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          --motivo-monitoreo="$MOTIVO_MONITOREO"
           --pr=${{ github.event.pull_request.number }}
           --proyecto-sonar=${{ env.SONAR_PROYECTO }}
 
@@ -208,9 +369,11 @@ jobs:
           SONAR: ${{ steps.sonar.outcome }}
           ISSUES: ${{ steps.issues.outcome }}
           MARCAS: ${{ steps.marcas.outcome }}
+          REGLAS: ${{ steps.reglas.outcome }}
+          MONITOREO: ${{ steps.monitoreo.outcome }}
         run: |
           fallo=0
-          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "SonarQube:$SONAR" "Issues de SonarQube:$ISSUES" "Marcas:$MARCAS"; do
+          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "Reglas:$REGLAS" "SonarQube:$SONAR" "Issues de SonarQube:$ISSUES" "Marcas:$MARCAS" "Monitoreo:$MONITOREO"; do
             nombre="${paso%%:*}"; resultado="${paso#*:}"
             echo "$nombre: ${resultado:-no ejecutado}"
             if [ "$resultado" = "failure" ]; then fallo=1; fi
@@ -219,3 +382,130 @@ jobs:
             echo "::error::Al menos un paso de calidad falló."
             exit 1
           fi
+
+  # Spec 011 (contracts/pipeline.md → "Jobs de despliegue"): imagen de producción en GHCR.
+  imagen:
+    name: imagen
+    needs: calidad
+    # Solo en push a main (FR-016): desplegar y grafana-cloud dependen de este job.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Preparar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Entrar en GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Leer la versión
+        id: version
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Construir y publicar la imagen de producción
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/produccion/Dockerfile
+          push: true
+          build-args: APP_COMMIT=${{ github.sha }}
+          tags: |
+            ghcr.io/magomez36/pmbok-gestor-proyectos:${{ github.sha }}
+            ghcr.io/magomez36/pmbok-gestor-proyectos:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.title=Gestor de proyectos PMBOK
+            org.opencontainers.image.description=Aplicación web para gestionar proyectos de software según el PMBOK 7
+          cache-from: type=gha,scope=produccion
+          cache-to: type=gha,mode=max,scope=produccion
+
+  # Despliegue en Render con la imagen del commit y prueba de humo (FR-017 a FR-021).
+  desplegar:
+    name: desplegar
+    needs: imagen
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    environment:
+      name: produccion
+      url: ${{ vars.PRODUCCION_URL }}
+    concurrency:
+      group: despliegue-produccion
+      cancel-in-progress: false
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      PRODUCCION_URL: ${{ vars.PRODUCCION_URL }}
+      IMAGEN: ghcr.io/magomez36/pmbok-gestor-proyectos:${{ github.sha }}
+    steps:
+      - name: Comprobar la configuración del despliegue
+        run: |
+          falta=0
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then echo "::error::Falta el secreto RENDER_DEPLOY_HOOK en el entorno produccion (docs/despliegue.md)."; falta=1; fi
+          if [ -z "$PRODUCCION_URL" ]; then echo "::error::Falta la variable PRODUCCION_URL del repositorio (docs/despliegue.md)."; falta=1; fi
+          exit $falta
+
+      - name: Pedir a Render que despliegue la imagen del commit
+        run: |
+          imagen=$(jq -rn --arg v "$IMAGEN" '$v|@uri')
+          curl -fsS -o /dev/null -X POST "${RENDER_DEPLOY_HOOK}&imgURL=${imagen}"
+          echo "Despliegue pedido: $IMAGEN"
+
+      - name: Prueba de humo contra /estado.json
+        run: |
+          url="${PRODUCCION_URL%/}/estado.json"
+          limite=$((SECONDS + 600))
+          intento=0
+          codigo=""; cuerpo=""
+          while [ "$SECONDS" -lt "$limite" ]; do
+            intento=$((intento + 1))
+            respuesta=$(curl -s -m 15 -w '\n%{http_code}' "$url" || true)
+            codigo=$(printf '%s' "$respuesta" | tail -n1)
+            cuerpo=$(printf '%s' "$respuesta" | sed '$d')
+            if [ "$codigo" = "200" ] && printf '%s' "$cuerpo" | jq -e --arg sha "$GITHUB_SHA" '.estado == "operativo" and .commit == $sha' > /dev/null 2>&1; then
+              echo "Producción operativa con el commit $GITHUB_SHA (intento $intento)."
+              exit 0
+            fi
+            echo "Intento $intento: HTTP $codigo; todavía no está el commit $GITHUB_SHA."
+            sleep 10
+          done
+          echo "::error::Producción no respondió operativa con el commit $GITHUB_SHA en 10 minutos. Última respuesta (HTTP $codigo): $cuerpo"
+          exit 1
+
+  # Panel y alertas como código en Grafana Cloud (FR-024, FR-025).
+  grafana-cloud:
+    name: grafana-cloud
+    needs: desplegar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment:
+      name: produccion
+    env:
+      GRAFANA_CLOUD_URL: ${{ secrets.GRAFANA_CLOUD_URL }}
+      GRAFANA_CLOUD_TOKEN: ${{ secrets.GRAFANA_CLOUD_TOKEN }}
+      GRAFANA_CLOUD_DATASOURCE_UID: ${{ vars.GRAFANA_CLOUD_DATASOURCE_UID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Sincronizar el panel y las alertas
+        run: |
+          if [ -z "$GRAFANA_CLOUD_URL" ] || [ -z "$GRAFANA_CLOUD_TOKEN" ]; then
+            echo "::warning::Faltan GRAFANA_CLOUD_URL o GRAFANA_CLOUD_TOKEN en el entorno produccion: no se sincroniza Grafana Cloud (docs/despliegue.md)."
+            exit 0
+          fi
+          bash docker/grafana/sincronizar-cloud.sh

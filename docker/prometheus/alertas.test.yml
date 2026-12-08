@@ -1,0 +1,110 @@
+# Casos de prueba de las reglas de alerta (spec 011, contracts/panel-y-alertas.md → "Casos de prueba").
+#   docker run --rm --entrypoint promtool -v "$PWD/docker/prometheus:/reglas:ro" prom/prometheus:v3.16.0 test rules /reglas/alertas.test.yml
+rule_files:
+  - alertas.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 20 peticiones 2xx y 2 5xx por minuto (≈ 9 %): salta la alerta de errores.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="2xx"}'
+        values: '0+20x20'
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="5xx"}'
+        values: '0+2x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokTasaErroresAlta
+        exp_alerts:
+          - exp_labels:
+              severidad: critica
+              servicio: pmbok
+            exp_annotations:
+              resumen: Tasa de errores alta en la aplicación PMBOK
+              descripcion: "El 9.091% de las peticiones de los últimos 10 minutos terminaron en error 5xx (umbral: 5 %)."
+      - eval_time: 15m
+        alertname: PmbokLatenciaP95Alta
+        exp_alerts: []
+
+  # 50 peticiones 2xx y 1 5xx por minuto (≈ 2 %): por debajo del umbral.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="2xx"}'
+        values: '0+50x20'
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="5xx"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokTasaErroresAlta
+        exp_alerts: []
+
+  # Sin tráfico: los contadores no cambian y la división no da un número.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="2xx"}'
+        values: '100x20'
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="5xx"}'
+        values: '10x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokTasaErroresAlta
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: PmbokLatenciaP95Alta
+        exp_alerts: []
+
+  # Poco tráfico: 2 2xx y 2 5xx por minuto (40 peticiones en 10 min, 50 % de errores) no llega al mínimo de 50.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="2xx"}'
+        values: '0+2x20'
+      - series: 'pmbok_http_peticiones_total{ruta="inicio",metodo="GET",clase="5xx"}'
+        values: '0+2x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokTasaErroresAlta
+        exp_alerts: []
+
+  # 10 peticiones por minuto, todas entre 2,5 y 5 s: salta la alerta de latencia.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="proyectos.index",metodo="GET",clase="2xx"}'
+        values: '0+10x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="2.5"}'
+        values: '0x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="5"}'
+        values: '0+10x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="10"}'
+        values: '0+10x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokLatenciaP95Alta
+        exp_alerts:
+          - exp_labels:
+              severidad: aviso
+              servicio: pmbok
+            exp_annotations:
+              resumen: Latencia p95 alta en la aplicación PMBOK
+              descripcion: "La latencia p95 de los últimos 10 minutos es 4.875s (umbral: 3 s)."
+      - eval_time: 15m
+        alertname: PmbokTasaErroresAlta
+        exp_alerts: []
+
+  # 10 peticiones por minuto, todas por debajo de 0,25 s: sin alerta.
+  - interval: 1m
+    input_series:
+      - series: 'pmbok_http_peticiones_total{ruta="proyectos.index",metodo="GET",clase="2xx"}'
+        values: '0+10x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.1"}'
+        values: '0x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.25"}'
+        values: '0+10x20'
+      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PmbokLatenciaP95Alta
+        exp_alerts: []

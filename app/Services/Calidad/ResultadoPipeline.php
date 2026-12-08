@@ -2,6 +2,8 @@
 
 namespace App\Services\Calidad;
 
+use App\Services\Observabilidad\MetricasPr;
+
 /**
  * Datos del comentario del PR (data-model.md, ResultadoPipeline).
  */
@@ -23,5 +25,9 @@ final readonly class ResultadoPipeline
         public array $marcas,
         public ?IssuesSonar $issuesSonar = null,
         public ?string $enlaceIssues = null,
+        public ?MetricasPr $monitoreo = null,
+        public ?string $enlaceCaptura = null,
+        public ?string $enlaceEjecucion = null,
+        public ?string $motivoMonitoreo = null,
     ) {}
 }

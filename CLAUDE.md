@@ -16,6 +16,12 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
 - **Spec 008 (seguimiento, control y cambios)** (en `main`): pantallas en `/proyectos/{proyecto}/control/…`. `CalculadoraIndicadores` implementa `ServicioIndicadores` (valor ganado y los 14 KPIs) y queda registrada en `AppServiceProvider`. `MedicionesService` guarda la medición de una fecha de corte; `CambiosService` tramita las solicitudes de cambio y `AplicacionCambio` crea, al aprobarlas, la versión nueva de cada línea base y el mismo cambio en la planificación, en una transacción; además, historial de líneas base, seguimiento de riesgos y lecciones en curso. `EntregablesControl` completa los entregables de la fase. Se llega desde el detalle del proyecto con `control.partes.enlaces-proyecto`.
 - **Spec 005 (CMI básico)** (rama `feature/spec-005-cmi-basico`, en revisión): cuadro de mando general (`/cuadro-de-mando`, por rol) y de cada proyecto (`/proyectos/{proyecto}/cuadro-de-mando`), solo lectura. `CuadroDeMando` reúne las fichas, `EvaluadorSalud` aplica los umbrales de `indicadores_kpi` y `LectorDesempeno` toma el CPI y el SPI de `ServicioIndicadores` si la 008 ya lo registró y, si no, de la última medición guardada. Gráficas con Chart.js en `resources/js/cmi/`, que leen los datos de las tablas de la página.
 - **Spec 010 (CMI completo)** (rama `feature/spec-010-cmi-completo`, en revisión): amplía los cuadros de la 005. `PerspectivasProyecto` evalúa los 14 indicadores por perspectiva con su meta, semáforo y tendencia (mediciones guardadas); `ResumenCmi` añade el ranking de salud y el presupuesto total frente al ejecutado; `SatisfaccionService` registra la satisfacción del sponsor. El Superadmin configura metas y umbrales (`/cuadro-de-mando/indicadores`) y los cuatro catálogos (`/cuadro-de-mando/catalogos`). Exportación en `app/Services/Cmi/Exportacion/`: un `Informe` común que escriben Dompdf (PDF) y OpenSpout (Excel).
+- **Spec 011 (observabilidad)** (rama `feature/spec-011-observabilidad`, en curso):
+  - Métricas Prometheus en `/metrics` con *bearer token*: `RegistroMetricas` sobre APCu y *middleware* global `MedirPeticiones`.
+  - En cada PR: entorno temporal (`docker/efimero/`) con la imagen de producción (`docker/produccion/`), prueba de carga k6, métricas (`observabilidad:metricas-pr`) y captura del panel en el comentario; reglas de alerta probadas con `promtool`.
+  - En cada merge a `main`: GHCR, Render Free con prueba de humo, y panel y alertas en Grafana Cloud (`docker/grafana/sincronizar-cloud.sh`).
+  - Datos de demostración desplegados con `despliegue:demostracion`.
+  - Guía: `docs/despliegue.md`.
 - **Siguiente:** Ola 2 (specs 004-012) en paralelo sobre los contratos de la 003 (ADR 0001). Actualiza esta sección cuando cambie el estado.
 
 ## Comandos habituales
@@ -31,7 +37,11 @@ docker compose exec app npm run build                  # recompila CSS y JS tras
 docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
 docker compose exec app vendor/bin/pint                # corrige el formato
 docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
+docker compose --profile monitoreo up -d               # Prometheus (:9090) y Grafana (:3000) con el panel y las alertas
+docker run --rm --entrypoint promtool -v "$PWD/docker/prometheus:/reglas:ro" prom/prometheus:v3.16.0 test rules /reglas/alertas.test.yml
 ```
+
+El entorno temporal del PR se reproduce en local con `specs/011-observabilidad/quickstart.md` §3. La prueba de carga (`docker/k6/carga.js`) nunca se lanza contra producción.
 
 ## Configuración compartida de Claude Code
 

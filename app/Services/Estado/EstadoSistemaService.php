@@ -16,6 +16,7 @@ final class EstadoSistemaService
         return new EstadoSistema(
             aplicacion: (string) config('app.name'),
             version: (string) config('app.version'),
+            commit: is_string(config('app.commit')) ? config('app.commit') : null,
             entorno: (string) config('app.env'),
             comprobadoEn: CarbonImmutable::now('UTC'),
             dependencias: [$this->verificadorBaseDatos->verificar()],
