@@ -116,3 +116,69 @@ Decisiones de la spec 006. Modo autónomo autorizado por Valentina: en cada duda
 
 ### D-23. Validación y textos
 - **Decisión:** Form Requests en `app/Http/Requests/Planificacion/` con `attributes()` en español; mensajes estándar de `lang/es/` (de la 002, sin cambiarlos); los propios en `messages()` o en el servicio. Las reglas que dependen de otros datos del proyecto (código único, padre válido, dependencias, miembro del proyecto, interesados del proyecto, un solo Aprobador) las comprueba el servicio y se devuelven como errores del campo.
+
+## Verificación automatizada del quickstart (T090, 08/12/2026)
+
+Los escenarios del [quickstart](quickstart.md) se ejecutaron con **Playwright 1.65.2** (Chromium de la imagen `mcr.microsoft.com/playwright:v1.65.2-noble`, con la red del host contra `http://localhost:8081`, sin añadir dependencias al proyecto) sobre la app local con los datos de demostración. **No los recorrió una persona.** Todo lo que guarda datos se hizo en **PRY-906**, un proyecto de prueba en Planificación (gerente Carlos Ruiz) con el acta aprobada y dos interesados, creado con las factories de la 003. PRY-002 y PRY-003 solo se abrieron con GET (más el POST a mano del Superadmin, que dio 403); al final se comprobó en la base de datos que no cambiaron (PRY-002: 3 riesgos, 3 líneas base, ninguna entrada `planificacion.*`; PRY-003: 4 riesgos, 3 líneas base, ninguna entrada `planificacion.*`).
+
+Resultado: **56 comprobaciones, todas correctas.**
+
+| # | Escenario | Resultado |
+|---|---|---|
+| 1 | Detalle de PRY-906: sección "Accesos del proyecto" con la tarjeta "Planificación" que lleva al resumen; el resumen dice "0 de 9 entregables…" con el motivo de cada uno | ✅ 5/5 |
+| 2 | Enfoque vacío: errores en línea y foco en el resumen de errores; "Predictivo" con justificación: aviso y entregable "Completo" | ✅ 4/4 |
+| 3 | Equipo: dedicación 120 da error; después 2 miembros; "$ 25,50" y 01/03/2027 tal como se escribieron | ✅ 3/3 |
+| 4 | Alcance: el enfoque predictivo no ofrece "Épica"; "1 Portal de becas" y "1.1 Formularios" en listas anidadas con su nivel; colgar un elemento del paquete (valor forzado en el formulario) da error; entregable "Completo" | ✅ 4/4 |
+| 5 | Cronograma: sin hito sigue pendiente; con el hito, el Gantt resume "3 actividades, 1 hito, del 01/03/2027 al 09/04/2027", dos barras y el rombo ◆, predecesoras en texto; mover "Desarrollo" antes del fin de "Análisis" da el error de dependencia; entregable "Completo" | ✅ 6/6 |
+| 6 | Presupuesto: BAC $ 31.000,00, reserva $ 3.000,00, total $ 34.000,00, $ 4.000,00 por encima del acta y aviso "faltan $ 1.000,00 por repartir" (la partida de software se registró a propósito con 6.000,00) | ✅ 3/3 |
+| 7 | RACI: dos Aprobadores dan error y **el formulario conserva lo elegido**; con A y R la fila queda "Completa" y el entregable también | ✅ 3/3 |
+| 8 | Riesgo P4 × I5: "R-01", severidad 20, "Alta"; entregable "Completo" | ✅ 2/2 |
+| 9 | Comunicación a los dos interesados: audiencia por nombre, entregable "Completo"; en Inicio, Rosa Vega ya no se puede eliminar ("forma parte de la audiencia de 1 comunicación del plan") | ✅ 3/3 |
+| 10 | Un criterio de calidad y uno de aceptación: entregable "Completo" | ✅ 1/1 |
+| 11 | Aprobación: "5 de 6 comprobaciones correctas" con el motivo del BAC y sin botón de confirmar; tras corregir la partida a 5.000,00, la confirmación pone el foco en "Cancelar"; al confirmar, el resumen dice "Líneas base aprobadas" y "9 de 9"; el historial de la 008 muestra las tres líneas base | ✅ 4/4 |
+| 12 | Tras aprobar: el Gantt no ofrece "Editar", avisa de que solo cambia con una solicitud de cambio aprobada y enlaza con las solicitudes de cambio | ✅ 3/3 |
+| 13 | Detalle de PRY-906: "Pasar a Ejecución" disponible y la tarjeta "Líneas base aprobadas el …" | ✅ 1/1 |
+| 14 | Bitácora (Superadmin) filtrada por acción: "Aprobación de la planificación", "Alta de un riesgo" y "Roles RACI…" de Carlos Ruiz | ✅ 3/3 |
+| 15 | Ana Torres (otro gerente) en 4 pantallas de PRY-906: 404 | ✅ 4/4 |
+| 16 | Superadmin en 4 pantallas de PRY-002: sin enlaces "Editar"; un POST a mano da 403 con el mensaje de solo lectura | ✅ 5/5 |
+| 17 | PRY-003 (Ejecución): alcance en "Solo lectura"; riesgos con "Registrar un riesgo" | ✅ 2/2 |
+
+**Problema encontrado y corregido durante la verificación:** en la primera ejecución, al volver al formulario de la RACI tras el error de "dos Aprobadores", los roles elegidos se perdían: los controles con corchetes (`roles[…]`) no recuperan `old()` solos. La vista ahora pasa `old('roles.{id}')` (como ya hacían las dependencias del cronograma) y `RaciHttpTest` lo comprueba.
+
+**Tiempo de SC-001: es de la ejecución automatizada, no de una persona.** Escenarios 2 a 11 (planificación mínima completa y aprobada, con dos errores provocados): **23,5 s** (límite: 30 min). Solo demuestra que el flujo se completa sin pasos de más; no mide cuánto tarda una persona en pensar y escribir.
+
+Los formularios con errores se enviaron con la validación del navegador desactivada (`novalidate`), para llegar a la validación del servidor.
+
+## Verificación automática de accesibilidad (T091, 08/12/2026)
+
+Toda la T091 se hizo de forma automatizada con Playwright 1.65.2 y **axe-core 4.14.1**. No se usó un lector de pantalla real: la estructura que anuncia (títulos, listas anidadas, cabeceras de tabla, nombres accesibles y relaciones de los errores) la comprueban axe y los tests HTTP.
+
+**Cómo se hizo:** reglas WCAG 2.0, 2.1 y 2.2 A y AA (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`); 8 combinaciones por pantalla (modo claro y oscuro emulando `prefers-color-scheme`, 1440 y 768 px, con y sin `prefers-reduced-motion: reduce`), sin recargar la página entre combinaciones para conservar los errores de validación; zoom al 200 % con una ventana de la mitad de píxeles CSS (720 y 384) comparando `scrollWidth` con `clientWidth`. Proyectos de prueba: PRY-907 (vacío), PRY-908 (planificación completa sin aprobar) y PRY-906 (aprobado).
+
+**Resultado: 33 pantallas, 264 análisis, 0 violaciones.**
+
+| Pantallas | Violaciones (8 combinaciones) |
+|---|---|
+| Estados vacíos (PRY-907): resumen, equipo, alcance sin enfoque, cronograma, presupuesto, RACI sin elementos ni equipo, riesgos, comunicaciones sin interesados, criterios sin enfoque | 0 |
+| Formularios (PRY-907/908): enfoque (y con errores), alta de miembro, elemento, actividad, partida, riesgo, comunicación y criterio **con errores** (3 a 15 campos con `aria-invalid`), RACI con dos Aprobadores, edición de una actividad con el diálogo de eliminar | 0 |
+| Aprobación con la confirmación (PRY-908) | 0 |
+| Pantallas en lectura (PRY-906, aprobado): resumen, enfoque, equipo, árbol del alcance, Gantt, presupuesto, matriz RACI, riesgos, comunicaciones, criterios | 0 |
+| Detalle del proyecto con "Accesos del proyecto" (PRY-908) | 0 |
+
+**"A revisar" de axe (1416 nodos):** como en la 004, son casos en los que axe no puede calcular el contraste: fondos degradados de las cabeceras de tabla y de los botones del sistema de diseño (su PR comprobó AA en todo el recorrido del degradado) y la flecha decorativa del resumen de errores. Ninguno es de un color de la 006: las vistas solo usan tokens (`composer estilos` correcto).
+
+**Zoom al 200 %:** sin scroll horizontal en ninguna pantalla de la 006 (las tablas anchas, como el Gantt y la RACI, se desplazan dentro de su región enfocable). Solo el **detalle del proyecto** se desborda a 768 px al 200 % (588 px en 384): es el problema ya conocido de la insignia de `_fase-actual.blade.php` (spec 003) que documentó la 004; la tarjeta "Planificación" no se desborda. No es de la 006 y no se toca.
+
+### Recorrido con el teclado (T091)
+
+Playwright pulsando Tab y Mayús+Tab, con la sesión de Carlos Ruiz, a 1440 y 768 px y en modo claro y oscuro: 16 recorridos.
+
+| Pantalla | Paradas de Tab | "Saltar al contenido" primero | Mayús+Tab recorre el mismo camino al revés (sin trampas) | Foco visible (contorno de 3 px del token `foco`) | Sin `tabindex` positivo |
+|---|---|---|---|---|---|
+| Gantt (PRY-906) | 27 | sí | sí | sí | sí |
+| Matriz RACI (PRY-908) | 26 | sí | sí | sí | sí |
+| Árbol del alcance (PRY-908) | 28 | sí | sí | sí | sí |
+| Formulario de actividad (PRY-908) | 41 | sí | sí | sí, ver nota | sí |
+
+- **Campos de fecha:** en esta versión de Chromium, un `input[type=date]` recibe cuatro Tab: día, mes, año (con el contorno del token `foco`) y el botón nativo del calendario, que está dentro del shadow DOM del navegador. En esa cuarta parada el campo no está en `:focus-visible` y su estilo calculado no tiene contorno, pero la captura muestra el anillo nativo del navegador alrededor del icono. Es el componente `x-formulario.fecha` del sistema de diseño (el mismo que usa la 004), no algo de la 006.
+- Las tablas (`x-ui.tabla`) son una parada propia (región desplazable con `tabindex="0"`), así se pueden desplazar con el teclado en tableta.

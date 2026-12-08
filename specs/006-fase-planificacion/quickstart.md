@@ -39,7 +39,7 @@ Resultado esperado: todos los tests en verde y cobertura ≥ 80 % en `app/Servic
 | 11 | Aprobación con el valor planificado ≠ BAC; después igualado | Primero la comprobación falla con el motivo; después se confirma y el resumen dice "Líneas base aprobadas"; en Seguimiento y control → Líneas base, las tres en versión 1 |
 | 12 | Tras aprobar: abrir la edición de una actividad | Redirección al Gantt con el aviso y el enlace a las solicitudes de cambio |
 | 13 | Detalle del proyecto | Los 9 entregables completos y "Pasar a Ejecución" disponible |
-| 14 | Bitácora (Superadmin), filtrando por el gerente y la fecha de hoy | Entradas `planificacion.*` con anterior y nuevo y los entregables |
+| 14 | Bitácora (Superadmin), filtrando por acción (por ejemplo `planificacion.lineas_base.aprobadas`) | Entradas `planificacion.*` del gerente con anterior y nuevo, y las de los entregables |
 | 15 | Como otro gerente, abrir las URL de la planificación del proyecto | 404 y `acceso.denegado` |
 | 16 | Como Superadmin, abrir la planificación de PRY-002; enviar un POST a mano | Se ve sin acciones; 403 con el mensaje de solo lectura |
 | 17 | PRY-003 (Ejecución): alcance y riesgos | Alcance en lectura con el motivo; riesgos editables |
