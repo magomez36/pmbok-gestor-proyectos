@@ -2,13 +2,13 @@
 
 namespace App\Services\Cmi\Exportacion;
 
+use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\NumericCell;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
-use RuntimeException;
 
 /** Escribe un informe en Excel, con una hoja por tabla (spec 010, FR-009; research D-06). */
 class EscritorExcel
@@ -17,17 +17,15 @@ class EscritorExcel
 
     public function escribir(Informe $informe): string
     {
-        $ruta = tempnam(sys_get_temp_dir(), 'cmi');
-        if ($ruta === false) {
-            throw new RuntimeException('No se pudo crear el archivo temporal de la exportación.');
-        }
+        // Si no se puede crear el archivo temporal, la ruta queda vacía y OpenSpout lanza su excepción al abrirlo.
+        $ruta = (string) tempnam(sys_get_temp_dir(), 'cmi');
 
         try {
             $this->guardar($informe, $ruta);
 
             return (string) file_get_contents($ruta);
         } finally {
-            unlink($ruta);
+            File::delete($ruta);
         }
     }
 
