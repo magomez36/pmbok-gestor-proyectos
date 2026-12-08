@@ -90,3 +90,8 @@ description: "Tareas de la spec 007: fase de Ejecución"
 ## Dependencias
 
 Fase 1 → Fase 2 → historias. US1 → US2 (el avance depende de las tareas) y US3 (las horas son de tareas). US4 y US5 son independientes tras la fase 2. US6 al final.
+
+## Phase 10: Convergence
+
+- [X] T043 Alinear FR-016 de spec.md con research D-22 (un incidente abierto puede resolverse sin pasar por "En proceso"; tests de `IncidentesServiceTest`) per FR-016 (contradicts)
+- [X] T044 Precisar en SC-002 de spec.md que el costo real es el del proyecto (horas más otros costos, el AC que usa la 008; `TrabajoHttpTest` e `IntegracionEjecucionTest`) per SC-002 (partial)

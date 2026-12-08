@@ -21,6 +21,8 @@ Modo autónomo autorizado por Valentina: en cada pregunta se adoptó la opción 
 - Q: ¿Cuándo se completa cada entregable de la Ejecución? → A: Tareas: al menos una y todas con responsable. Horas y costos: al menos un registro de horas (las horas llevan su costo; los otros costos son opcionales). Incidentes (opcional): al menos uno. Entregables al cliente: al menos uno y todos presentados o aceptados, ninguno en trabajo ni rechazado (FR-003).
 - Q: ¿Qué estado tiene un entregable que el cliente rechaza? → A: "Rechazado", que la interfaz explica como "vuelve a trabajo": se puede corregir y presentar de nuevo, y el historial de presentaciones conserva cada decisión con su motivo. La aceptación es definitiva (FR-019).
 - Q: ¿Se pueden eliminar los incidentes y quién es su responsable? → A: No se eliminan (son un registro: se cierran); el responsable es obligatorio, porque la spec pide "prioridad, responsable y resolución" (FR-015, FR-016).
+- Q (`/speckit-converge`): ¿Un incidente abierto puede resolverse sin pasar por "En proceso"? → A: Sí; un incidente sencillo se resuelve al momento. Ningún otro salto está permitido (FR-016, research D-22).
+- Q (`/speckit-converge`): ¿El costo real de SC-002 es el de cada actividad o el del proyecto? → A: El del proyecto (AC = horas más otros costos), que es el que usa el valor ganado de la 008; las horas se registran por tarea, pero no se reparte un costo real por actividad (SC-002).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -187,7 +189,7 @@ Un gerente solo ve y gestiona la ejecución de sus proyectos; para él, la de un
 **Incidentes**
 
 - **FR-015**: El gerente MUST poder registrar y editar incidentes: título (obligatorio, máximo 150), descripción (obligatoria, máximo 2000), prioridad, responsable (obligatorio, miembro del equipo del proyecto), tarea (opcional, del proyecto) y si lo reportó el cliente. El sistema MUST asignar el código (INC-01, INC-02…, el siguiente al mayor del proyecto) y la fecha del reporte.
-- **FR-016**: Los estados MUST seguir Abierto → En proceso → Resuelto → Cerrado; resolver MUST exigir la resolución (máximo 2000) y guardar la fecha de resolución; reabrir un incidente resuelto o cerrado MUST devolverlo a Abierto sin fecha de resolución. Los incidentes no se eliminan.
+- **FR-016**: Los estados MUST seguir Abierto → En proceso → Resuelto → Cerrado, y un incidente abierto MUST poder resolverse directamente, sin pasar por En proceso (research D-22); ningún otro salto MUST permitirse; resolver MUST exigir la resolución (máximo 2000) y guardar la fecha de resolución; reabrir un incidente resuelto o cerrado MUST devolverlo a Abierto sin fecha de resolución. Los incidentes no se eliminan.
 - **FR-017**: El registro MUST listar primero los incidentes no cerrados por prioridad (de Crítica a Baja) y después los cerrados, con su prioridad y su estado en texto, y el número de abiertos y de reportados por el cliente.
 
 **Entregables al cliente**
@@ -222,7 +224,7 @@ Todas están definidas por la spec 003 (contratos del dominio) y esta spec no la
 ### Resultados medibles
 
 - **SC-001**: Un gerente crea las tareas del cronograma, asigna responsables y registra las horas de una semana de un equipo de cuatro personas en menos de 15 minutos.
-- **SC-002**: En el 100 % de los casos, el avance de cada actividad es la media de sus tareas y su costo real es la suma de sus horas y costos (comprobado con casos numéricos conocidos).
+- **SC-002**: En el 100 % de los casos, el avance de cada actividad es la media de sus tareas y el costo real del proyecto (el AC que usa la spec 008) es la suma del costo de sus horas y de sus otros costos (comprobado con casos numéricos conocidos).
 - **SC-003**: El 100 % de los registros de horas conservan su costo aunque cambie la tarifa del miembro.
 - **SC-004**: El valor ganado y el costo real de la spec 008 reflejan lo registrado por esta spec (comprobado con un test de integración).
 - **SC-005**: El 100 % de las combinaciones de rol, asignación y acción están cubiertas por tests con el caso permitido y el denegado.
