@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\Indicadores\ServicioIndicadores;
 use App\Models\DefinicionEntregable;
 use App\Models\Proyecto;
 use App\Models\User;
@@ -52,6 +53,7 @@ it('muestra los días en la fase y los entregables completos y pendientes de la 
 });
 
 it('enseña el ciclo de vida, la fecha de corte sin cambiar de día y el enlace al detalle', function () {
+    unset($this->app[ServicioIndicadores::class]); // la fecha de la medición guardada; con el servicio, el corte es hoy
     $proyecto = ($this->proyecto)('PRY-003');
     $corte = $proyecto->mediciones()->where('indicador', 'cpi')->orderByDesc('fecha_corte')->firstOrFail()->fecha_corte;
     $html = $this->actingAs($proyecto->gerente)->get(route('cmi.proyecto', $proyecto))->getContent();
