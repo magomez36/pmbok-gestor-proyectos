@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-07
 
-**Estado**: Implementada, en revisión; falta la verificación en producción (T053, T054 y T061)
+**Estado**: Implementada y verificada en producción, en revisión
 
 **Entrada**: descripción de `plan.md` §4 (spec 011): "Como equipo necesitamos ver el comportamiento en ejecución de la aplicación en cada Pull Request y en producción. En cada PR se despliega un entorno temporal, se ejecuta una prueba de carga corta y se recogen métricas de latencia (p95), tasa de errores, peticiones por segundo y consumo de memoria. El comentario automático del PR se amplía con esas métricas y con un enlace o captura del panel de monitoreo. En producción, el panel de monitoreo está siempre disponible y se generan alertas cuando la tasa de errores o la latencia superan los umbrales definidos."
 

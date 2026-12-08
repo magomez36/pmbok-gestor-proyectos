@@ -219,7 +219,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - `/metrics` sin token → 401.
   - Tiempo desde el *push* hasta la versión en producción < 15 min (SC-003).
   - Anotar aquí los valores.
-- [ ] T054 [US3] Verificar la demostración desplegada (historia 5 en producción, SC-006), según quickstart.md §7:
+- [X] T054 [US3] Verificar la demostración desplegada (historia 5 en producción, SC-006), según quickstart.md §7:
   - Los 4 usuarios entran con `DEMO_CONTRASENA`, que Manuel teclea en el navegador, nunca en el chat.
   - La contraseña pública falla.
   - La reparación de un gerente desactivado funciona tras reiniciar el servicio.
@@ -244,7 +244,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T058 [US4] Añadir a .github/workflows/ci.yml el paso 6b "Reglas de alerta (promtool)" (`id: reglas`). Llevar `--paso-reglas` a `calidad:resumen-pr` (fila "Reglas de alerta (promtool)" en app/Services/Calidad/ResumenPr.php, con su test en tests/Unit/Calidad/ResumenPrTest.php escrito antes) y añadir `Reglas` a "Resultado final"
 - [X] T059 [US4] Crear docker/grafana/sincronizar-cloud.sh (pasos 1-5 de contracts/panel-y-alertas.md → "Sincronización con Grafana Cloud"; nunca imprime el token) y el job `grafana-cloud` en .github/workflows/ci.yml (contracts/pipeline.md)
 - [X] T060 [US4] **(Manuel)** En Grafana Cloud: crear la cuenta de servicio y su token, configurar el punto de contacto de correo y crear el *scrape job* Metrics Endpoint `pmbok-render` (pasos 7 a 9 del punto de control 1)
-- [ ] T061 [US4] Verificar Grafana Cloud según quickstart.md §6:
+- [X] T061 [US4] Verificar Grafana Cloud según quickstart.md §6:
   - El job `grafana-cloud` en verde y su repetición sin cambios (idempotencia).
   - Panel "PMBOK · Aplicación" con datos recientes.
   - Reglas visibles, con el estado de "sin datos" que no notifica (research D-18).
@@ -274,7 +274,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T064 [P] Crear docs/despliegue.md (FR-035): arquitectura de despliegue (diagrama Mermaid), variables y secretos sin valores (research D-26), pasos manuales de Render, Atlas, Grafana Cloud y GitHub, cómo consultar el panel y las alertas, prueba de disparo de una alerta, qué hacer si falla un despliegue y límites del plan gratuito (750 h, 512 MB, Atlas, 10 000 series, correo en el log)
 - [X] T065 [P] Actualizar README.md (FR-036): dirección pública, usuarios de demostración del entorno desplegado (correos y roles, con la contraseña entregada por Manuel), `docker compose --profile monitoreo up -d` y el enlace a docs/despliegue.md. Actualizar también .env.example con `METRICAS_TOKEN`, `METRICAS_ALMACEN`, `APP_MEMORIA_LIMITE_MB`, `APP_COMMIT`, `DB_URI`, `DEMO_HABILITADA` y `DEMO_CONTRASENA`, sin valores secretos
 - [X] T066 [P] Actualizar AGENTS.md (fila de la 011 con las carpetas de research D-30) y CLAUDE.md (estado del proyecto y comandos de monitoreo)
-- [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
+- [X] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
 - [X] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [X] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
 - [X] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
@@ -286,7 +286,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 
 - [X] T072 Corregir lo que encontró la revisión (research.md D-33 → "Revisión con `revisor-spec`"): reparto de gerentes y escalonado del primer inicio de sesión en docker/k6/carga.js; motivo del fallo del monitoreo en el comentario (`--motivo-monitoreo` en app/Console/Commands/Calidad/ResumenPrCommand.php, app/Services/Calidad/ResumenPr.php y el paso 8i de .github/workflows/ci.yml, con tests en tests/Unit/Calidad/ResumenPrTest.php y tests/Feature/Calidad/ResumenPrCommandTest.php); registro resuelto dentro del `try` en app/Http/Middleware/Observabilidad/MedirPeticiones.php (test en tests/Feature/Observabilidad/MedirPeticionesTest.php); `trustProxies` limitado a `X-Forwarded-For` y `X-Forwarded-Proto` en bootstrap/app.php (tests en tests/Feature/Despliegue/ConfiguracionProduccionTest.php); límite real de la prueba de humo, `overwrite` del artefacto, `--max-time` en docker/grafana/sincronizar-cloud.sh y etiqueta OCI `version`; spec.md, contratos, quickstart.md, README.md y docs/despliegue.md alineados con el código
 - [X] T073 Tras T053, escribir la dirección pública de Render en README.md → "Entorno desplegado y monitoreo" (no es un secreto; FR-036, escenario 5.5) y en la fila R-7.7 de docs/trazabilidad.md
-- [ ] T074 **(Manuel)** Tras T069, quitar `feature/spec-011-observabilidad` de las *Deployment branches* del entorno `produccion` para que solo `main` pueda desplegar (docs/despliegue.md §5, paso 4)
+- [X] T074 **(Manuel)** Tras T069, quitar `feature/spec-011-observabilidad` de las *Deployment branches* del entorno `produccion` para que solo `main` pueda desplegar (docs/despliegue.md §5, paso 4)
 - [X] T075 Repetir el entorno temporal en local (quickstart.md §3) con el código ya fusionado con `main` y el k6 corregido: 0 % de errores en el inicio de sesión y métricas dentro de umbral
 
 ## Dependencias y orden de ejecución

@@ -411,8 +411,12 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
   - **Grafana Cloud tras ajustar el permiso (T061, 2026-12-08):**
     - Manuel ajustó el permiso de la cuenta de servicio `pmbok-despliegue`.
     - `grafana-cloud` relanzado dos veces (run 47989535063): las dos dan "Panel subido" y "Reglas de alerta sincronizadas", sin errores. La API reemplaza el grupo `pmbok-produccion` por nombre (idempotente).
-    - Falta que Manuel compruebe en la interfaz el panel con datos de producción y la alerta de prueba por correo.
+    - Manuel lo comprobó en la interfaz (ver "Verificaciones manuales de Manuel").
   - **Disparador temporal retirado (T069, 2026-12-08):** `push` solo en `main`, y el job `imagen` solo en push a `main`, siempre con `:sha` y `:latest`. Manuel quita la rama de las *Deployment branches* del entorno `produccion` (T074).
+  - **Verificaciones manuales de Manuel (2026-12-08):**
+    - T054: desactivó a `gerente3@pmbok.local`, reinició el servicio en Render y después entró como gerente3 con `DEMO_CONTRASENA`, así que la reparación al arrancar funciona. El PMO ve los 5 proyectos (SC-006).
+    - T061: el panel "PMBOK · Aplicación" de Grafana Cloud muestra datos de producción y en "PMBOK / Alertas" hay solo 2 reglas. La alerta de prueba (copia de `PmbokTasaErroresAlta` con umbral 0) llegó por correo, y la copia está borrada.
+    - T074: el entorno `produccion` solo admite `main`.
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.
