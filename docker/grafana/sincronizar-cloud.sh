@@ -24,7 +24,7 @@ trap 'rm -f "$respuesta"' EXIT
 llamar() {
     local metodo="$1" ruta="$2"
     shift 2
-    curl -sS -o "$respuesta" -w '%{http_code}' -X "$metodo" \
+    curl -sS --max-time 60 -o "$respuesta" -w '%{http_code}' -X "$metodo" \
         -H "Authorization: Bearer ${GRAFANA_CLOUD_TOKEN}" \
         -H "Accept: application/json" \
         "$@" "${url}${ruta}"

@@ -262,9 +262,11 @@ jobs:
       - name: Subir el artefacto del monitoreo
         id: artefacto
         if: ${{ !cancelled() && env.ES_PR == 'true' && hashFiles('build/monitoreo/*') != '' }}
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: monitoreo-pr-${{ github.event.pull_request.number }}
+          overwrite: true
           path: |
             build/monitoreo/metricas.json
             build/monitoreo/k6-resumen.json
@@ -291,6 +293,16 @@ jobs:
             echo "$nombre: ${resultado:-no ejecutado}"
             if [ "$resultado" != "success" ]; then fallo=1; fi
           done
+          # Primer paso que falló, para el comentario del PR (escenario 1.6). Si fallan solo las métricas y
+          # existe metricas.json, el motivo ya va en el JSON (umbral superado o sin datos).
+          motivo=""
+          if [ "$IMAGEN" != "success" ]; then motivo="no se pudo construir la imagen de producción"
+          elif [ "$PREPARAR" != "success" ]; then motivo="no se pudo preparar el entorno temporal"
+          elif [ "$LEVANTAR" != "success" ]; then motivo="el entorno temporal no arrancó a tiempo (los registros están en el artefacto)"
+          elif [ "$CARGA" != "success" ]; then motivo="la prueba de carga (k6) falló: no terminó a tiempo o menos del 95 % de sus comprobaciones fueron correctas"
+          elif [ "$METRICAS" != "success" ] && [ ! -f build/monitoreo/metricas.json ]; then motivo="no se pudieron obtener las métricas de Prometheus"
+          fi
+          echo "motivo=$motivo" >> "$GITHUB_OUTPUT"
           if [ "$fallo" = "1" ]; then
             echo "::error::El monitoreo del entorno temporal no se completó o alguna métrica superó su umbral."
             exit 1
@@ -304,6 +316,8 @@ jobs:
       # 9
       - name: Generar el resumen del PR
         if: ${{ always() && env.ES_PR == 'true' && steps.instalar.outcome == 'success' }}
+        env:
+          MOTIVO_MONITOREO: ${{ steps.monitoreo.outputs.motivo }}
         run: >
           php artisan calidad:resumen-pr
           --salida=build/resumen-pr.md
@@ -323,6 +337,7 @@ jobs:
           --monitoreo=build/monitoreo/metricas.json
           --enlace-captura=${{ steps.captura.outcome == 'success' && steps.artefacto.outputs.artifact-url || '' }}
           --enlace-ejecucion=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          --motivo-monitoreo="$MOTIVO_MONITOREO"
           --pr=${{ github.event.pull_request.number }}
           --proyecto-sonar=${{ env.SONAR_PROYECTO }}
 
@@ -395,6 +410,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Leer la versión
+        id: version
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
       - name: Construir y publicar la imagen de producción
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -408,6 +427,7 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
             org.opencontainers.image.title=Gestor de proyectos PMBOK
             org.opencontainers.image.description=Aplicación web para gestionar proyectos de software según el PMBOK 7
           cache-from: type=gha,scope=produccion
@@ -448,7 +468,11 @@ jobs:
       - name: Prueba de humo contra /estado.json
         run: |
           url="${PRODUCCION_URL%/}/estado.json"
-          for intento in $(seq 1 60); do
+          limite=$((SECONDS + 600))
+          intento=0
+          codigo=""; cuerpo=""
+          while [ "$SECONDS" -lt "$limite" ]; do
+            intento=$((intento + 1))
             respuesta=$(curl -s -m 15 -w '\n%{http_code}' "$url" || true)
             codigo=$(printf '%s' "$respuesta" | tail -n1)
             cuerpo=$(printf '%s' "$respuesta" | sed '$d')
