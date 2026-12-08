@@ -30,7 +30,7 @@ flowchart LR
 | Imagen de producción | `docker/produccion/` | FrankenPHP con PHP 8.4, sin Composer, Node, pcov ni git, usuario no root. La misma imagen se mide en el PR y se despliega. |
 | Entorno temporal del PR | `docker/efimero/compose.yaml` | App con 512 MB (como Render), MongoDB réplica, Prometheus, Grafana y renderer. Se crea y se destruye en cada ejecución. |
 | Prueba de carga | `docker/k6/carga.js` | 60 s con 10 usuarios virtuales: anónimos, PMO y gerente con sesión. **Se niega a ejecutarse contra producción.** |
-| Métricas | `GET /metrics` | Formato Prometheus: peticiones por ruta, método y clase; histograma de duración; memoria; versión. Protegido con *bearer token*. |
+| Métricas | `GET /metrics` | Formato Prometheus: peticiones por ruta, método y clase; histograma de duración por área; memoria; versión. Protegido con *bearer token*. |
 | Panel y alertas | `docker/grafana/paneles/`, `docker/prometheus/alertas.yml` | Como código: el mismo panel en local, en el PR y en Grafana Cloud. |
 
 ## 2. Qué pasa en cada PR

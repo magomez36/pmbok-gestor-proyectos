@@ -57,7 +57,7 @@ La aplicación mide cada petición que atiende: cuánto tarda, en qué ruta, con
 
 **Escenarios de aceptación**:
 
-1. **Dado** que la aplicación atendió peticiones a varias rutas, **cuando** el servicio de monitoreo lee las medidas, **entonces** obtiene, por ruta, el número de peticiones y la distribución de su duración, separadas por tipo de resultado, y la memoria que usa la aplicación.
+1. **Dado** que la aplicación atendió peticiones a varias rutas, **cuando** el servicio de monitoreo lee las medidas, **entonces** obtiene el número de peticiones por ruta y tipo de resultado, la distribución de su duración por área de la aplicación y la memoria que usa la aplicación.
 2. **Dado** una petición a una dirección que no existe (por ejemplo, un escaneo con miles de direcciones distintas), **cuando** se mide, **entonces** se agrupa bajo una única ruta "sin ruta" y no se crea una serie nueva por cada dirección.
 3. **Dado** la aplicación en producción, **cuando** alguien pide las medidas sin la credencial correcta, **entonces** no recibe ningún dato.
 4. **Dado** que la lectura de las medidas o su almacenamiento fallan, **cuando** una persona usa la aplicación, **entonces** la petición de la persona se atiende igual: un fallo del monitoreo nunca rompe la aplicación.
@@ -143,7 +143,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 - **Pasos anteriores fallidos**: si fallan la instalación o los tests, el monitoreo no se ejecuta y el comentario lo muestra como "no ejecutado". Un fallo de SonarQube no impide medir.
 - **Alojamiento dormido**: el alojamiento gratuito se apaga tras 15 minutos sin tráfico y tarda hasta un minuto en despertar. La prueba de humo tolera ese arranque dentro de su tiempo máximo.
 - **Despliegues seguidos**: si se integran dos PR casi a la vez, el segundo despliegue no empieza hasta que termina el primero, y la prueba de humo comprueba el commit propio.
-- **Cardinalidad**: las medidas usan solo etiquetas de valores acotados (nombre de ruta, método y clase de resultado), para no superar el límite de series del servicio en la nube.
+- **Cardinalidad**: las medidas usan solo etiquetas de valores acotados (nombre de ruta, método y clase de resultado en el contador; área en el histograma), para no superar el límite de series del servicio en la nube.
 - **Lectura de las medidas**: las lecturas del propio servicio de monitoreo y las comprobaciones de salud no se cuentan como tráfico de personas, para no falsear las métricas ni las alertas.
 - **Prueba de carga contra producción**: está prohibida. La prueba de carga solo se dirige al entorno temporal, porque la base de datos gratuita de producción limita las operaciones por segundo.
 - **Reinicio de la aplicación**: los contadores vuelven a cero. El servicio de monitoreo lo detecta como reinicio y las tasas siguen siendo correctas.
@@ -155,7 +155,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 
 **Medidas de la aplicación**
 
-- **FR-001**: La aplicación MUST medir cada petición HTTP que atiende: número de peticiones, con las etiquetas ruta (el nombre de la ruta, o "sin_ruta" si no coincide ninguna), método y clase de resultado (2xx, 3xx, 4xx, 5xx); y distribución de la duración, con las etiquetas ruta y método (sin la clase, para no multiplicar las series: research D-08).
+- **FR-001**: La aplicación MUST medir cada petición HTTP que atiende: número de peticiones, con las etiquetas ruta (el nombre de la ruta, o "sin_ruta" si no coincide ninguna), método y clase de resultado (2xx, 3xx, 4xx, 5xx); y distribución de la duración, con la etiqueta área (el primer segmento del nombre de la ruta), para que sus series no crezcan con cada pantalla nueva (research D-08).
 - **FR-002**: La aplicación MUST publicar la memoria que usa (memoria residente del proceso) y su límite configurado, si existe.
 - **FR-003**: La aplicación MUST publicar las medidas en el formato de texto estándar del servicio de monitoreo, en una dirección propia, sin sesión y sin pasar por las pantallas.
 - **FR-004**: Si hay una credencial de lectura configurada, la dirección de las medidas MUST exigirla y rechazar sin datos a quien no la presente. En producción, si no hay credencial configurada, la dirección MUST responder como si no existiera.
@@ -187,7 +187,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 
 **Monitoreo y alertas de producción**
 
-- **FR-024**: El panel de monitoreo MUST estar versionado en el repositorio y ser el mismo en local, en el PR y en producción. Tiene paneles de latencia p95 (global y por ruta), tasa de errores, peticiones por segundo y memoria frente a su límite.
+- **FR-024**: El panel de monitoreo MUST estar versionado en el repositorio y ser el mismo en local, en el PR y en producción. Tiene paneles de latencia p95 (global y por área), tasa de errores, peticiones por segundo y memoria frente a su límite.
 - **FR-025**: Las reglas de alerta MUST estar versionadas en el repositorio y cubrir: tasa de errores > 5 % y latencia p95 > 3 s, ambas calculadas sobre una ventana de 10 minutos, mantenidas durante 2 minutos antes de notificar y solo con al menos 50 peticiones en esos 10 minutos (research D-02). Las alertas MUST notificarse por correo al punto de contacto configurado en el servicio en la nube (la dirección no está en el repositorio).
 - **FR-026**: Las reglas de alerta MUST tener tests automáticos que comprueben que se disparan por encima del umbral y no por debajo, y que no se disparan sin tráfico.
 - **FR-027**: Al desplegar, el pipeline MUST aplicar el panel y las reglas de alerta al servicio de monitoreo en la nube de forma idempotente.
@@ -210,7 +210,7 @@ Una persona del equipo levanta en su máquina, con un comando documentado, el se
 
 ### Entidades clave
 
-- **Medida de petición**: número de peticiones y distribución de su duración por ruta, método y clase de resultado. No guarda datos personales ni direcciones concretas.
+- **Medida de petición**: número de peticiones por ruta, método y clase de resultado, y distribución de su duración por área. No guarda datos personales ni direcciones concretas.
 - **Medida de memoria**: memoria residente de la aplicación y su límite configurado.
 - **Métricas del PR**: latencia p95, tasa de errores, peticiones por segundo y memoria máxima de una prueba de carga, con sus umbrales y su resultado. Se guardan como artefacto de la ejecución y se muestran en el comentario.
 - **Regla de alerta**: condición sobre las medidas, umbral, tiempo sostenido, tráfico mínimo y severidad.

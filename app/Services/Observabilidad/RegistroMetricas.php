@@ -15,7 +15,9 @@ use Prometheus\Storage\InMemory;
  *
  * Es el único punto que conoce la librería de Prometheus: nombres, etiquetas y buckets se
  * definen aquí. En el servidor web usa APCu, compartido por todos los hilos de FrankenPHP; en la
- * consola y los tests, memoria (research D-07). Las etiquetas tienen valores acotados (D-08).
+ * consola y los tests, memoria (research D-07). Las etiquetas tienen valores acotados (D-08): el contador lleva la ruta,
+ * el método y la clase; el histograma solo el área (primer segmento del nombre de la ruta), para que sus series no
+ * crezcan con cada pantalla nueva de las specs 004-012 (D-08, actualizada con el fix de cardinalidad).
  */
 #[Singleton]
 final class RegistroMetricas
@@ -63,6 +65,18 @@ final class RegistroMetricas
         return new InMemory;
     }
 
+    /**
+     * Área de la aplicación a la que pertenece una ruta: el primer segmento de su nombre (`planificacion.equipo.index` →
+     * `planificacion`) o de su patrón (`_prueba/sin-nombre/{id}` → `_prueba`); `sin_ruta` si no coincide ninguna.
+     * Hay tantas áreas como archivos de rutas (unas 20), no tantas como rutas.
+     */
+    public static function area(string $ruta): string
+    {
+        $area = strtok($ruta, './');
+
+        return $area === false ? 'sin_ruta' : $area;
+    }
+
     public static function clase(int $estado): string
     {
         return intdiv($estado, 100).'xx';
@@ -84,8 +98,8 @@ final class RegistroMetricas
             ->inc([$ruta, $metodo, self::clase($estado)]);
 
         $this->registro
-            ->getOrRegisterHistogram(self::ESPACIO, 'http_duracion_segundos', 'Duración de las peticiones HTTP por ruta y método.', ['ruta', 'metodo'], self::BUCKETS)
-            ->observe($segundos, [$ruta, $metodo]);
+            ->getOrRegisterHistogram(self::ESPACIO, 'http_duracion_segundos', 'Duración de las peticiones HTTP por área de la aplicación.', ['area'], self::BUCKETS)
+            ->observe($segundos, [self::area($ruta)]);
     }
 
     /** Texto de exposición de Prometheus con la memoria y la versión del momento de la lectura. */

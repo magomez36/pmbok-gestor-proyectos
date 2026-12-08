@@ -71,13 +71,13 @@ tests:
     input_series:
       - series: 'pmbok_http_peticiones_total{ruta="proyectos.index",metodo="GET",clase="2xx"}'
         values: '0+10x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="2.5"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="2.5"}'
         values: '0x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="5"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="5"}'
         values: '0+10x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="10"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="10"}'
         values: '0+10x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="+Inf"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="+Inf"}'
         values: '0+10x20'
     alert_rule_test:
       - eval_time: 15m
@@ -98,11 +98,11 @@ tests:
     input_series:
       - series: 'pmbok_http_peticiones_total{ruta="proyectos.index",metodo="GET",clase="2xx"}'
         values: '0+10x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.1"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="0.1"}'
         values: '0x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.25"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="0.25"}'
         values: '0+10x20'
-      - series: 'pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="+Inf"}'
+      - series: 'pmbok_http_duracion_segundos_bucket{area="proyectos",le="+Inf"}'
         values: '0+10x20'
     alert_rule_test:
       - eval_time: 15m

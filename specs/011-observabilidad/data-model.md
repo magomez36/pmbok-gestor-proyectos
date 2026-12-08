@@ -7,7 +7,7 @@ Esta spec **no crea colecciones de MongoDB ni índices**, y no cambia los contra
 | Serie | Tipo | Etiquetas | Valores de las etiquetas | Origen |
 |---|---|---|---|---|
 | `pmbok_http_peticiones_total` | contador | `ruta`, `metodo`, `clase` | `ruta`: nombre de la ruta de Laravel, su patrón si no tiene nombre o `sin_ruta`; `metodo`: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` u `OTROS`; `clase`: `2xx`, `3xx`, `4xx`, `5xx` | *middleware* `MedirPeticiones` (D-10) |
-| `pmbok_http_duracion_segundos` | histograma (`_bucket`, `_sum`, `_count`) | `ruta`, `metodo` | Igual. *Buckets*: 0,025 · 0,05 · 0,1 · 0,25 · 0,5 · 1 · 2,5 · 5 · 10 s y `+Inf` | *middleware* `MedirPeticiones` |
+| `pmbok_http_duracion_segundos` | histograma (`_bucket`, `_sum`, `_count`) | `area` (primer segmento del nombre o del patrón de la ruta; `sin_ruta`) | Igual. *Buckets*: 0,025 · 0,05 · 0,1 · 0,25 · 0,5 · 1 · 2,5 · 5 · 10 s y `+Inf` | *middleware* `MedirPeticiones` |
 | `pmbok_memoria_residente_bytes` | gauge | — | `VmRSS` del proceso o, si no está, `memory_get_usage(true)` | se lee al servir `/metrics` (D-11) |
 | `pmbok_memoria_limite_bytes` | gauge | — | `APP_MEMORIA_LIMITE_MB` × 1 048 576; no se publica si es 0 | configuración |
 | `pmbok_info` | gauge (siempre 1) | `version`, `commit`, `entorno` | `config('app.version')`, `config('app.commit')` o `desconocido`, `app()->environment()` | configuración |
@@ -16,7 +16,7 @@ Esta spec **no crea colecciones de MongoDB ni índices**, y no cambia los contra
 
 - No se mide: `observabilidad.metricas` (`/metrics`) ni la salud `/up` (FR-005).
 - El método se normaliza: cualquier método fuera de la lista se guarda como `OTROS`, para que un cliente con métodos inventados no cree series nuevas.
-- Cardinalidad estimada (D-08): menos de 2 000 series con todas las rutas de las specs 004-012 (FR-007, SC-005). Un test comprueba que una petición a 100 direcciones inexistentes distintas deja una sola ruta, `sin_ruta`.
+- Cardinalidad estimada (D-08): menos de 2 000 series con todas las rutas de las specs 004-012 (FR-007, SC-005); el histograma crece por área, no por ruta. Un test lo comprueba con las rutas actuales más 250 simuladas en 25 áreas. Un test comprueba que una petición a 100 direcciones inexistentes distintas deja una sola ruta, `sin_ruta`.
 - Almacén: APCu (`APCng`) en los servidores y en memoria (`InMemory`) en la consola y los tests (D-07). Las series viven en la memoria del proceso: un reinicio las pone a cero, y Prometheus lo trata como un reinicio de contador.
 
 ## 2. Métricas del PR (`build/monitoreo/metricas.json`)
