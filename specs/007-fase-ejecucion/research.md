@@ -85,3 +85,34 @@ Decisiones de la spec 007. Modo autónomo autorizado por Valentina: en cada duda
 ### D-22. Transiciones de los incidentes
 - **Decisión:** Abierto → En proceso o Resuelto; En proceso → Resuelto; Resuelto → Cerrado o Abierto (reabrir); Cerrado → Abierto. Al reabrir se borran la fecha y el texto de la resolución (la bitácora los conserva con su valor anterior).
 - **Justificación:** FR-016; un incidente sencillo se puede resolver sin pasar por "En proceso".
+
+## Verificación automatizada (T039 y T040)
+
+Hecha por el agente el 08/12/2026 con Playwright 1.65 (Chromium) contra `http://localhost:8081`, con dos proyectos de prueba nuevos de `gerente1@pmbok.local`, creados con las factories y la planificación de la 006 aprobada: **PRY-970** (para el quickstart) y **PRY-971** (vacío, para los estados vacíos). Los proyectos de demostración solo se abrieron.
+
+### Quickstart (T039)
+
+Los 16 escenarios de [quickstart.md](quickstart.md): **61 comprobaciones, 0 fallos**. Los escenarios 2 a 10 se recorren en 0,4 minutos. Entre ellas:
+
+- El tablero crea una tarea por actividad que no es hito. «Desarrollo» queda sin responsable, porque su actividad no lo tiene, y el entregable de tareas sigue pendiente hasta asignarlo.
+- Mover a "En progreso" y a "Hecha" pone las fechas reales y el avance 100 %, y la actividad lo refleja.
+- 2,5 h de Ana (30,00 $/h) cuestan 75,00; con una licencia de 150,00 el AC es 225,00 (0,8 % del BAC).
+- INC-01 pasa por En proceso, Resuelto (exige la resolución) y Cerrado.
+- El entregable se rechaza con motivo, vuelve a trabajo y se acepta en la segunda presentación.
+- El resumen queda con 4 de 4 y el detalle ofrece "Pasar a Seguimiento y control".
+- El valor ganado de la 008 muestra AC 225,00 y EV 10.000,00.
+- La bitácora tiene las entradas con el valor anterior y el nuevo.
+- Otro gerente recibe 404 en las seis pantallas. El Superadmin las consulta sin acciones y su POST da 403. PRY-002, en Planificación, muestra el tablero en solo lectura con el motivo.
+
+**Hallazgo corregido (007):** con la fecha de mañana y 25 h, el formulario de horas solo marcaba el error de las horas, porque la fecha futura la comprobaba el servicio después. Ahora los Form Requests de horas, costos e hitos validan la fecha no futura junto a los demás campos, y el servicio la sigue comprobando. Tests nuevos en `GuardarTrabajoRequestTest` y `HitosHttpTest`.
+
+### Accesibilidad (T040)
+
+- **axe-core** (WCAG 2.0/2.1/2.2 A y AA) en **22 pantallas × 8 combinaciones** (modo claro y oscuro, 1440 y 768 px, con y sin movimiento reducido), 176 análisis:
+  - **0 violaciones**;
+  - **sin scroll horizontal** al 200 % (720 y 384 px);
+  - pantallas analizadas: los estados vacíos, el detalle del proyecto, el resumen, el tablero, avance e hitos, horas y costos, incidentes, entregables con historial, los cinco formularios con errores, la edición de una tarea con el diálogo de eliminar abierto, el formulario del hito y la edición del incidente.
+- **Teclado** (Tab y Mayús+Tab en los dos modos, a 1440 y 768 px):
+  - tablero Kanban: 27 paradas; formulario de incidente: 24; entregables: 23;
+  - en todas, el primer Tab es "Saltar al contenido", el foco se ve, el orden con Mayús+Tab es el inverso y no hay `tabindex` positivo.
+- **Campo de fecha del formulario de horas:** en la cuarta parada (el botón nativo del calendario, dentro del shadow DOM de Chromium) el campo no está en `:focus-visible`. La captura muestra el anillo nativo del navegador alrededor del icono. Es el componente `x-formulario.fecha` del sistema de diseño y es el mismo caso que ya anotó la 006 (su research, "Campos de fecha"); no es algo de la 007 y no se cambia, porque el diseño está congelado.

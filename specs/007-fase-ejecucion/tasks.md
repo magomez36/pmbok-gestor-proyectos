@@ -81,9 +81,9 @@ description: "Tareas de la spec 007: fase de Ejecución"
 ## Fase 9: Pulido
 
 - [X] T037 [P] Fila R-3.5 de docs/trazabilidad.md
-- [ ] T038 [P] Cobertura de app/Services/Ejecucion ≥ 80 %
-- [ ] T039 Verificación automatizada del quickstart con Playwright (proyecto de prueba nuevo); resultado en research.md
-- [ ] T040 Verificación de accesibilidad automatizada con axe-core y el teclado; resultado en research.md
+- [X] T038 [P] Cobertura de app/Services/Ejecucion ≥ 80 %
+- [X] T039 Verificación automatizada del quickstart con Playwright (proyecto de prueba nuevo); resultado en research.md
+- [X] T040 Verificación de accesibilidad automatizada con axe-core y el teclado; resultado en research.md
 - [ ] T041 `/speckit-converge` y subagente `revisor-spec`; corregir lo que encuentren
 - [ ] T042 `composer calidad` con código 0 y `calidad:verificar-marcas` sin marcas; PR con la plantilla
 
