@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-07
 
-**Estado**: Borrador. El plan se hace cuando la 005 esté en `main`, porque esta spec amplía sus pantallas
+**Estado**: Implementada, pendiente de la revisión de Davide y de Manuel
 
 **Entrada**: descripción de `plan.md` §4 (spec 010): "Los cuadros de mando deben organizarse en las cuatro perspectivas del cuadro de mando integral: financiera (índice de desempeño de costo, desviación del presupuesto, estimación a la conclusión frente al presupuesto), cliente e interesados (entregables aceptados, satisfacción del sponsor, incidentes del cliente), procesos internos (índice de desempeño del cronograma, hitos cumplidos, cambios aprobados y rechazados, riesgos altos abiertos) y aprendizaje y crecimiento (lecciones aprendidas, capacitación, rotación del equipo). Cada indicador tiene una meta y umbrales de semáforo configurables por el Superadmin y muestra su tendencia en el tiempo. El Superadmin también puede editar los catálogos de valores que usan los proyectos (tipos de riesgo, categorías de presupuesto, tipos de costo y categorías de lecciones aprendidas). El cuadro del portafolio incluye un ranking de salud de los proyectos y el presupuesto total frente al ejecutado. Ambos cuadros se pueden exportar a PDF y a Excel."
 
@@ -14,7 +14,7 @@
 
 ### Session 2026-12-07
 
-Propuestas del agente en modo autónomo: en cada pregunta se adoptó la opción recomendada. Davide las revisa antes del plan.
+Propuestas del agente en modo autónomo: en cada pregunta se adoptó la opción recomendada. Davide las revisa en el PR.
 
 - Q: ¿La salud de un proyecto cambia al haber 14 indicadores? → A: No. Sigue siendo el peor semáforo entre CPI y SPI, como en la 005. Los demás indicadores muestran su propio semáforo.
 - Q: ¿Cómo se ordena el ranking de salud? → A: De peor a mejor: rojo, amarillo, verde y sin datos. Con la misma salud, primero el que tenga el índice más bajo entre CPI y SPI. Solo entran los proyectos abiertos.
@@ -130,6 +130,6 @@ Todas son de los contratos de la spec 003: indicador, medición, catálogo y pro
 
 ## Supuestos
 
-- Amplía los cuadros de la 005, que debe estar en `main` antes del plan. El cálculo es de la 008; mientras no esté en `main`, los tests usan el doble de la 003.
+- Amplía los cuadros de la 005 y usa el cálculo de la 008; las dos están en `main`.
 - La configuración de entregables por fase ya existe (003) y no cambia.
 - Queda fuera crear indicadores nuevos o cambiar la fórmula de los que existen.
