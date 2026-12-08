@@ -25,3 +25,50 @@ Decisiones de la spec 009. Modo autónomo autorizado por Valentina: en cada duda
 ### D-05. Lecciones de cierre
 - **Decisión:** se registran con la pantalla de lecciones de la 008 (`control.lecciones.*`), que guarda la fase actual. Esta spec las lista por fase, enlaza con ese formulario y las consolida.
 - **Justificación:** evita código duplicado (SonarQube) y conserva una sola regla de validación de las lecciones.
+
+## Decisiones del plan (`/speckit-plan`)
+
+### D-06. Autorización y reglas de fase
+- **Decisión:** Gates `proyecto.ver` y `proyecto.gestionar` de la 002 en cada acción del proyecto: 404 y bitácora al gerente ajeno, 403 de solo lectura al Superadmin. `ReglasCierre` devuelve el impedimento de estado: proyecto cerrado, en pausa o fuera de la fase de Cierre. La biblioteca solo exige sesión (grupo `interno`).
+
+### D-07. Forma del informe
+- **Decisión:** `comparacion` conserva las claves del contrato de la 003 (`alcance.planificado/real/comentario`, `cronograma.fin_planificado/fin_real/comentario`, `costo.bac_centavos/ac_centavos/comentario`, `calidad.criterios_cumplidos/criterios_totales/comentario`) y añade dentro de cada dimensión los datos que necesita el informe: elementos planificados y terminados, diferencia en días, hitos, los indicadores del valor ganado (`pv`, `ev`, `cpi`, `spi`, `eac`, fecha de corte) y la evaluación de cada criterio de calidad. `fin_real` es `null` mientras haya actividades sin terminar.
+- **Justificación:** el contrato describe un documento embebido que guarda "lo que calcula la spec dueña"; añadir campos dentro no cambia el modelo ni lo que leen otras specs (ninguna lee `informes_cierre`, salvo los datos de demostración de la 003, que siguen siendo válidos).
+
+### D-08. Cierre con el motor de fases
+- **Decisión:** `CierreProyecto::cerrar()` ejecuta primero, en su propia transacción, la comprobación de las condiciones (`CondicionesCierre`) y la reapertura de lo que ya no se cumple. Si falta algo, la confirma y avisa sin cerrar. Si todo se cumple, llama a `MotorFases::avanzar($proyecto, Fase::Cierre, $aprobacion)`, que cierra el proyecto en su transacción, con su actualización condicional y su bitácora (`portafolio.proyecto.cerrado`).
+- **Justificación:** MongoDB no permite transacciones anidadas y el motor abre la suya. Además, el motor vuelve a comprobar los entregables obligatorios dentro de su transacción.
+
+### D-09. Reutilización sin modificar
+- **Decisión:** se reutilizan sin cambiarlos, igual que hizo la 007:
+  - de la 006: los Form Requests extienden `App\Http\Requests\Planificacion\SolicitudPlanificacion`, la bitácora de altas y ediciones usa `BitacoraPlanificacion` y el plural de los textos `EntregablesPlanificacion::plural`;
+  - de la 007: `App\Services\Ejecucion\Hoy` para "hoy";
+  - de la 003: las reglas, mensajes y atributos de `AvanzarFaseRequest` y `aprobacionDe()` para la aprobación del cierre.
+- **Justificación:** misma responsable (006, 007) o API pública estática (003). Evita código duplicado.
+
+### D-10. Bitácora
+- **Decisión:** códigos `cierre.aceptacion.registrada`, `cierre.informe.guardado`, `cierre.informe.aprobado`, `cierre.informe.reabierto` y `cierre.lecciones.consolidadas`. La reapertura y la completitud de los entregables las registra `EntregablesDeFase`; el cierre, `MotorFases`.
+
+### D-11. Aceptación formal sin colección nueva
+- **Decisión:** la aceptación formal se guarda como la referencia y el comentario del entregable de fase `cierre.aceptacion_entregables` (`ReferenciaEntregable('Aceptación formal', <id de la entrada de la bitácora>, 'Aceptada por Rosa Vega (Sponsor) el 15/03/2027')`), y sus datos completos en la entrada `cierre.aceptacion.registrada`.
+- **Justificación:** el contrato no tiene un modelo de aceptación y crear uno sería un cambio de contrato. La referencia apunta a la entrada inmutable de la bitácora.
+
+### D-12. Fechas
+- **Decisión:** las fechas que escribe la persona (aceptación, aprobación del cierre) se validan como no posteriores a hoy en la zona de presentación. La fecha de corte del valor ganado es "hoy" (`Hoy::dia()`). Los momentos (`aprobado_en` del informe) con `now()` y `x-ui.fecha`. **Los tests fijan la fecha y la hora** con `Carbon::setTestNow()`, también a las 22:00 de Ecuador.
+
+### D-13. Concurrencia
+- **Decisión:** la aprobación del informe es una actualización condicional (`aprobado_en = null`); si no cambia nada, se avisa. El informe se crea con el índice único `informes_cierre_unique`: si dos altas llegan a la vez, la segunda se trata como edición del existente. El cierre lo protege el motor de fases (actualización condicional sobre la fase).
+
+### D-14. Pantallas y navegación
+- **Decisión:** las rutas cuelgan de `/proyectos/{proyecto}/cierre…` (`routes/web/cierre.php`, grupo `interno`) y la biblioteca de `/lecciones-aprendidas`. Pantallas: resumen, aceptación formal, informe (consulta y formulario), lecciones, aprobación del cierre y biblioteca. Todas las del proyecto tienen la navegación de la fase y el indicador del ciclo de vida.
+- **Detalle del proyecto:** enlaza con el resumen y con la biblioteca mediante `cierre/partes/enlaces-proyecto.blade.php`, sin tocar `detalle.blade.php`.
+- **Menú:** la biblioteca no tiene entrada en el menú principal, porque el layout es de la 001/002. Se propone a Manuel en el PR.
+
+### D-15. Evitar los issues de SonarQube de la 006
+- **Decisión:** sin campos ni parámetros sin usar, métodos con como mucho 3 `return`, sin ternarios anidados y sin la palabra «todo» en comentarios.
+
+### D-16. Cardinalidad de métricas (spec 011)
+- **Decisión:** 13 rutas nuevas; el test de la 011 usa las rutas reales más un margen, sin tocarlo (se comprueba con `composer calidad`).
+
+### D-17. Sin datos de demostración nuevos ni dependencias
+- **Decisión:** PRY-005 ya está cerrado con su informe y sus lecciones consolidadas (datos de la 003): sirve para comprobar la consulta y la biblioteca. La verificación usa proyectos de prueba nuevos. Sin paquetes nuevos.
