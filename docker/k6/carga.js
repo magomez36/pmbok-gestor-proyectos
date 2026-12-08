@@ -12,10 +12,18 @@ const BASE_URL = (__ENV.BASE_URL || 'http://app:8000').replace(/\/+$/, '');
 const CONTRASENA = __ENV.DEMO_CONTRASENA || '';
 const HOSTS_PERMITIDOS = ['app', 'localhost', '127.0.0.1'];
 
-const USUARIOS = {
-    pmo: { correo: 'pmo@pmbok.local', nombre: 'Laura Méndez' },
-    gerente: { correo: 'gerente1@pmbok.local', nombre: 'Carlos Ruiz' },
-};
+const PMO = { correo: 'pmo@pmbok.local', nombre: 'Laura Méndez' };
+
+// Los usuarios virtuales del escenario "gerente" se reparten entre los tres gerentes: varios inicios de
+// sesión simultáneos con la misma cuenta provocan un WriteConflict de MongoDB en la spec 002 (research D-33).
+const GERENTES = [
+    { correo: 'gerente1@pmbok.local', nombre: 'Carlos Ruiz' },
+    { correo: 'gerente2@pmbok.local', nombre: 'Ana Torres' },
+    { correo: 'gerente3@pmbok.local', nombre: 'Diego Paredes' },
+];
+
+// Separación entre los primeros inicios de sesión de los usuarios virtuales con sesión (segundos).
+const ESCALON_INICIO_SESION = 1.5;
 
 const DURACION = '60s';
 
@@ -96,6 +104,10 @@ function comprobarPagina(respuesta, usuario, nombre) {
 
 function recorrido(usuario) {
     if (!sesionIniciada) {
+        // Escalona el primer inicio de sesión para que no coincidan con la misma cuenta (research D-33).
+        if (exec.vu.iterationInScenario === 0) {
+            sleep((exec.vu.idInTest % 4) * ESCALON_INICIO_SESION);
+        }
         iniciarSesion(usuario);
     }
 
@@ -115,9 +127,9 @@ function recorrido(usuario) {
 }
 
 export function pmo() {
-    recorrido(USUARIOS.pmo);
+    recorrido(PMO);
 }
 
 export function gerente() {
-    recorrido(USUARIOS.gerente);
+    recorrido(GERENTES[exec.vu.idInTest % GERENTES.length]);
 }
