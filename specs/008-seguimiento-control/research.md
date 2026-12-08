@@ -66,3 +66,4 @@ Formato: **Decisión**, **Justificación** y **Alternativas descartadas**. D-01 
 ### D-14. Cómo se llega a las pantallas
 - **Decisión:** las cuatro pantallas comparten una navegación (`control.partes.navegacion`). El detalle del proyecto es de la 003 y no se toca aquí.
 - **Consecuencia:** falta el enlace desde el detalle, igual que en la 004. Se propone a Manuel un PR propio que lo añada para todas las fases.
+- **Actualización (2026-12-07, `fix/spec-008-accesos-detalle`)**: la 003 añadió el punto de extensión `partes/enlaces-proyecto` (`docs/contratos.md` §8). Seguimiento y control aporta ahí un acceso a cada una de sus cinco pantallas.
