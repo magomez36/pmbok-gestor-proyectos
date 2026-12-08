@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-08
 
-**Estado**: Aclarada (2026-12-08), lista para el plan
+**Estado**: Implementada (2026-12-08), en revisión
 
 **Entrada**: descripción de `plan.md` §4 (spec 007): "En la fase de Ejecución el gerente y su equipo gestionan las tareas derivadas de la planificación en un tablero Kanban con responsable, estado, porcentaje de avance y fechas. Se registran las horas trabajadas y los costos reales por tarea, y los incidentes con su prioridad, responsable y resolución. Los entregables terminados se presentan al cliente, que los acepta o rechaza con un motivo; un entregable rechazado vuelve a trabajo. El avance y los costos reales deben quedar disponibles para medir el desempeño frente a las líneas base."
 

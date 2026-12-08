@@ -124,7 +124,7 @@ function ejecucionUrl(string $ruta, Proyecto $proyecto, array $registros): strin
     return route($ruta, $parametros);
 }
 
-/** Foto de todo lo que la 007 puede cambiar. */
+/** Estado de los datos que la 007 puede cambiar. */
 function ejecucionEstado(): array
 {
     return [

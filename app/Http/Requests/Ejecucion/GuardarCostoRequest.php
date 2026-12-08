@@ -8,8 +8,9 @@ use App\Services\Ejecucion\Hoy;
 use Carbon\CarbonImmutable;
 
 /**
- * Costo real (spec 007, FR-013; data-model.md → CostoReal.fecha, .concepto, .monto_centavos). El tipo del catálogo, la
- * fecha no futura y que la tarea y la partida sean del proyecto los comprueba CostosService.
+ * Costo real (spec 007, FR-013; data-model.md → CostoReal.fecha, .concepto, .monto_centavos). La fecha no futura se
+ * marca aquí junto a los demás errores; el tipo del catálogo y que la tarea y la partida sean del proyecto los comprueba
+ * CostosService (que también vuelve a comprobar la fecha).
  */
 class GuardarCostoRequest extends SolicitudPlanificacion
 {

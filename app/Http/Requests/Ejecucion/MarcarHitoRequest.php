@@ -8,8 +8,8 @@ use App\Services\Ejecucion\Hoy;
 use Carbon\CarbonImmutable;
 
 /**
- * Cumplimiento de un hito (spec 007, FR-009; data-model.md → Actividad.hito_cumplido_en). Que la fecha no sea posterior
- * a hoy lo comprueba AvanceActividades.
+ * Cumplimiento de un hito (spec 007, FR-009; data-model.md → Actividad.hito_cumplido_en). La fecha no futura se marca
+ * aquí y AvanceActividades la vuelve a comprobar.
  */
 class MarcarHitoRequest extends SolicitudPlanificacion
 {

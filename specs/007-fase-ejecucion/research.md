@@ -82,6 +82,10 @@ Decisiones de la spec 007. Modo autónomo autorizado por Valentina: en cada duda
 - **Decisión:** `TrabajoController` muestra la pantalla común; `HorasController` y `CostoController` gestionan cada registro. Mismo contrato de rutas.
 - **Justificación:** controladores pequeños (principio VII) y sin métodos repetidos.
 
+### D-23. Releer el entregable al cliente dentro de la transacción
+- **Decisión:** presentar, editar y eliminar releen el entregable dentro de la transacción antes de comprobar su estado. La decisión ya era una actualización condicional (D-09).
+- **Justificación:** el subagente `revisor-spec` vio que, con dos pestañas abiertas, el mismo entregable podía presentarse dos veces o editarse ya presentado. Test en `EntregasServiceTest`.
+
 ### D-22. Transiciones de los incidentes
 - **Decisión:** Abierto → En proceso o Resuelto; En proceso → Resuelto; Resuelto → Cerrado o Abierto (reabrir); Cerrado → Abierto. Al reabrir se borran la fecha y el texto de la resolución (la bitácora los conserva con su valor anterior).
 - **Justificación:** FR-016; un incidente sencillo se puede resolver sin pasar por "En proceso".
