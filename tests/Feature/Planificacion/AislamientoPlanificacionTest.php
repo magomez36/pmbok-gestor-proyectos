@@ -158,6 +158,11 @@ it('el gerente asignado puede usar todas las rutas (sin 403 ni 404)', function (
     $respuesta = $this->actingAs($this->gerente)->call($metodo, planificacionUrl($ruta, $this->proyecto, $this->partes), $datos);
 
     expect($respuesta->getStatusCode())->toBeIn([200, 302]);
+
+    // Toda pantalla de la planificación muestra el indicador del ciclo de vida (FR-030).
+    if ($respuesta->getStatusCode() === 200) {
+        $respuesta->assertSee('aria-label="Ciclo de vida de', false);
+    }
 })->with(planificacionRutas());
 
 it('manda al login a quien no ha iniciado sesión', function (string $metodo, string $ruta, array $datos) {

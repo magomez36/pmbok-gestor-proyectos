@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-07
 
-**Estado**: Aclarada (2026-12-07), lista para el plan
+**Estado**: Implementada y verificada de forma automatizada (2026-12-08), en revisión
 
 **Entrada**: descripción de `plan.md` §4 (spec 006): "En la fase de Planificación el gerente debe elegir el enfoque de desarrollo (predictivo, ágil o híbrido) y, según el enfoque, descomponer el alcance en una estructura de desglose del trabajo o en un backlog priorizado. Debe construir el cronograma con actividades, dependencias e hitos en vista de diagrama de Gantt, estimar el presupuesto por partidas, definir la matriz RACI del equipo, registrar los riesgos con probabilidad, impacto, severidad calculada, respuesta y responsable, definir el plan de comunicaciones y los criterios de calidad y aceptación. Al aprobar la planificación se congelan las líneas base de alcance, cronograma y costo, que solo podrán cambiar más adelante mediante solicitudes de cambio aprobadas."
 

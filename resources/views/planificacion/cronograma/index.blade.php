@@ -40,7 +40,7 @@
     @endif
 
     <x-ui.tabla id="gantt" :vacia="$actividades->isEmpty()"
-        :titulo="$actividades->isEmpty() ? 'Cronograma' : E::plural($actividades->count(), 'actividad', 'actividades').', '.E::plural($hitos, 'hito', 'hitos').', del '.$plano['desde']->format('d/m/Y').' al '.$plano['hasta']->format('d/m/Y').', en orden de inicio'">
+        :titulo="$actividades->isEmpty() ? 'Cronograma' : E::plural($actividades->count(), 'actividad', 'actividades').', '.E::plural($hitos, 'hito', 'hitos').', del '.App\Support\Fechas::formatear(FechasInicio::diaVisible($plano['desde']), 'fecha').' al '.App\Support\Fechas::formatear(FechasInicio::diaVisible($plano['hasta']), 'fecha').', en orden de inicio'">
         <x-slot:cabecera>
             <th scope="col">Actividad</th>
             <th scope="col">Elemento del alcance</th>
