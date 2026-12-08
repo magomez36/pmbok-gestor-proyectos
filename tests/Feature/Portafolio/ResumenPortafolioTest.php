@@ -59,8 +59,8 @@ it('muestra al Superadmin el portafolio por fase y los cambios recientes con enl
         ->and($html)->toContain('Diego Paredes')
         ->and($html)->toContain('href="'.route('proyectos.index').'"')
         ->and($html)->toContain('href="'.route('entregables.index').'"')
-        ->and($html)->toContain('El cuadro de mando aún no tiene datos.')
-        ->and(substr_count($html, 'Próximamente'))->toBe(1);
+        ->and($html)->not->toContain('El cuadro de mando aún no tiene datos.')
+        ->and($html)->not->toContain('Próximamente');
 });
 
 it('muestra al gerente solo sus proyectos con la fase y qué falta', function () {

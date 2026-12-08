@@ -32,3 +32,13 @@ iniciarBotonTema();
 
 // Estado "cargando" del botón que envía un formulario POST: resources/js/botones.js.
 iniciarCargaDeBotones();
+
+// Gráficas de los cuadros de mando (spec 005): la librería solo se descarga en las páginas que tienen alguna.
+const graficas = document.querySelectorAll('[data-grafica-cmi]');
+if (graficas.length > 0) {
+    import('./cmi/graficas')
+        .then(({ iniciarGraficas }) => iniciarGraficas(graficas))
+        .catch(() => {
+            // Sin la librería quedan las tablas, que tienen los mismos datos.
+        });
+}
