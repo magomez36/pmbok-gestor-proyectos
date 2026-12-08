@@ -15,7 +15,7 @@
             <x-formulario.error id="campo-roles" :mensaje="$errors->first('roles')" />
             @foreach ($miembros as $miembro)
                 <x-formulario.seleccion :name="'roles['.$miembro->id.']'" :id="'campo-roles-'.$miembro->id" :label="$miembro->nombre.' ('.$miembro->rol.')'"
-                    vacia="Sin rol" :opciones="$opciones" :value="($roles[$miembro->id] ?? null)?->value" />
+                    vacia="Sin rol" :opciones="$opciones" :value="old('roles.'.$miembro->id, ($roles[$miembro->id] ?? null)?->value)" />
             @endforeach
             <x-formulario.acciones>
                 <x-formulario.boton>Guardar los roles</x-formulario.boton>

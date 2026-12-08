@@ -52,6 +52,10 @@ it('edita los roles de una fila con una selección por miembro y muestra el erro
         ->assertRedirect(route('planificacion.raci.edit', [$this->proyecto, $partes['raiz']->id]))
         ->assertSessionHasErrors(['roles' => 'Cada elemento tiene como máximo un Aprobador.']);
 
+    // Tras el error, el formulario conserva los roles elegidos.
+    $this->get(route('planificacion.raci.edit', [$this->proyecto, $partes['raiz']->id]))
+        ->assertSee('<option value="A" selected', false);
+
     $this->put(route('planificacion.raci.update', [$this->proyecto, $partes['raiz']->id]), ['roles' => [$ana->id => 'A', $luis->id => 'C']])
         ->assertRedirect(route('planificacion.raci.index', $this->proyecto))
         ->assertSessionHas('status', 'Roles RACI guardados.');
