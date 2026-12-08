@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\Ejecucion\AvanceActividades;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
@@ -71,5 +72,5 @@ it('responde 404 al editar una actividad que no es un hito', function () {
 it('rechaza en el formulario una fecha de cumplimiento futura', function () {
     $this->from(route('ejecucion.hitos.edit', [$this->proyecto, $this->hito->id]))
         ->put(route('ejecucion.hitos.update', [$this->proyecto, $this->hito->id]), ['cumplido' => 'si', 'fecha' => '2027-03-16'])
-        ->assertSessionHasErrors(['fecha' => App\Services\Ejecucion\AvanceActividades::MENSAJE_FECHA_FUTURA]);
+        ->assertSessionHasErrors(['fecha' => AvanceActividades::MENSAJE_FECHA_FUTURA]);
 });
