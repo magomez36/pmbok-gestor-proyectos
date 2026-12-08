@@ -74,6 +74,7 @@ class EntregasService
     public function actualizar(EntregableProducto $entregable, array $datos): EntregableProducto
     {
         return $this->reglas->cambiar($entregable->proyecto_id, ReglasEjecucion::ENTREGA, function (Proyecto $proyecto) use ($entregable, $datos) {
+            $entregable->refresh();
             $this->reglas->exigir(self::enTrabajo($entregable) ? null : self::MENSAJE_NO_EDITABLE, 'entregable');
             $this->validar($proyecto, $datos);
 
@@ -87,6 +88,7 @@ class EntregasService
     public function eliminar(EntregableProducto $entregable): void
     {
         $this->reglas->cambiar($entregable->proyecto_id, ReglasEjecucion::ENTREGA, function (Proyecto $proyecto) use ($entregable) {
+            $entregable->refresh();
             $this->reglas->exigir($this->impedimentoParaEliminar($entregable), 'entregable');
 
             $anteriores = $entregable->only(self::CAMPOS);
@@ -105,6 +107,7 @@ class EntregasService
     public function presentar(EntregableProducto $entregable): EntregableProducto
     {
         return $this->reglas->cambiar($entregable->proyecto_id, ReglasEjecucion::ENTREGA, function (Proyecto $proyecto) use ($entregable) {
+            $entregable->refresh();
             $this->reglas->exigir(self::enTrabajo($entregable) ? null : self::MENSAJE_NO_PRESENTABLE, 'entregable');
 
             $anterior = $entregable->estado;

@@ -119,3 +119,17 @@ it('solo edita y elimina lo que está en trabajo o rechazado, y nunca lo ya pres
     expect(EntregableProducto::query()->count())->toBe(1)
         ->and(Ejecucion::registro('ejecucion.entregable.eliminado'))->not->toBeNull();
 });
+
+it('relee el entregable antes de cambiarlo: dos pestañas no lo presentan dos veces ni editan uno ya presentado', function () {
+    $entregable = crearEntregable($this);
+    $otraPestana = EntregableProducto::query()->findOrFail($entregable->id);
+
+    $this->entregas->presentar($entregable);
+
+    expect(Ejecucion::errores(fn () => $this->entregas->presentar($otraPestana)))->toBe(['entregable' => [EntregasService::MENSAJE_NO_PRESENTABLE]])
+        ->and(Ejecucion::errores(fn () => $this->entregas->actualizar($otraPestana, ['nombre' => 'Otro', 'descripcion' => null, 'elemento_alcance_id' => null])))->toHaveKey('entregable')
+        ->and(Ejecucion::errores(fn () => $this->entregas->eliminar($otraPestana)))->toHaveKey('entregable')
+        ->and($entregable->fresh()->presentaciones)->toHaveCount(1)
+        ->and($entregable->fresh()->nombre)->toBe('Módulo de registro')
+        ->and(Ejecucion::cuenta('ejecucion.entregable.presentado'))->toBe(1);
+});
