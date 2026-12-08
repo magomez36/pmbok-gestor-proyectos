@@ -3,6 +3,7 @@
 namespace App\Services\Observabilidad;
 
 use Carbon\CarbonImmutable;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -63,30 +64,41 @@ final readonly class MetricasPr
                 return null;
             }
 
-            $metricas = [];
-            foreach (array_keys(self::NOMBRES) as $clave) {
-                $metrica = $datos['metricas'][$clave] ?? null;
-                if (! is_array($metrica)) {
-                    return null;
-                }
-                $metricas[$clave] = new MetricaPr(
-                    is_numeric($metrica['valor'] ?? null) ? (float) $metrica['valor'] : null,
-                    is_numeric($metrica['umbral'] ?? null) ? (float) $metrica['umbral'] : null,
-                    ResultadoMetrica::from((string) ($metrica['resultado'] ?? '')),
-                );
-            }
-
             return new self(
                 EstadoMetricasPr::from((string) ($datos['estado'] ?? '')),
                 is_string($datos['motivo'] ?? null) ? $datos['motivo'] : null,
                 CarbonImmutable::parse((string) $datos['ventana']['desde'], 'UTC'),
                 CarbonImmutable::parse((string) $datos['ventana']['hasta'], 'UTC'),
                 is_int($datos['peticiones'] ?? null) ? $datos['peticiones'] : null,
-                $metricas,
+                self::metricasDesdeArray($datos['metricas']),
             );
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * Las cuatro métricas del JSON; lanza una excepción si falta alguna o no sigue el contrato.
+     *
+     * @param  array<mixed>  $datos
+     * @return array<string, MetricaPr>
+     */
+    private static function metricasDesdeArray(array $datos): array
+    {
+        $metricas = [];
+        foreach (array_keys(self::NOMBRES) as $clave) {
+            $metrica = $datos[$clave] ?? null;
+            if (! is_array($metrica)) {
+                throw new InvalidArgumentException("Falta la métrica {$clave}.");
+            }
+            $metricas[$clave] = new MetricaPr(
+                is_numeric($metrica['valor'] ?? null) ? (float) $metrica['valor'] : null,
+                is_numeric($metrica['umbral'] ?? null) ? (float) $metrica['umbral'] : null,
+                ResultadoMetrica::from((string) ($metrica['resultado'] ?? '')),
+            );
+        }
+
+        return $metricas;
     }
 
     /** @return array<string, mixed> */

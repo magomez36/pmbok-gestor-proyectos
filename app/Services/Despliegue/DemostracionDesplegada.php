@@ -41,17 +41,11 @@ final class DemostracionDesplegada
 
     public function preparar(): ResultadoDemostracion
     {
-        if (config('despliegue.demostracion.habilitada') !== true) {
-            return ResultadoDemostracion::omitida(self::DESACTIVADA);
-        }
-
         $contrasena = config('despliegue.demostracion.contrasena');
-        // La pública se comprueba primero: mide menos de 12 y el aviso tiene que nombrarla.
-        if (is_string($contrasena) && trim($contrasena) === UsuariosDePruebaSeeder::CONTRASENA) {
-            return ResultadoDemostracion::omitida(self::CONTRASENA_PUBLICA);
-        }
-        if (! is_string($contrasena) || mb_strlen($contrasena) < (int) config('despliegue.demostracion.longitud_minima', 12)) {
-            return ResultadoDemostracion::omitida(self::CONTRASENA_CORTA);
+        $motivo = $this->motivoParaOmitir($contrasena);
+
+        if ($motivo !== null || ! is_string($contrasena)) {
+            return ResultadoDemostracion::omitida($motivo ?? self::CONTRASENA_CORTA);
         }
 
         $creados = 0;
@@ -68,6 +62,18 @@ final class DemostracionDesplegada
         }
 
         return ResultadoDemostracion::aplicada($creados, $reparados, $this->crearProyectosQueFaltan());
+    }
+
+    /** Por qué no se prepara la demostración, o null si se puede (FR-031). */
+    private function motivoParaOmitir(mixed $contrasena): ?string
+    {
+        return match (true) {
+            config('despliegue.demostracion.habilitada') !== true => self::DESACTIVADA,
+            // La pública se comprueba antes que la longitud: mide menos de 12 y el aviso tiene que nombrarla.
+            is_string($contrasena) && trim($contrasena) === UsuariosDePruebaSeeder::CONTRASENA => self::CONTRASENA_PUBLICA,
+            ! is_string($contrasena) || mb_strlen($contrasena) < (int) config('despliegue.demostracion.longitud_minima', 12) => self::CONTRASENA_CORTA,
+            default => null,
+        };
     }
 
     private function crearUsuario(string $correo, string $nombre, Rol $rol, string $contrasena): void

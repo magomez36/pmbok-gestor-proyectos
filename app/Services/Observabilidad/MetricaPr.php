@@ -33,9 +33,19 @@ final readonly class MetricaPr
     {
         return [
             'valor' => $this->valor,
-            'umbral' => $this->umbral === null ? null : (fmod($this->umbral, 1.0) === 0.0 ? (int) $this->umbral : $this->umbral),
+            'umbral' => $this->umbralParaJson(),
             'comparacion' => $this->umbral === null ? null : '<=',
             'resultado' => $this->resultado->value,
         ];
+    }
+
+    /** El umbral como entero si no tiene decimales (1 000, no 1000.0); null si la métrica es informativa. */
+    private function umbralParaJson(): int|float|null
+    {
+        if ($this->umbral === null) {
+            return null;
+        }
+
+        return fmod($this->umbral, 1.0) === 0.0 ? (int) $this->umbral : $this->umbral;
     }
 }

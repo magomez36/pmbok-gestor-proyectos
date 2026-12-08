@@ -15,6 +15,8 @@ final class ResumenPr
 
     private const NO_DISPONIBLE = '⚪ No disponible';
 
+    private const VALOR_NO_DISPONIBLE = 'no disponible';
+
     /** @var array<string, string> paso => texto de la tabla */
     public const PASOS = [
         'pint' => 'Formato (Pint)',
@@ -116,7 +118,7 @@ final class ResumenPr
     private function tests(?array $tests): string
     {
         if ($tests === null) {
-            return 'no disponible';
+            return self::VALOR_NO_DISPONIBLE;
         }
 
         return sprintf(
@@ -135,7 +137,7 @@ final class ResumenPr
 
     private function porcentaje(?float $valor): string
     {
-        return $valor === null ? 'no disponible' : number_format($valor, 1, ',', '.').' %';
+        return $valor === null ? self::VALOR_NO_DISPONIBLE : number_format($valor, 1, ',', '.').' %';
     }
 
     /**
@@ -192,7 +194,7 @@ final class ResumenPr
 
     private function valorMetrica(MetricaPr $metrica, string $unidad): string
     {
-        return $metrica->valor === null ? 'no disponible' : number_format($metrica->valor, 1, ',', '.').$unidad;
+        return $metrica->valor === null ? self::VALOR_NO_DISPONIBLE : number_format($metrica->valor, 1, ',', '.').$unidad;
     }
 
     private function umbral(MetricaPr $metrica, string $unidad): string
