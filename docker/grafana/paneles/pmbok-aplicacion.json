@@ -338,7 +338,7 @@
       "id": 5,
       "type": "timeseries",
       "title": "Latencia p95 en el tiempo",
-      "description": "p95 global y de las 10 rutas más lentas.",
+      "description": "p95 global y de las 10 áreas más lentas.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -367,8 +367,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "topk(10, histogram_quantile(0.95, sum by (le, ruta) (rate(pmbok_http_duracion_segundos_bucket[$__rate_interval]))))",
-          "legendFormat": "{{ruta}}",
+          "expr": "topk(10, histogram_quantile(0.95, sum by (le, area) (rate(pmbok_http_duracion_segundos_bucket[$__rate_interval]))))",
+          "legendFormat": "{{area}}",
           "range": true,
           "instant": false
         }

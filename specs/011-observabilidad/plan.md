@@ -8,7 +8,7 @@
 
 La aplicación mide cada petición y publica las medidas en formato Prometheus en `GET /metrics`:
 
-- latencia por ruta en un histograma, peticiones por clase de resultado y memoria;
+- latencia por área en un histograma, peticiones por clase de resultado y memoria;
 - etiquetas acotadas (menos de 2 000 series);
 - `/metrics` protegida con un *bearer token* en producción.
 

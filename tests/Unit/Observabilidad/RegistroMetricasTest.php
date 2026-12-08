@@ -42,7 +42,7 @@ it('cuenta las peticiones por ruta, método y clase de resultado', function () {
         ->toContain('pmbok_http_peticiones_total{ruta="proyectos.show",metodo="GET",clase="5xx"} 1');
 });
 
-it('mide la duración en un histograma por ruta y método con los buckets del contrato', function () {
+it('mide la duración en un histograma por área con los buckets del contrato', function () {
     $registro = registroEnMemoria();
 
     $registro->registrarPeticion('proyectos.index', 'GET', 200, 0.12);
@@ -53,15 +53,39 @@ it('mide la duración en un histograma por ruta y método con los buckets del co
     expect($texto)->toContain('# TYPE pmbok_http_duracion_segundos histogram');
 
     foreach (['0.025', '0.05', '0.1', '0.25', '0.5', '1', '2.5', '5', '10', '+Inf'] as $limite) {
-        expect($texto)->toContain('pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="'.$limite.'"}');
+        expect($texto)->toContain('pmbok_http_duracion_segundos_bucket{area="proyectos",le="'.$limite.'"}');
     }
 
     expect($texto)
-        ->toContain('pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.1"} 0')
-        ->toContain('pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.25"} 1')
-        ->toContain('pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="5"} 2')
-        ->toContain('pmbok_http_duracion_segundos_count{ruta="proyectos.index",metodo="GET"} 2')
+        ->toContain('pmbok_http_duracion_segundos_bucket{area="proyectos",le="0.1"} 0')
+        ->toContain('pmbok_http_duracion_segundos_bucket{area="proyectos",le="0.25"} 1')
+        ->toContain('pmbok_http_duracion_segundos_bucket{area="proyectos",le="5"} 2')
+        ->toContain('pmbok_http_duracion_segundos_count{area="proyectos"} 2')
         ->not->toContain('pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",clase=');
+});
+
+it('calcula el área con el primer segmento del nombre o del patrón de la ruta', function (string $ruta, string $area) {
+    expect(RegistroMetricas::area($ruta))->toBe($area);
+})->with([
+    'nombre con puntos' => ['planificacion.equipo.index', 'planificacion'],
+    'nombre de un segmento' => ['login', 'login'],
+    'nombre con extensión' => ['estado.json', 'estado'],
+    'patrón sin nombre' => ['_prueba/sin-nombre/{id}', '_prueba'],
+    'patrón con barra inicial' => ['/proyectos/{proyecto}', 'proyectos'],
+    'sin ruta' => ['sin_ruta', 'sin_ruta'],
+    'vacía' => ['', 'sin_ruta'],
+]);
+
+it('comparte el histograma entre las rutas de una misma área y mantiene la ruta en el contador', function () {
+    $registro = registroEnMemoria();
+
+    $registro->registrarPeticion('planificacion.equipo.index', 'GET', 200, 0.1);
+    $registro->registrarPeticion('planificacion.riesgos.store', 'POST', 302, 0.2);
+
+    expect($registro->exponer())
+        ->toContain('pmbok_http_duracion_segundos_count{area="planificacion"} 2')
+        ->toContain('pmbok_http_peticiones_total{ruta="planificacion.equipo.index",metodo="GET",clase="2xx"} 1')
+        ->toContain('pmbok_http_peticiones_total{ruta="planificacion.riesgos.store",metodo="POST",clase="3xx"} 1');
 });
 
 it('normaliza los métodos desconocidos a OTROS', function () {
