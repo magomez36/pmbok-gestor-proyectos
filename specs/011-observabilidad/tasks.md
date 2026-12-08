@@ -210,9 +210,9 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
   - Mensajes claros si faltan `RENDER_DEPLOY_HOOK` o `PRODUCCION_URL`.
 
   Añadir el **disparador temporal** `push` a la rama `feature/spec-011-observabilidad`, con un comentario que lo marque para retirarlo (research D-23)
-- [ ] T050 [US3] **(Manuel)** Preparar MongoDB Atlas, el entorno `produccion` de GitHub y los secretos según `docs/despliegue.md` (pasos 1 a 3 del punto de control 1)
+- [X] T050 [US3] **(Manuel)** Preparar MongoDB Atlas, el entorno `produccion` de GitHub y los secretos según `docs/despliegue.md` (pasos 1 a 3 del punto de control 1)
 - [X] T051 [US3] Hacer *push* de la rama para que el job `imagen` publique `ghcr.io/magomez36/pmbok-gestor-proyectos:<sha>`. Comprobar el paquete en GitHub y su etiqueta `org.opencontainers.image.source`
-- [ ] T052 [US3] **(Manuel)** Hacer público el paquete de GHCR, crear el servicio de Render (Existing Image, Free) con la imagen de T051 y sus variables, y guardar el *deploy hook* como secreto (pasos 4 a 6 del punto de control 1)
+- [X] T052 [US3] **(Manuel)** Hacer público el paquete de GHCR, crear el servicio de Render (Existing Image, Free) con la imagen de T051 y sus variables, y guardar el *deploy hook* como secreto (pasos 4 a 6 del punto de control 1)
 - [X] T053 [US3] Volver a ejecutar el *workflow* de la rama y verificar, según quickstart.md §5:
   - `desplegar` en verde.
   - `/estado.json` de producción con `estado: operativo`, `entorno: production` y el commit.
@@ -243,7 +243,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T057 [US4] Crear docker/prometheus/alertas.yml con el grupo `pmbok-produccion` de contracts/panel-y-alertas.md (data-model.md §5; research D-02 y D-18) y añadir `rule_files` a docker/prometheus/prometheus.yml. T055 pasa a verde
 - [X] T058 [US4] Añadir a .github/workflows/ci.yml el paso 6b "Reglas de alerta (promtool)" (`id: reglas`). Llevar `--paso-reglas` a `calidad:resumen-pr` (fila "Reglas de alerta (promtool)" en app/Services/Calidad/ResumenPr.php, con su test en tests/Unit/Calidad/ResumenPrTest.php escrito antes) y añadir `Reglas` a "Resultado final"
 - [X] T059 [US4] Crear docker/grafana/sincronizar-cloud.sh (pasos 1-5 de contracts/panel-y-alertas.md → "Sincronización con Grafana Cloud"; nunca imprime el token) y el job `grafana-cloud` en .github/workflows/ci.yml (contracts/pipeline.md)
-- [ ] T060 [US4] **(Manuel)** En Grafana Cloud: crear la cuenta de servicio y su token, configurar el punto de contacto de correo y crear el *scrape job* Metrics Endpoint `pmbok-render` (pasos 7 a 9 del punto de control 1)
+- [X] T060 [US4] **(Manuel)** En Grafana Cloud: crear la cuenta de servicio y su token, configurar el punto de contacto de correo y crear el *scrape job* Metrics Endpoint `pmbok-render` (pasos 7 a 9 del punto de control 1)
 - [ ] T061 [US4] Verificar Grafana Cloud según quickstart.md §6:
   - El job `grafana-cloud` en verde y su repetición sin cambios (idempotencia).
   - Panel "PMBOK · Aplicación" con datos recientes.
@@ -277,7 +277,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [ ] T067 [P] Actualizar docs/trazabilidad.md (FR-037): R-6.6, R-7.4, R-7.6, R-7.7, R-8.5 y R-9.4 con su evidencia (tests, PR, artefacto y despliegue)
 - [X] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [X] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
-- [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
+- [X] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
 - [X] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
 
 ---
