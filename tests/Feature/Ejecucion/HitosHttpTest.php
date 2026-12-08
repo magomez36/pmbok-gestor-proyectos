@@ -67,3 +67,9 @@ it('desmarca el cumplimiento', function () {
 it('responde 404 al editar una actividad que no es un hito', function () {
     $this->get(route('ejecucion.hitos.edit', [$this->proyecto, $this->analisis->id]))->assertNotFound();
 });
+
+it('rechaza en el formulario una fecha de cumplimiento futura', function () {
+    $this->from(route('ejecucion.hitos.edit', [$this->proyecto, $this->hito->id]))
+        ->put(route('ejecucion.hitos.update', [$this->proyecto, $this->hito->id]), ['cumplido' => 'si', 'fecha' => '2027-03-16'])
+        ->assertSessionHasErrors(['fecha' => App\Services\Ejecucion\AvanceActividades::MENSAJE_FECHA_FUTURA]);
+});

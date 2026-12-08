@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Ejecucion;
 
 use App\Http\Requests\Planificacion\SolicitudPlanificacion;
+use App\Services\Ejecucion\AvanceActividades;
+use App\Services\Ejecucion\Hoy;
 use Carbon\CarbonImmutable;
 
 /**
@@ -16,7 +18,7 @@ class MarcarHitoRequest extends SolicitudPlanificacion
     {
         return [
             'cumplido' => ['required', 'in:si,no'],
-            'fecha' => ['nullable', 'required_if:cumplido,si', 'date_format:Y-m-d'],
+            'fecha' => ['nullable', 'required_if:cumplido,si', 'date_format:Y-m-d', 'before_or_equal:'.Hoy::texto()],
         ];
     }
 
@@ -29,7 +31,7 @@ class MarcarHitoRequest extends SolicitudPlanificacion
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['fecha.required_if' => 'Escribe la fecha en que se cumplió el hito.'];
+        return ['fecha.required_if' => 'Escribe la fecha en que se cumplió el hito.', 'fecha.before_or_equal' => AvanceActividades::MENSAJE_FECHA_FUTURA];
     }
 
     /** La fecha de cumplimiento o null si el hito sigue pendiente. */

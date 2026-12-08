@@ -4,12 +4,15 @@ namespace App\Http\Requests\Ejecucion;
 
 use App\Http\Requests\Planificacion\SolicitudPlanificacion;
 use App\Services\Ejecucion\Horas;
+use App\Services\Ejecucion\HorasService;
+use App\Services\Ejecucion\Hoy;
 use Carbon\CarbonImmutable;
 use Closure;
 
 /**
- * Registro de horas (spec 007, FR-011; data-model.md → RegistroHoras.fecha, .horas, .descripcion). La tarea, el miembro
- * en el equipo en esa fecha, la fecha no futura y las 24 horas por día los comprueba HorasService.
+ * Registro de horas (spec 007, FR-011; data-model.md → RegistroHoras.fecha, .horas, .descripcion). La fecha no futura se
+ * marca aquí junto a los demás errores; la tarea, el miembro en el equipo en esa fecha y las 24 horas por día los
+ * comprueba HorasService (que también vuelve a comprobar la fecha).
  */
 class GuardarHorasRequest extends SolicitudPlanificacion
 {
@@ -19,7 +22,7 @@ class GuardarHorasRequest extends SolicitudPlanificacion
         return [
             'tarea_id' => ['required', 'string', 'max:40'],
             'miembro_id' => ['required', 'string', 'max:40'],
-            'fecha' => ['required', 'date_format:Y-m-d'],
+            'fecha' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Hoy::texto()],
             'horas' => ['required', 'string', function (string $atributo, mixed $valor, Closure $fallo) {
                 if (! is_string($valor) || ! Horas::esValido($valor)) {
                     $fallo('Escribe las horas con coma decimal, de 0,01 a 24; por ejemplo 2,5.');
@@ -27,6 +30,12 @@ class GuardarHorasRequest extends SolicitudPlanificacion
             }],
             'descripcion' => ['nullable', 'string', 'max:500'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['fecha.before_or_equal' => HorasService::MENSAJE_FECHA_FUTURA];
     }
 
     /** @return array<string, string> */

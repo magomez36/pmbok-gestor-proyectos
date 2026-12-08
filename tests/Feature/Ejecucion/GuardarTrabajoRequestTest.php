@@ -70,3 +70,13 @@ it('rechaza costos no válidos junto al campo', function (array $cambios, string
     'tipo desconocido' => [['tipo' => 'otro-tipo'], 'tipo'],
     'importe enorme' => [['monto' => '1.000.000.000,01'], 'monto'],
 ]);
+
+it('marca a la vez la fecha futura y los demás errores del formulario', function () {
+    $this->from(route('ejecucion.horas.create', $this->proyecto))
+        ->post(route('ejecucion.horas.store', $this->proyecto), ['tarea_id' => $this->tarea->id, 'miembro_id' => $this->ana->id, 'fecha' => '2027-03-16', 'horas' => '25'])
+        ->assertSessionHasErrors(['fecha' => App\Services\Ejecucion\HorasService::MENSAJE_FECHA_FUTURA, 'horas']);
+
+    $this->from(route('ejecucion.costos.create', $this->proyecto))
+        ->post(route('ejecucion.costos.store', $this->proyecto), ['fecha' => '2027-03-16', 'concepto' => '', 'tipo' => 'servicio', 'monto' => '1,00'])
+        ->assertSessionHasErrors(['fecha' => App\Services\Ejecucion\HorasService::MENSAJE_FECHA_FUTURA, 'concepto']);
+});

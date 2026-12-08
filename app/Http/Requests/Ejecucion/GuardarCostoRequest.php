@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Ejecucion;
 
 use App\Http\Requests\Planificacion\SolicitudPlanificacion;
+use App\Services\Ejecucion\HorasService;
+use App\Services\Ejecucion\Hoy;
 use Carbon\CarbonImmutable;
 
 /**
@@ -15,13 +17,19 @@ class GuardarCostoRequest extends SolicitudPlanificacion
     public function rules(): array
     {
         return [
-            'fecha' => ['required', 'date_format:Y-m-d'],
+            'fecha' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Hoy::texto()],
             'concepto' => ['required', 'string', 'max:500'],
             'tipo' => ['required', 'string', 'max:40'],
             'monto' => ['required', 'string', $this->reglaImporte(positivo: true)],
             'tarea_id' => ['nullable', 'string', 'max:40'],
             'partida_id' => ['nullable', 'string', 'max:40'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['fecha.before_or_equal' => HorasService::MENSAJE_FECHA_FUTURA];
     }
 
     /** @return array<string, string> */
