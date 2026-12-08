@@ -156,13 +156,15 @@ it('mantiene la cardinalidad por debajo de 2 000 series con todas las rutas regi
     expect(contarSeries($registro->exponer()))->toBeLessThan(2000);
 });
 
-it('se mantiene por debajo de 2 000 series con 250 rutas más en 25 áreas, además de las actuales', function () {
-    // Las specs 007, 009, 010 y 012 añadirán pantallas: el histograma crece por área, no por ruta (research D-08).
+it('se mantiene por debajo de 2 000 series con las rutas reales más un margen de 150 rutas en 10 áreas nuevas', function () {
+    // Margen para las pantallas de las specs que faltan (007, 009, 010 y 012): el histograma crece por área, no por ruta
+    // (research D-08). Cada ruta registra las cuatro clases de resultado, el peor caso del contador.
     $registro = app(RegistroMetricas::class);
     $nombres = collect(Route::getRoutes()->getRoutes())->map(fn ($ruta) => [$ruta->getName() ?? $ruta->uri(), $ruta->methods()[0]]);
+    $reales = $nombres->count();
 
-    for ($i = 0; $i < 250; $i++) {
-        $nombres->push(['area'.($i % 25).'.pantalla'.$i.'.accion', $i % 2 === 0 ? 'GET' : 'POST']);
+    for ($i = 0; $i < 150; $i++) {
+        $nombres->push(['nueva'.($i % 10).'.pantalla'.$i.'.accion', $i % 2 === 0 ? 'GET' : 'POST']);
     }
 
     foreach ($nombres as [$ruta, $metodo]) {
@@ -173,9 +175,9 @@ it('se mantiene por debajo de 2 000 series con 250 rutas más en 25 áreas, adem
 
     $texto = $registro->exponer();
     $areas = $nombres->map(fn (array $ruta) => RegistroMetricas::area($ruta[0]))->unique()->count();
-    $seriesHistograma = substr_count($texto, 'pmbok_http_duracion_segundos_');
 
-    expect($nombres->count())->toBeGreaterThanOrEqual(200)
-        ->and($seriesHistograma)->toBe($areas * (count(RegistroMetricas::BUCKETS) + 3))
+    expect($nombres->count())->toBe($reales + 150)
+        ->and(substr_count($texto, 'pmbok_http_peticiones_total{'))->toBe($nombres->count() * 4)
+        ->and(substr_count($texto, 'pmbok_http_duracion_segundos_'))->toBe($areas * (count(RegistroMetricas::BUCKETS) + 3))
         ->and(contarSeries($texto))->toBeLessThan(2000);
 });

@@ -16,7 +16,7 @@ Esta spec **no crea colecciones de MongoDB ni índices**, y no cambia los contra
 
 - No se mide: `observabilidad.metricas` (`/metrics`) ni la salud `/up` (FR-005).
 - El método se normaliza: cualquier método fuera de la lista se guarda como `OTROS`, para que un cliente con métodos inventados no cree series nuevas.
-- Cardinalidad estimada (D-08): menos de 2 000 series con todas las rutas de las specs 004-012 (FR-007, SC-005); el histograma crece por área, no por ruta. Un test lo comprueba con las rutas actuales más 250 simuladas en 25 áreas. Un test comprueba que una petición a 100 direcciones inexistentes distintas deja una sola ruta, `sin_ruta`.
+- Cardinalidad estimada (D-08): menos de 2 000 series con todas las rutas de las specs 004-012 (FR-007, SC-005); el histograma crece por área, no por ruta. Un test lo comprueba con las rutas reales más un margen de 150 rutas en 10 áreas nuevas, cada una con las cuatro clases de resultado (peor caso del contador). Con la spec 006: 152 rutas reales, 802 series; con el margen, 1 522. Un test comprueba que una petición a 100 direcciones inexistentes distintas deja una sola ruta, `sin_ruta`.
 - Almacén: APCu (`APCng`) en los servidores y en memoria (`InMemory`) en la consola y los tests (D-07). Las series viven en la memoria del proceso: un reinicio las pone a cero, y Prometheus lo trata como un reinicio de contador.
 
 ## 2. Métricas del PR (`build/monitoreo/metricas.json`)
