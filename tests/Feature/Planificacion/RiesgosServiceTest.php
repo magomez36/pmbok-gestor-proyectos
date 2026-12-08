@@ -6,7 +6,7 @@ use App\Models\MiembroEquipo;
 use App\Models\Proyecto;
 use App\Models\Riesgo;
 use App\Models\User;
-use App\Services\Acceso\Auditoria\Auditoria;
+use App\Services\Planificacion\BitacoraPlanificacion;
 use App\Services\Planificacion\ReglasPlanificacion;
 use App\Services\Planificacion\RiesgosService;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
@@ -48,7 +48,7 @@ it('numera con el siguiente al mayor código del proyecto', function () {
 
 it('reintenta con el siguiente código si otro alta se adelantó', function () {
     Riesgo::factory()->create(['proyecto_id' => $this->proyecto->id, 'codigo' => 'R-01']);
-    $servicio = new class(app(Auditoria::class), app(ReglasPlanificacion::class)) extends RiesgosService
+    $servicio = new class(app(BitacoraPlanificacion::class), app(ReglasPlanificacion::class)) extends RiesgosService
     {
         private bool $primera = true;
 

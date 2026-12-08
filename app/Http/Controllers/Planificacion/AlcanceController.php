@@ -31,13 +31,13 @@ class AlcanceController extends ControladorPlanificacion
 
     public function index(Proyecto $proyecto): View
     {
-        $todos = $this->alcance->todos($proyecto);
+        $existentes = $this->alcance->elementos($proyecto);
 
         return view('planificacion.alcance.index', [
             ...$this->vista($proyecto, ReglasPlanificacion::PLAN),
             'plan' => $this->planes->delProyecto($proyecto),
-            'arbol' => ArbolAlcance::arbol($todos),
-            'total' => $todos->count(),
+            'arbol' => ArbolAlcance::arbol($existentes),
+            'total' => $existentes->count(),
             'noEncajan' => $this->planes->elementosQueNoEncajan($proyecto)->pluck('id')->all(),
         ]);
     }
@@ -103,22 +103,26 @@ class AlcanceController extends ControladorPlanificacion
             return $this->volver(self::LISTADO, [$proyecto], AlcanceService::SIN_ENFOQUE);
         }
 
-        $todos = $this->alcance->todos($proyecto);
-        $excluidos = $elemento === null ? [] : [$elemento->id, ...array_map(fn (ElementoAlcance $e) => $e->id, ArbolAlcance::descendientes($elemento->id, $todos))];
+        $existentes = $this->alcance->elementos($proyecto);
+        $excluidos = $elemento === null ? [] : [$elemento->id, ...array_map(fn (ElementoAlcance $e) => $e->id, ArbolAlcance::descendientes($elemento->id, $existentes))];
         $padres = [];
-        foreach (ArbolAlcance::enOrden($todos) as $candidato) {
+        foreach (ArbolAlcance::enOrden($existentes) as $candidato) {
             if (ArbolAlcance::admiteHijos($candidato->tipo) && $candidato->nivel < ArbolAlcance::NIVEL_MAXIMO && ! in_array($candidato->id, $excluidos, true)) {
                 $padres[$candidato->id] = str_repeat('— ', $candidato->nivel - 1)."{$candidato->codigo} {$candidato->nombre}";
             }
         }
+
+        // Al editar, el padre actual; al crear, el propuesto en la dirección (?padre=) si puede tener hijos.
+        $propuesto = is_string($padrePropuesto) && isset($padres[$padrePropuesto]) ? $padrePropuesto : null;
+        $padre = $elemento === null ? $propuesto : $elemento->padre_id;
 
         return view('planificacion.alcance.formulario', [
             'proyecto' => $proyecto,
             'elemento' => $elemento,
             'tipos' => ArbolAlcance::tiposPermitidos($plan->enfoque),
             'padres' => $padres,
-            'padre' => $elemento !== null ? $elemento->padre_id : (is_string($padrePropuesto) && isset($padres[$padrePropuesto]) ? $padrePropuesto : null),
-            'orden' => $elemento->orden ?? (int) $todos->max('orden') + 1,
+            'padre' => $padre,
+            'orden' => $elemento->orden ?? (int) $existentes->max('orden') + 1,
             'impedimentoEliminar' => $elemento === null ? null : $this->alcance->impedimentoParaEliminar($elemento),
         ]);
     }

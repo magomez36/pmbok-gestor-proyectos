@@ -44,7 +44,7 @@ class CronogramaController extends ControladorPlanificacion
             'actividades' => $actividades,
             'plano' => PlanoGantt::para($actividades->map(fn (Actividad $a) => ['id' => $a->id, 'inicio' => $a->inicio_planificado, 'fin' => $a->fin_planificado])->all()),
             'nombres' => $actividades->pluck('nombre', 'id')->all(),
-            'elementos' => $this->alcance->todos($proyecto)->mapWithKeys(fn ($e) => [$e->id => "{$e->codigo} {$e->nombre}"])->all(),
+            'elementos' => $this->alcance->elementos($proyecto)->mapWithKeys(fn ($e) => [$e->id => "{$e->codigo} {$e->nombre}"])->all(),
             'miembros' => $this->equipo->listar($proyecto)->pluck('nombre', 'id')->all(),
             'incumplidas' => ReglasDependencias::incumplidas(CronogramaService::paraReglas($actividades)),
             'avisoValor' => $actividades->isEmpty() ? null : ResumenPresupuesto::de($proyecto)->avisoValorPlanificado(),
@@ -105,7 +105,7 @@ class CronogramaController extends ControladorPlanificacion
     private function formulario(Proyecto $proyecto, ?Actividad $actividad): View
     {
         $elementos = [];
-        foreach (ArbolAlcance::enOrden($this->alcance->todos($proyecto)) as $elemento) {
+        foreach (ArbolAlcance::enOrden($this->alcance->elementos($proyecto)) as $elemento) {
             $elementos[$elemento->id] = str_repeat('— ', $elemento->nivel - 1)."{$elemento->codigo} {$elemento->nombre}";
         }
 

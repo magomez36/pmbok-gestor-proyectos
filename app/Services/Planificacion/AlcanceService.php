@@ -10,7 +10,6 @@ use App\Models\Enums\TipoElementoAlcance;
 use App\Models\PlanProyecto;
 use App\Models\Proyecto;
 use App\Models\Tarea;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -20,8 +19,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class AlcanceService
 {
-    use RegistraEnBitacora;
-
     public const SIN_ENFOQUE = 'Elige antes el enfoque de desarrollo: decide qué tipos de elementos tiene el alcance.';
 
     public const MENSAJE_RACI_AL_MOVER = 'Tiene roles en la matriz RACI, que solo es de los elementos de primer nivel: quítalos antes de moverlo dentro de otro elemento.';
@@ -30,12 +27,12 @@ class AlcanceService
     private const CAMPOS = ['tipo', 'codigo', 'nombre', 'descripcion', 'padre_id', 'nivel', 'orden', 'estimacion_puntos', 'criterios_aceptacion'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
     /** @return Collection<int, ElementoAlcance> */
-    public function todos(Proyecto $proyecto): Collection
+    public function elementos(Proyecto $proyecto): Collection
     {
         return ElementoAlcance::query()->where('proyecto_id', $proyecto->id)->get();
     }
@@ -46,11 +43,11 @@ class AlcanceService
     public function crear(Proyecto $proyecto, array $datos): ElementoAlcance
     {
         return $this->reglas->cambiar($proyecto->id, ReglasPlanificacion::PLAN, function (Proyecto $proyecto) use ($datos) {
-            $todos = $this->todos($proyecto);
-            $atributos = $this->validar($proyecto, $datos, null, $todos);
+            $existentes = $this->elementos($proyecto);
+            $atributos = $this->validar($proyecto, $datos, null, $existentes);
 
             $elemento = ElementoAlcance::query()->forceCreate([...$atributos, 'proyecto_id' => $proyecto->id]);
-            $this->registrarAlta('planificacion.elemento.creado', 'Alta de un elemento del alcance', self::elemento($elemento, $proyecto), $elemento->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.elemento.creado', 'Alta de un elemento del alcance', self::elemento($elemento, $proyecto), $elemento->only(self::CAMPOS), $proyecto->id);
 
             return $elemento;
         });
@@ -62,15 +59,15 @@ class AlcanceService
     public function actualizar(ElementoAlcance $elemento, array $datos): ElementoAlcance
     {
         return $this->reglas->cambiar($elemento->proyecto_id, ReglasPlanificacion::PLAN, function (Proyecto $proyecto) use ($elemento, $datos) {
-            $todos = $this->todos($proyecto);
-            $atributos = $this->validar($proyecto, $datos, $elemento, $todos);
+            $existentes = $this->elementos($proyecto);
+            $atributos = $this->validar($proyecto, $datos, $elemento, $existentes);
             $cambiaDeNivel = $atributos['nivel'] !== $elemento->nivel;
 
             $elemento->fill($atributos)->save();
-            $this->registrarEdicion('planificacion.elemento.editado', 'Edición de un elemento del alcance', self::elemento($elemento, $proyecto), $elemento, $proyecto->id);
+            $this->bitacora->edicion('planificacion.elemento.editado', 'Edición de un elemento del alcance', self::elemento($elemento, $proyecto), $elemento, $proyecto->id);
 
             if ($cambiaDeNivel) {
-                $this->renivelarDescendientes($elemento, $todos);
+                $this->renivelarDescendientes($elemento, $existentes);
             }
 
             return $elemento;
@@ -84,7 +81,7 @@ class AlcanceService
 
             $anteriores = $elemento->only(self::CAMPOS);
             $elemento->delete();
-            $this->registrarBaja('planificacion.elemento.eliminado', 'Baja de un elemento del alcance', self::elemento($elemento, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.elemento.eliminado', 'Baja de un elemento del alcance', self::elemento($elemento, $proyecto), $anteriores, $proyecto->id);
         });
     }
 
@@ -113,10 +110,10 @@ class AlcanceService
      * Reglas que dependen de los demás datos del proyecto (D-23); devuelve los atributos que se guardan.
      *
      * @param  array{tipo: TipoElementoAlcance, codigo: string, nombre: string, descripcion: string|null, padre_id: string|null, orden: int, estimacion_puntos: int|null, criterios_aceptacion: list<string>}  $datos
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
      * @return array<string, mixed>
      */
-    private function validar(Proyecto $proyecto, array $datos, ?ElementoAlcance $elemento, Collection $todos): array
+    private function validar(Proyecto $proyecto, array $datos, ?ElementoAlcance $elemento, Collection $existentes): array
     {
         $plan = PlanProyecto::query()->where('proyecto_id', $proyecto->id)->first();
         $this->reglas->exigir($plan === null ? self::SIN_ENFOQUE : null);
@@ -127,17 +124,17 @@ class AlcanceService
             $this->reglas->exigir('El enfoque '.mb_strtolower($plan->enfoque->etiqueta())." no admite elementos de tipo {$datos['tipo']->etiqueta()}: elige ".Referencias::lista($nombres, ' o ').'.', 'tipo');
         }
 
-        $repetido = $todos->first(fn (ElementoAlcance $otro) => mb_strtolower($otro->codigo) === mb_strtolower($datos['codigo']) && $otro->id !== $elemento?->id);
+        $repetido = $existentes->first(fn (ElementoAlcance $otro) => mb_strtolower($otro->codigo) === mb_strtolower($datos['codigo']) && $otro->id !== $elemento?->id);
         $this->reglas->exigir($repetido === null ? null : "Ya hay un elemento con el código «{$repetido->codigo}» en el proyecto.", 'codigo');
 
-        $this->reglas->exigir(ArbolAlcance::errorDePadre($datos['padre_id'], $elemento?->id, $todos), 'padre_id');
+        $this->reglas->exigir(ArbolAlcance::errorDePadre($datos['padre_id'], $elemento?->id, $existentes), 'padre_id');
 
         if ($elemento !== null && $elemento->padre_id === null && $datos['padre_id'] !== null
             && AsignacionRaci::query()->where('proyecto_id', $proyecto->id)->where('elemento_alcance_id', $elemento->id)->exists()) {
             $this->reglas->exigir(self::MENSAJE_RACI_AL_MOVER, 'padre_id');
         }
 
-        $padre = $datos['padre_id'] === null ? null : $todos->firstWhere('id', $datos['padre_id']);
+        $padre = $datos['padre_id'] === null ? null : $existentes->firstWhere('id', $datos['padre_id']);
 
         return [
             ...$datos,
@@ -146,12 +143,12 @@ class AlcanceService
         ];
     }
 
-    /** @param  Collection<int, ElementoAlcance>  $todos */
-    private function renivelarDescendientes(ElementoAlcance $elemento, Collection $todos): void
+    /** @param  Collection<int, ElementoAlcance>  $existentes */
+    private function renivelarDescendientes(ElementoAlcance $elemento, Collection $existentes): void
     {
         $niveles = [$elemento->id => $elemento->nivel];
 
-        foreach (ArbolAlcance::descendientes($elemento->id, $todos) as $descendiente) {
+        foreach (ArbolAlcance::descendientes($elemento->id, $existentes) as $descendiente) {
             $niveles[$descendiente->id] = $niveles[$descendiente->padre_id] + 1;
             $descendiente->update(['nivel' => $niveles[$descendiente->id]]);
         }

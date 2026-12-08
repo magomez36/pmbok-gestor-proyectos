@@ -22,7 +22,7 @@ class ReglasPlanificacion
     /** Enfoque, alcance, cronograma, presupuesto y criterios: lo que congela la aprobación. */
     public const PLAN = 'plan';
 
-    /** Equipo, RACI, riesgos y comunicaciones: se mantienen durante todo el proyecto. */
+    /** Equipo, RACI, riesgos y comunicaciones: se mantienen mientras dure el proyecto. */
     public const VIVO = 'vivo';
 
     public const CAMPO = 'planificacion';

@@ -11,7 +11,6 @@ use App\Models\Proyecto;
 use App\Models\RegistroHoras;
 use App\Models\Riesgo;
 use App\Models\Tarea;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,13 +22,11 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class EquipoService
 {
-    use RegistraEnBitacora;
-
     /** Campos que se registran en la bitácora. */
     private const CAMPOS = ['nombre', 'rol', 'correo', 'dedicacion_porcentaje', 'costo_hora_centavos', 'fecha_alta', 'fecha_baja'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
@@ -46,7 +43,7 @@ class EquipoService
     {
         return $this->reglas->cambiar($proyecto->id, ReglasPlanificacion::VIVO, function (Proyecto $proyecto) use ($datos) {
             $miembro = MiembroEquipo::query()->forceCreate([...self::atributos($datos), 'proyecto_id' => $proyecto->id, 'capacitaciones' => []]);
-            $this->registrarAlta('planificacion.miembro.creado', 'Alta de un miembro del equipo', self::elemento($miembro, $proyecto), $miembro->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.miembro.creado', 'Alta de un miembro del equipo', self::elemento($miembro, $proyecto), $miembro->only(self::CAMPOS), $proyecto->id);
 
             return $miembro;
         });
@@ -59,7 +56,7 @@ class EquipoService
     {
         return $this->reglas->cambiar($miembro->proyecto_id, ReglasPlanificacion::VIVO, function (Proyecto $proyecto) use ($miembro, $datos) {
             $miembro->fill(self::atributos($datos))->save();
-            $this->registrarEdicion('planificacion.miembro.editado', 'Edición de un miembro del equipo', self::elemento($miembro, $proyecto), $miembro, $proyecto->id);
+            $this->bitacora->edicion('planificacion.miembro.editado', 'Edición de un miembro del equipo', self::elemento($miembro, $proyecto), $miembro, $proyecto->id);
 
             return $miembro;
         });
@@ -72,7 +69,7 @@ class EquipoService
 
             $anteriores = $miembro->only(self::CAMPOS);
             $miembro->delete();
-            $this->registrarBaja('planificacion.miembro.eliminado', 'Baja de un miembro del equipo', self::elemento($miembro, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.miembro.eliminado', 'Baja de un miembro del equipo', self::elemento($miembro, $proyecto), $anteriores, $proyecto->id);
         });
     }
 

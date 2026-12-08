@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Totales del presupuesto de un proyecto (spec 006, FR-017; data-model.md → "Cálculos"; research D-04): partidas por
  * categoría, BAC (sin la reserva), reserva, total, diferencia con el presupuesto preliminar del acta y diferencia entre
- * el valor planificado de las actividades y el BAC. Todo en centavos.
+ * el valor planificado de las actividades y el BAC. Importes en centavos.
  */
 final readonly class ResumenPresupuesto
 {

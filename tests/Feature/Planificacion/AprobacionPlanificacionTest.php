@@ -116,9 +116,9 @@ it('no aprueba dos veces: la segunda recibe el aviso y no hay otra versión 1', 
 it('si otra petición aprobó entre la comprobación y el cambio, avisa y no crea líneas base', function () {
     $aprobacion = new class(app(Auditoria::class), app(ReglasPlanificacion::class), app(EntregablesPlanificacion::class), app(EntregablesDeFase::class)) extends AprobacionPlanificacion
     {
-        protected function antesDeMarcar(PlanProyecto $plan): void
+        protected function antesDeMarcar(): void
         {
-            PlanProyecto::query()->whereKey($plan->id)->update(['aprobado_en' => now()]);
+            PlanProyecto::query()->update(['aprobado_en' => now()]);
         }
     };
 

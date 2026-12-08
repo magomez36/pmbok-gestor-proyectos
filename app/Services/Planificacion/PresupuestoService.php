@@ -6,7 +6,6 @@ use App\Models\Actividad;
 use App\Models\Catalogo;
 use App\Models\PartidaPresupuesto;
 use App\Models\Proyecto;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 
 /**
@@ -15,8 +14,6 @@ use App\Services\Acceso\Auditoria\ElementoAuditado;
  */
 class PresupuestoService
 {
-    use RegistraEnBitacora;
-
     public const MENSAJE_CATEGORIA = 'Elige una categoría del catálogo de categorías de presupuesto.';
 
     public const MENSAJE_ACTIVIDAD = 'Elige una actividad del cronograma de este proyecto que no sea un hito.';
@@ -25,7 +22,7 @@ class PresupuestoService
     private const CAMPOS = ['categoria', 'descripcion', 'monto_centavos', 'actividad_id', 'es_reserva'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
@@ -38,7 +35,7 @@ class PresupuestoService
             $this->validar($proyecto, $datos);
 
             $partida = PartidaPresupuesto::query()->forceCreate([...self::atributos($datos), 'proyecto_id' => $proyecto->id]);
-            $this->registrarAlta('planificacion.partida.creada', 'Alta de una partida del presupuesto', self::elemento($partida, $proyecto), $partida->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.partida.creada', 'Alta de una partida del presupuesto', self::elemento($partida, $proyecto), $partida->only(self::CAMPOS), $proyecto->id);
 
             return $partida;
         });
@@ -53,7 +50,7 @@ class PresupuestoService
             $this->validar($proyecto, $datos);
 
             $partida->fill(self::atributos($datos))->save();
-            $this->registrarEdicion('planificacion.partida.editada', 'Edición de una partida del presupuesto', self::elemento($partida, $proyecto), $partida, $proyecto->id);
+            $this->bitacora->edicion('planificacion.partida.editada', 'Edición de una partida del presupuesto', self::elemento($partida, $proyecto), $partida, $proyecto->id);
 
             return $partida;
         });
@@ -64,7 +61,7 @@ class PresupuestoService
         $this->reglas->cambiar($partida->proyecto_id, ReglasPlanificacion::PLAN, function (Proyecto $proyecto) use ($partida) {
             $anteriores = $partida->only(self::CAMPOS);
             $partida->delete();
-            $this->registrarBaja('planificacion.partida.eliminada', 'Baja de una partida del presupuesto', self::elemento($partida, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.partida.eliminada', 'Baja de una partida del presupuesto', self::elemento($partida, $proyecto), $anteriores, $proyecto->id);
         });
     }
 

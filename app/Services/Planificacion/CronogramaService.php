@@ -8,7 +8,6 @@ use App\Models\MiembroEquipo;
 use App\Models\PartidaPresupuesto;
 use App\Models\Proyecto;
 use App\Models\Tarea;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,8 +19,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class CronogramaService
 {
-    use RegistraEnBitacora;
-
     public const MENSAJE_ELEMENTO = 'Elige un elemento del alcance de este proyecto.';
 
     public const MENSAJE_RESPONSABLE = 'Elige un miembro del equipo de este proyecto.';
@@ -30,7 +27,7 @@ class CronogramaService
     private const CAMPOS = ['nombre', 'elemento_alcance_id', 'inicio_planificado', 'fin_planificado', 'es_hito', 'valor_planificado_centavos', 'responsable_miembro_id', 'orden', 'dependencias'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
@@ -56,7 +53,7 @@ class CronogramaService
                 'fin_real' => null,
                 'hito_cumplido_en' => null,
             ]);
-            $this->registrarAlta('planificacion.actividad.creada', 'Alta de una actividad del cronograma', self::elemento($actividad, $proyecto), $actividad->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.actividad.creada', 'Alta de una actividad del cronograma', self::elemento($actividad, $proyecto), $actividad->only(self::CAMPOS), $proyecto->id);
 
             return $actividad;
         });
@@ -71,7 +68,7 @@ class CronogramaService
             $this->validar($proyecto, $datos, $actividad);
 
             $actividad->fill(self::atributos($datos))->save();
-            $this->registrarEdicion('planificacion.actividad.editada', 'Edición de una actividad del cronograma', self::elemento($actividad, $proyecto), $actividad, $proyecto->id);
+            $this->bitacora->edicion('planificacion.actividad.editada', 'Edición de una actividad del cronograma', self::elemento($actividad, $proyecto), $actividad, $proyecto->id);
 
             return $actividad;
         });
@@ -84,7 +81,7 @@ class CronogramaService
 
             $anteriores = $actividad->only(self::CAMPOS);
             $actividad->delete();
-            $this->registrarBaja('planificacion.actividad.eliminada', 'Baja de una actividad del cronograma', self::elemento($actividad, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.actividad.eliminada', 'Baja de una actividad del cronograma', self::elemento($actividad, $proyecto), $anteriores, $proyecto->id);
         });
     }
 

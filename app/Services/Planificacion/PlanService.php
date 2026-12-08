@@ -20,8 +20,6 @@ use InvalidArgumentException;
  */
 class PlanService
 {
-    use RegistraEnBitacora;
-
     public const TIPOS = ['calidad' => 'criterios_calidad', 'aceptacion' => 'criterios_aceptacion'];
 
     public const MAXIMO_CRITERIOS = 30;

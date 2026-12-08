@@ -14,7 +14,7 @@ use Illuminate\Support\Collection as Coleccion;
 
 /**
  * Matriz RACI: rol de cada miembro del equipo sobre cada elemento de primer nivel del alcance (spec 006, historia 5;
- * FR-018, FR-019; data-model.md → asignaciones_raci; research D-02, D-15). Se mantiene durante todo el proyecto
+ * FR-018, FR-019; data-model.md → asignaciones_raci; research D-02, D-15). Se mantiene mientras dure el proyecto
  * (grupo `vivo`).
  */
 class RaciService

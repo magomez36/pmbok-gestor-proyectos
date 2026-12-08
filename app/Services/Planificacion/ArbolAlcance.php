@@ -40,45 +40,50 @@ final class ArbolAlcance
     /**
      * Motivo por el que `$padreId` no puede ser el padre del elemento `$elementoId` (null si es nuevo), o null.
      *
-     * @param  Collection<int, ElementoAlcance>  $todos  los elementos del proyecto
+     * @param  Collection<int, ElementoAlcance>  $existentes  los elementos del proyecto
      */
-    public static function errorDePadre(?string $padreId, ?string $elementoId, Collection $todos): ?string
+    public static function errorDePadre(?string $padreId, ?string $elementoId, Collection $existentes): ?string
     {
         if ($padreId === null) {
             return null;
         }
 
-        $padre = $todos->firstWhere('id', $padreId);
+        $padre = $existentes->firstWhere('id', $padreId);
 
-        if (! $padre instanceof ElementoAlcance) {
-            return self::MENSAJE_PADRE_AJENO;
-        }
-
-        if ($elementoId !== null && ($padreId === $elementoId || in_array($padreId, array_map(fn (ElementoAlcance $e) => $e->id, self::descendientes($elementoId, $todos)), true))) {
-            return self::MENSAJE_CICLO;
-        }
-
-        if (! self::admiteHijos($padre->tipo)) {
-            return "«{$padre->codigo} {$padre->nombre}» es ".self::articulo($padre->tipo).' '.mb_strtolower($padre->tipo->etiqueta()).' y no admite elementos dentro: elige otro padre.';
-        }
-
-        $profundidad = $elementoId === null ? 1 : self::profundidad($elementoId, $todos);
-
-        return $padre->nivel + $profundidad > self::NIVEL_MAXIMO ? self::MENSAJE_NIVELES : null;
+        return $padre instanceof ElementoAlcance ? self::errorDeColocacion($padre, $elementoId, $existentes) : self::MENSAJE_PADRE_AJENO;
     }
 
     /**
-     * Todos los elementos que cuelgan de `$id`, en el orden del árbol.
+     * Motivo por el que el elemento (null si es nuevo) no puede ir dentro de `$padre`: un ciclo, un padre que no admite
+     * hijos o más niveles de los permitidos.
      *
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
+     */
+    private static function errorDeColocacion(ElementoAlcance $padre, ?string $elementoId, Collection $existentes): ?string
+    {
+        $propios = $elementoId === null ? [] : [$elementoId, ...array_map(fn (ElementoAlcance $e) => $e->id, self::descendientes($elementoId, $existentes))];
+        $profundidad = $elementoId === null ? 1 : self::profundidad($elementoId, $existentes);
+
+        return match (true) {
+            in_array($padre->id, $propios, true) => self::MENSAJE_CICLO,
+            ! self::admiteHijos($padre->tipo) => "«{$padre->codigo} {$padre->nombre}» es ".self::articulo($padre->tipo).' '.mb_strtolower($padre->tipo->etiqueta()).' y no admite elementos dentro: elige otro padre.',
+            $padre->nivel + $profundidad > self::NIVEL_MAXIMO => self::MENSAJE_NIVELES,
+            default => null,
+        };
+    }
+
+    /**
+     * Los elementos que cuelgan de `$id`, a cualquier profundidad, en el orden del árbol.
+     *
+     * @param  Collection<int, ElementoAlcance>  $existentes
      * @return list<ElementoAlcance>
      */
-    public static function descendientes(string $id, Collection $todos): array
+    public static function descendientes(string $id, Collection $existentes): array
     {
         $resultado = [];
 
-        foreach (self::hijos($id, $todos) as $hijo) {
-            $resultado = [...$resultado, $hijo, ...self::descendientes($hijo->id, $todos)];
+        foreach (self::hijos($id, $existentes) as $hijo) {
+            $resultado = [...$resultado, $hijo, ...self::descendientes($hijo->id, $existentes)];
         }
 
         return $resultado;
@@ -87,25 +92,25 @@ final class ArbolAlcance
     /**
      * Niveles del subárbol de `$id`, contando el propio elemento (una hoja tiene 1).
      *
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
      */
-    public static function profundidad(string $id, Collection $todos): int
+    public static function profundidad(string $id, Collection $existentes): int
     {
-        $hijos = self::hijos($id, $todos);
+        $hijos = self::hijos($id, $existentes);
 
-        return 1 + ($hijos === [] ? 0 : max(array_map(fn (ElementoAlcance $hijo) => self::profundidad($hijo->id, $todos), $hijos)));
+        return 1 + ($hijos === [] ? 0 : max(array_map(fn (ElementoAlcance $hijo) => self::profundidad($hijo->id, $existentes), $hijos)));
     }
 
     /**
      * El árbol ordenado (orden y después código), con la suma de puntos de las historias de cada nodo (null si no hay).
      *
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
      * @return list<array{elemento: ElementoAlcance, hijos: list<mixed>, puntos: int|null}>
      */
-    public static function arbol(Collection $todos, ?string $padreId = null): array
+    public static function arbol(Collection $existentes, ?string $padreId = null): array
     {
-        return array_map(function (ElementoAlcance $elemento) use ($todos) {
-            $hijos = self::arbol($todos, $elemento->id);
+        return array_map(function (ElementoAlcance $elemento) use ($existentes) {
+            $hijos = self::arbol($existentes, $elemento->id);
             $puntosHijos = array_filter(array_map(fn (array $hijo) => $hijo['puntos'], $hijos), fn (?int $puntos) => $puntos !== null);
             $propios = $elemento->tipo === TipoElementoAlcance::Historia ? $elemento->estimacion_puntos : null;
 
@@ -114,33 +119,33 @@ final class ArbolAlcance
                 'hijos' => $hijos,
                 'puntos' => $propios ?? ($puntosHijos === [] ? null : array_sum($puntosHijos)),
             ];
-        }, self::hijos($padreId, $todos));
+        }, self::hijos($padreId, $existentes));
     }
 
     /**
      * Los elementos en el orden en que se recorre el árbol (para listas desplegables y la línea base de alcance).
      *
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
      * @return list<ElementoAlcance>
      */
-    public static function enOrden(Collection $todos): array
+    public static function enOrden(Collection $existentes): array
     {
         $resultado = [];
 
-        foreach (self::hijos(null, $todos) as $raiz) {
-            $resultado = [...$resultado, $raiz, ...self::descendientes($raiz->id, $todos)];
+        foreach (self::hijos(null, $existentes) as $raiz) {
+            $resultado = [...$resultado, $raiz, ...self::descendientes($raiz->id, $existentes)];
         }
 
         return $resultado;
     }
 
     /**
-     * @param  Collection<int, ElementoAlcance>  $todos
+     * @param  Collection<int, ElementoAlcance>  $existentes
      * @return list<ElementoAlcance>
      */
-    private static function hijos(?string $padreId, Collection $todos): array
+    private static function hijos(?string $padreId, Collection $existentes): array
     {
-        return $todos->filter(fn (ElementoAlcance $elemento) => $elemento->padre_id === $padreId)
+        return $existentes->filter(fn (ElementoAlcance $elemento) => $elemento->padre_id === $padreId)
             ->sortBy([['orden', 'asc'], fn (ElementoAlcance $a, ElementoAlcance $b) => strnatcmp($a->codigo, $b->codigo)])
             ->values()->all();
     }

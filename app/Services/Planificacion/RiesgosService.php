@@ -8,7 +8,6 @@ use App\Models\Enums\EstrategiaRiesgo;
 use App\Models\MiembroEquipo;
 use App\Models\Proyecto;
 use App\Models\Riesgo;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -16,13 +15,11 @@ use MongoDB\Driver\Exception\BulkWriteException;
 
 /**
  * Registro de riesgos (spec 006, historia 6; FR-020 a FR-022; data-model.md → riesgos; research D-03, D-09). La 006
- * registra y edita los riesgos; su estado y su seguimiento son de la spec 008. Se mantiene durante todo el proyecto
+ * registra y edita los riesgos; su estado y su seguimiento son de la spec 008. Se mantiene mientras dure el proyecto
  * (grupo `vivo`).
  */
 class RiesgosService
 {
-    use RegistraEnBitacora;
-
     public const MENSAJE_TIPO = 'Elige un tipo del catálogo de tipos de riesgo.';
 
     public const MENSAJE_RESPONSABLE = 'Elige un miembro del equipo de este proyecto.';
@@ -33,7 +30,7 @@ class RiesgosService
     private const CAMPOS = ['codigo', 'descripcion', 'tipo', 'probabilidad', 'impacto', 'severidad', 'estrategia', 'plan_respuesta', 'responsable_miembro_id', 'disparadores'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
@@ -78,7 +75,7 @@ class RiesgosService
             $this->validar($proyecto, $datos);
 
             $riesgo->fill(self::atributos($datos))->save();
-            $this->registrarEdicion('planificacion.riesgo.editado', 'Edición de un riesgo', self::elemento($riesgo, $proyecto), $riesgo, $proyecto->id);
+            $this->bitacora->edicion('planificacion.riesgo.editado', 'Edición de un riesgo', self::elemento($riesgo, $proyecto), $riesgo, $proyecto->id);
 
             return $riesgo;
         });
@@ -91,7 +88,7 @@ class RiesgosService
 
             $anteriores = $riesgo->only(self::CAMPOS);
             $riesgo->delete();
-            $this->registrarBaja('planificacion.riesgo.eliminado', 'Baja de un riesgo', self::elemento($riesgo, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.riesgo.eliminado', 'Baja de un riesgo', self::elemento($riesgo, $proyecto), $anteriores, $proyecto->id);
         });
     }
 
@@ -131,7 +128,7 @@ class RiesgosService
                 'estado' => EstadoRiesgo::Identificado,
                 'seguimientos' => [],
             ]);
-            $this->registrarAlta('planificacion.riesgo.creado', 'Alta de un riesgo', self::elemento($riesgo, $proyecto), $riesgo->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.riesgo.creado', 'Alta de un riesgo', self::elemento($riesgo, $proyecto), $riesgo->only(self::CAMPOS), $proyecto->id);
 
             return $riesgo;
         });

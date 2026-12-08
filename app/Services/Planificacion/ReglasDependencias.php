@@ -140,12 +140,9 @@ final class ReglasDependencias
 
         $visitadas[$desde] = true;
 
-        foreach ($porId[$desde]['dependencias'] as $dependencia) {
-            if (self::alcanza($dependencia['actividad_id'], $objetivo, $porId, $visitadas)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            array_column($porId[$desde]['dependencias'], 'actividad_id'),
+            fn (string $predecesora) => self::alcanza($predecesora, $objetivo, $porId, $visitadas),
+        );
     }
 }

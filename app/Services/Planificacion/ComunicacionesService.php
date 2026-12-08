@@ -6,18 +6,15 @@ use App\Models\Comunicacion;
 use App\Models\Interesado;
 use App\Models\MiembroEquipo;
 use App\Models\Proyecto;
-use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Acceso\Auditoria\ElementoAuditado;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Plan de comunicaciones (spec 006, historia 7; FR-023; data-model.md → comunicaciones). La audiencia son interesados
- * del registro de la spec 004, que no deja borrar a quien es audiencia. Se mantiene durante todo el proyecto (`vivo`).
+ * del registro de la spec 004, que no deja borrar a quien es audiencia. Se mantiene mientras dure el proyecto (`vivo`).
  */
 class ComunicacionesService
 {
-    use RegistraEnBitacora;
-
     public const MENSAJE_AUDIENCIA = 'Elige interesados del registro de este proyecto.';
 
     public const MENSAJE_RESPONSABLE = 'Elige un miembro del equipo de este proyecto.';
@@ -26,7 +23,7 @@ class ComunicacionesService
     private const CAMPOS = ['informacion', 'interesado_ids', 'metodo', 'frecuencia', 'formato', 'responsable_miembro_id'];
 
     public function __construct(
-        private readonly Auditoria $auditoria,
+        private readonly BitacoraPlanificacion $bitacora,
         private readonly ReglasPlanificacion $reglas,
     ) {}
 
@@ -51,7 +48,7 @@ class ComunicacionesService
             $this->validar($proyecto, $datos);
 
             $comunicacion = Comunicacion::query()->forceCreate([...self::atributos($datos), 'proyecto_id' => $proyecto->id]);
-            $this->registrarAlta('planificacion.comunicacion.creada', 'Alta de una comunicación', self::elemento($comunicacion, $proyecto), $comunicacion->only(self::CAMPOS), $proyecto->id);
+            $this->bitacora->alta('planificacion.comunicacion.creada', 'Alta de una comunicación', self::elemento($comunicacion, $proyecto), $comunicacion->only(self::CAMPOS), $proyecto->id);
 
             return $comunicacion;
         });
@@ -66,7 +63,7 @@ class ComunicacionesService
             $this->validar($proyecto, $datos);
 
             $comunicacion->fill(self::atributos($datos))->save();
-            $this->registrarEdicion('planificacion.comunicacion.editada', 'Edición de una comunicación', self::elemento($comunicacion, $proyecto), $comunicacion, $proyecto->id);
+            $this->bitacora->edicion('planificacion.comunicacion.editada', 'Edición de una comunicación', self::elemento($comunicacion, $proyecto), $comunicacion, $proyecto->id);
 
             return $comunicacion;
         });
@@ -77,7 +74,7 @@ class ComunicacionesService
         $this->reglas->cambiar($comunicacion->proyecto_id, ReglasPlanificacion::VIVO, function (Proyecto $proyecto) use ($comunicacion) {
             $anteriores = $comunicacion->only(self::CAMPOS);
             $comunicacion->delete();
-            $this->registrarBaja('planificacion.comunicacion.eliminada', 'Baja de una comunicación', self::elemento($comunicacion, $proyecto), $anteriores, $proyecto->id);
+            $this->bitacora->baja('planificacion.comunicacion.eliminada', 'Baja de una comunicación', self::elemento($comunicacion, $proyecto), $anteriores, $proyecto->id);
         });
     }
 

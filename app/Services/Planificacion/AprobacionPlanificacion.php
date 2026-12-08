@@ -89,7 +89,7 @@ class AprobacionPlanificacion
      * Punto de prueba: lo que pase justo antes de marcar el plan como aprobado (en los tests, otra aprobación que se
      * adelanta). En la aplicación no hace nada.
      */
-    protected function antesDeMarcar(PlanProyecto $plan): void
+    protected function antesDeMarcar(): void
     {
         // Sin efecto fuera de los tests.
     }
@@ -101,7 +101,7 @@ class AprobacionPlanificacion
         $this->reglas->exigir($fallida['motivo'] ?? null, 'aprobacion');
 
         $plan = PlanProyecto::query()->where('proyecto_id', $proyecto->id)->firstOrFail();
-        $this->antesDeMarcar($plan);
+        $this->antesDeMarcar();
 
         $momento = now();
         $actor = EntregablesDeFase::actor();

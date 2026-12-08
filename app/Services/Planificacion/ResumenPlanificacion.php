@@ -53,13 +53,14 @@ class ResumenPlanificacion
         $lista = $definiciones->map(function (DefinicionEntregable $definicion) use ($proyecto, $completos, $evaluacion, $pantallas) {
             $completo = (bool) ($completos[$definicion->clave] ?? false);
             $automatico = isset(self::PANTALLAS[$definicion->clave]);
+            $motivo = $automatico ? $evaluacion[$definicion->clave]['motivo'] : 'Lo marca el gerente desde el detalle del proyecto.';
 
             return [
                 'clave' => $definicion->clave,
                 'nombre' => $definicion->nombre,
                 'obligatorio' => $definicion->obligatorio,
                 'completo' => $completo,
-                'motivo' => $completo ? null : ($automatico ? $evaluacion[$definicion->clave]['motivo'] : 'Lo marca el gerente desde el detalle del proyecto.'),
+                'motivo' => $completo ? null : $motivo,
                 'url' => match (true) {
                     ! $automatico => route('proyectos.show', $proyecto),
                     $pantallas[$definicion->clave] === null => null,
