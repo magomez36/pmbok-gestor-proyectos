@@ -6,9 +6,21 @@
 
 **Creada**: 2026-12-08
 
-**Estado**: Borrador
+**Estado**: Aclarada (2026-12-08), lista para el plan
 
 **Entrada**: descripción de `plan.md` §4 (spec 007): "En la fase de Ejecución el gerente y su equipo gestionan las tareas derivadas de la planificación en un tablero Kanban con responsable, estado, porcentaje de avance y fechas. Se registran las horas trabajadas y los costos reales por tarea, y los incidentes con su prioridad, responsable y resolución. Los entregables terminados se presentan al cliente, que los acepta o rechaza con un motivo; un entregable rechazado vuelve a trabajo. El avance y los costos reales deben quedar disponibles para medir el desempeño frente a las líneas base."
+
+## Clarifications
+
+### Session 2026-12-08
+
+Modo autónomo autorizado por Valentina: en cada pregunta se adoptó la opción recomendada, según `plan.md`, el PMBOK 7 y los contratos de la 003 (registrado en `research.md`, D-01 a D-05). Ninguna decisión cambia un contrato de la 003 ni el comportamiento de otra spec.
+
+- Q: ¿En qué fases se puede registrar el trabajo de la ejecución? → A: Tareas, horas, costos e hitos en Ejecución y en Seguimiento y control (el trabajo sigue mientras la 008 mide); incidentes y entregables al cliente también en Cierre, porque la 009 comprueba la aceptación de todos los entregables. Nada con el proyecto cerrado (FR-001).
+- Q: ¿Cómo se calcula el avance real de una actividad a partir de sus tareas? → A: Media simple de los avances de sus tareas, redondeada al entero; fecha real de inicio, la primera de sus tareas; fecha real de fin, la última cuando todas están hechas. Ponderar por horas exigiría estimaciones que el contrato no tiene, y la 008 solo necesita el porcentaje y la fecha real de inicio (FR-008).
+- Q: ¿Cuándo se completa cada entregable de la Ejecución? → A: Tareas: al menos una y todas con responsable. Horas y costos: al menos un registro de horas (las horas llevan su costo; los otros costos son opcionales). Incidentes (opcional): al menos uno. Entregables al cliente: al menos uno y todos presentados o aceptados, ninguno en trabajo ni rechazado (FR-003).
+- Q: ¿Qué estado tiene un entregable que el cliente rechaza? → A: "Rechazado", que la interfaz explica como "vuelve a trabajo": se puede corregir y presentar de nuevo, y el historial de presentaciones conserva cada decisión con su motivo. La aceptación es definitiva (FR-019).
+- Q: ¿Se pueden eliminar los incidentes y quién es su responsable? → A: No se eliminan (son un registro: se cierran); el responsable es obligatorio, porque la spec pide "prioridad, responsable y resolución" (FR-015, FR-016).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
