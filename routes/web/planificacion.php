@@ -51,9 +51,9 @@ Route::middleware('interno')->prefix('/proyectos/{proyecto}/planificacion')->nam
     Route::get('/criterios', [CriterioController::class, 'index'])->name('criterios.index');
     Route::get('/criterios/{tipo}/crear', [CriterioController::class, 'create'])->name('criterios.create');
     Route::post('/criterios/{tipo}', [CriterioController::class, 'store'])->name('criterios.store');
-    Route::get('/criterios/{tipo}/{indice}/editar', [CriterioController::class, 'edit'])->name('criterios.edit');
-    Route::put('/criterios/{tipo}/{indice}', [CriterioController::class, 'update'])->name('criterios.update');
-    Route::delete('/criterios/{tipo}/{indice}', [CriterioController::class, 'destroy'])->name('criterios.destroy');
+    Route::get('/criterios/{tipo}/{indice}/editar', [CriterioController::class, 'edit'])->whereNumber('indice')->name('criterios.edit');
+    Route::put('/criterios/{tipo}/{indice}', [CriterioController::class, 'update'])->whereNumber('indice')->name('criterios.update');
+    Route::delete('/criterios/{tipo}/{indice}', [CriterioController::class, 'destroy'])->whereNumber('indice')->name('criterios.destroy');
 
     // Historia 9: aprobación y congelación de las líneas base.
     Route::get('/aprobacion', [AprobacionController::class, 'create'])->name('aprobacion.create');

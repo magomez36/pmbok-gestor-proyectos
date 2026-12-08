@@ -201,15 +201,15 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T067 [P] [US8] Test de `GuardarCriterioRequest` por tipo (data-model.md `PlanProyecto.criterios_calidad`, `PlanProyecto.criterios_aceptacion`) en tests/Feature/Planificacion/GuardarCriterioRequestTest.php
-- [ ] T068 [P] [US8] Test de `PlanService` (criterios): añadir, editar y eliminar por posición; comprobación `original` que avisa si cambió en otra pestaña (research D-20); límite de 30; sin plan no se puede; impedimentos de `paraPlan`; entregable completo solo con los dos tipos; bitácora `planificacion.criterio.*` con `datos.tipo`, en tests/Feature/Planificacion/CriteriosServiceTest.php
-- [ ] T069 [P] [US8] Test HTTP: dos tablas, estados vacíos, tipo inválido 404, índice inexistente 404, formulario, en tests/Feature/Planificacion/CriteriosHttpTest.php
+- [X] T067 [P] [US8] Test de `GuardarCriterioRequest` por tipo (data-model.md `PlanProyecto.criterios_calidad`, `PlanProyecto.criterios_aceptacion`) en tests/Feature/Planificacion/GuardarCriterioRequestTest.php
+- [X] T068 [P] [US8] Test de `PlanService` (criterios): añadir, editar y eliminar por posición; comprobación `original` que avisa si cambió en otra pestaña (research D-20); límite de 30; sin plan no se puede; impedimentos de `paraPlan`; entregable completo solo con los dos tipos; bitácora `planificacion.criterio.*` con `datos.tipo`, en tests/Feature/Planificacion/CriteriosServiceTest.php
+- [X] T069 [P] [US8] Test HTTP: dos tablas, estados vacíos, tipo inválido 404, índice inexistente 404, formulario, en tests/Feature/Planificacion/CriteriosHttpTest.php
 
 ### Implementación
 
-- [ ] T070 [US8] Métodos de criterios en app/Services/Planificacion/PlanService.php
-- [ ] T071 [P] [US8] `GuardarCriterioRequest` (data-model.md `PlanProyecto.criterios_calidad`, `PlanProyecto.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarCriterioRequest.php
-- [ ] T072 [US8] `CriterioController`, rutas y vistas `criterios/index` y `criterios/formulario`
+- [X] T070 [US8] Métodos de criterios en app/Services/Planificacion/PlanService.php
+- [X] T071 [P] [US8] `GuardarCriterioRequest` (data-model.md `PlanProyecto.criterios_calidad`, `PlanProyecto.criterios_aceptacion`) en app/Http/Requests/Planificacion/GuardarCriterioRequest.php
+- [X] T072 [US8] `CriterioController`, rutas y vistas `criterios/index` y `criterios/formulario`
 
 ---
 
