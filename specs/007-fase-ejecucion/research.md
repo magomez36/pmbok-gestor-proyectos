@@ -1,0 +1,69 @@
+# Research: Fase de Ejecución (spec 007)
+
+Decisiones de la spec 007. Modo autónomo autorizado por Valentina: en cada duda se adoptó la opción recomendada, salvo que contradijera `prompt.md`, la constitución o un contrato de la 003. D-01 a D-05 son las respuestas de `/speckit-clarify`; D-06 en adelante son decisiones de `/speckit-plan`.
+
+## Decisiones de la aclaración (`/speckit-clarify`)
+
+### D-01. Fases en las que se registra el trabajo
+- **Decisión:** dos grupos de reglas. **Trabajo** (tareas, horas, costos e hitos): proyecto en Ejecución o en Seguimiento y control, sin cerrar. **Entrega** (incidentes y entregables al cliente): además en Cierre. Nada con el proyecto cerrado.
+- **Justificación:** el PMBOK 7 trata el trabajo y su medición como dominios que se solapan; la 008 mide el valor ganado mientras el trabajo continúa. La 009 comprueba que todos los entregables estén aceptados, así que en Cierre todavía se presentan y deciden.
+- **Alternativas descartadas:** solo en Ejecución (la 008 no tendría avance nuevo que medir en su fase).
+
+### D-02. Avance real de una actividad
+- **Decisión:** media simple de los avances de sus tareas (redondeada); fecha real de inicio, la primera de sus tareas; fecha real de fin, la última, solo con todas sus tareas hechas. Sin tareas: avance 0 y sin fechas reales. Los hitos se marcan como cumplidos a mano.
+- **Justificación:** la 008 usa `actividades.porcentaje_avance` e `inicio_real` para el valor ganado y `hito_cumplido_en` para los hitos (`CalculadoraIndicadores`). Ponderar por horas exigiría estimaciones que el contrato no tiene.
+
+### D-03. Reglas de los entregables de la Ejecución
+- **Decisión:** `ejecucion.tareas`: ≥ 1 tarea y todas con responsable. `ejecucion.registro_trabajo`: ≥ 1 registro de horas. `ejecucion.registro_incidentes` (opcional): ≥ 1 incidente. `ejecucion.entregas_cliente`: ≥ 1 entregable al cliente y todos presentados o aceptados.
+- **Justificación:** las descripciones del catálogo inicial de la 003 ("trabajo organizado en tareas con su responsable", "horas y costos reales registrados contra las tareas", "entregables presentados al cliente").
+
+### D-04. Entregable rechazado
+- **Decisión:** el estado queda `rechazado` y la interfaz lo explica como "Rechazado (vuelve a trabajo)"; se puede editar y presentar de nuevo. Cada presentación guarda su resultado, fecha, quién decidió y motivo. La aceptación es definitiva (`aceptado_en`).
+- **Justificación:** el enum del contrato tiene `rechazado`; conservarlo deja ver el motivo hasta la nueva presentación. El KPI de entregables aceptados (010) cuenta los presentados y los aceptados.
+
+### D-05. Incidentes
+- **Decisión:** no se eliminan (se cierran); responsable obligatorio; código `INC-NN` siguiente al mayor del proyecto, con un reintento si el índice único `incidentes_codigo_unique` rechaza el alta (igual que los riesgos de la 006).
+
+## Decisiones del plan (`/speckit-plan`)
+
+### D-06. Autorización
+- **Decisión:** Gates `proyecto.ver` y `proyecto.gestionar` de la 002 en cada acción, como la 004 y la 006: 404 y bitácora al gerente ajeno, 403 de solo lectura al Superadmin. Los registros hijos se buscan dentro del proyecto de la ruta.
+
+### D-07. Reglas y transacción común: `ReglasEjecucion::cambiar()`
+- **Decisión:** `ReglasEjecucion` devuelve el impedimento de cada grupo (D-01) y `cambiar($proyectoId, $grupo, fn)` abre la transacción de MongoDB, relee el proyecto, comprueba el impedimento, hace el cambio y sincroniza los entregables de la fase (`EntregablesEjecucion::sincronizar()`, que llama a `EntregablesDeFase::completar()` o `reabrir()` solo cuando cambia el estado). Mismo patrón que la 006 (D-07 y D-08 de la 006).
+
+### D-08. Bitácora
+- **Decisión:** se reutiliza `App\Services\Planificacion\BitacoraPlanificacion` (spec 006, misma responsable) para las altas, ediciones y bajas, y `Auditoria` directamente para las acciones con datos propios (mover una tarea, cambiar el estado de un incidente, presentar y decidir un entregable). Códigos `ejecucion.*` (data-model.md).
+- **Justificación:** evita duplicar código (SonarQube) sin cambiar archivos de la 006.
+
+### D-09. Concurrencia
+- **Decisión:** la decisión sobre un entregable presentado es una actualización condicional (`where estado = presentado`); si no modifica nada, se avisa. El código del incidente se reintenta una vez ante el índice único. El resto: gana la última edición.
+
+### D-10. Fechas
+- **Decisión:** fechas reales y de registro como días del calendario a medianoche UTC (cast `immutable_date` del contrato), escritas con `FechasInicio::diaDelCalendario()` y mostradas con `FechasInicio::diaVisible()` (spec 004, reutilizado como en la 006). "Hoy" es `Fechas::ahora()` en la zona de presentación. Los momentos (`reportado_en`, `resuelto_en`, `aceptado_en`, las fechas de las presentaciones) con `now()` y `x-ui.fecha`. **Los tests fijan la fecha y la hora** con `Carbon::setTestNow()`, también en horas de la noche de Ecuador (UTC-5), para no depender del reloj.
+
+### D-11. Importes y horas
+- **Decisión:** importes con `App\Services\Planificacion\Importe` (formato español, centavos enteros). Horas como texto con coma decimal (`2,5`) de 0,01 a 24 con hasta dos decimales; se guardan como `float`. Costo de las horas = `round(horas × costo_hora_centavos)`.
+
+### D-12. Tablero Kanban accesible
+- **Decisión:** cuatro `<section>` (una por estado) con su `<h2>` y su número de tareas, en una rejilla que pasa a una columna en pantallas estrechas; cada tarjeta es un `x-ui.tarjeta` con su título (enlace a la edición), actividad, responsable, avance ("40 %") y fechas, y un formulario "Mover a" con un `x-formulario.seleccion` y un botón. Sin arrastrar ni JavaScript propio. El orden del documento es el de las columnas.
+- **Justificación:** WCAG 2.2 AA (2.1.1 teclado, 2.5.7 movimientos de arrastre: hay alternativa sin arrastrar). Diseño congelado: solo componentes y utilidades de maquetación.
+
+### D-13. Reutilización de piezas de la 006 y la 004
+- **Decisión:** los Form Requests extienden `App\Http\Requests\Planificacion\SolicitudPlanificacion` (autoriza `proyecto.gestionar` y trae las reglas de importes, listas y días); las vistas incluyen `planificacion.partes.eliminar` para el diálogo de eliminar. No se modifica ningún archivo de otra spec.
+- **Justificación:** misma responsable; menos código duplicado (SonarQube, la 006 tuvo 22 issues nuevos).
+
+### D-14. Pantallas y navegación
+- **Decisión:** rutas bajo `/proyectos/{proyecto}/ejecucion…` (`routes/web/ejecucion.php`, grupo `interno`); pantallas: resumen, tablero, hitos, registro de trabajo (horas y costos), incidentes y entregables al cliente; navegación de la fase y el indicador del ciclo de vida en todas. El detalle del proyecto enlaza con el resumen mediante `ejecucion/partes/enlaces-proyecto.blade.php` (docs/contratos.md §8), sin tocar `detalle.blade.php`.
+
+### D-15. Lectura de datos de otras specs
+- **Decisión:** se leen sin modificarlos el cronograma y el equipo (006), la línea base de costo vigente (006/008) para el BAC y los catálogos (003). La 007 solo escribe en `actividades` sus campos reales (`porcentaje_avance`, `inicio_real`, `fin_real`, `hito_cumplido_en`), que la 006 deja para la ejecución.
+
+### D-16. Evitar los issues de SonarQube de la 006
+- **Decisión:** sin campos ni parámetros sin usar (la bitácora es una clase inyectada, no un trait), métodos con como mucho 3 `return`, sin ternarios anidados y sin la palabra «todo» en comentarios ni identificadores (Sonar la toma por un `TODO`).
+
+### D-17. Sin datos de demostración nuevos ni dependencias
+- **Decisión:** PRY-003 y PRY-004 ya tienen tareas, horas, costos, incidentes y entregables coherentes; la verificación usa un proyecto de prueba nuevo. Sin paquetes nuevos.
+
+### D-18. Cardinalidad de métricas (spec 011)
+- **Decisión:** la 007 añade unas 37 rutas en un área (`ejecucion`). El test de la 011 usa las rutas reales más un margen de 150: con la 007, unas 190 rutas reales, muy por debajo del límite; no hace falta tocar la 011.
