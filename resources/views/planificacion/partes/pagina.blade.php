@@ -4,6 +4,7 @@
     Uso: @extends('planificacion.partes.pagina', ['titulo' => …, 'descripcion' => …, 'actual' => 'equipo', 'migas' => [[texto, url]]])
     actual: pantalla de la navegación (null en los formularios, que se abandonan con "Cancelar").
     impedimento: motivo por el que la pantalla está en modo lectura (el controlador lo calcula; null si se puede cambiar).
+    sinEncabezado: true si el único <h1> lo pone x-ui.confirmacion (modo página).
     Secciones: acciones (botones del encabezado) y planificacion (contenido).
 --}}
 @extends('layouts.app')
@@ -26,11 +27,16 @@
         ];
     @endphp
 
-    <x-ui.encabezado-pagina :titulo="$titulo" id="titulo-pagina" :descripcion="$descripcion ?? null" :migas="$rastro">
-        @hasSection('acciones')
-            <x-slot:acciones>@yield('acciones')</x-slot:acciones>
-        @endif
-    </x-ui.encabezado-pagina>
+    @if ($sinEncabezado ?? false)
+        {{-- Pantallas cuyo único <h1> lo pone x-ui.confirmacion (modo página). --}}
+        <x-ui.migas :items="$rastro" />
+    @else
+        <x-ui.encabezado-pagina :titulo="$titulo" id="titulo-pagina" :descripcion="$descripcion ?? null" :migas="$rastro">
+            @hasSection('acciones')
+                <x-slot:acciones>@yield('acciones')</x-slot:acciones>
+            @endif
+        </x-ui.encabezado-pagina>
+    @endif
 
     <x-formulario.resumen-errores />
     @foreach (['planificacion', 'miembro', 'elemento', 'actividad', 'partida', 'raci', 'riesgo', 'comunicacion', 'criterio', 'aprobacion'] as $campo)

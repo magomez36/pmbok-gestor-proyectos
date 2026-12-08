@@ -32,16 +32,25 @@ class ResumenPlanificacion
     public function __construct(private readonly EntregablesPlanificacion $entregables) {}
 
     /**
-     * @return array{entregables: list<array{clave: string, nombre: string, obligatorio: bool, completo: bool, motivo: string|null, url: string}>, completos: int, total: int, aprobadaEn: CarbonImmutable|null}
+     * La pantalla de las líneas base es la aprobación mientras no estén aprobadas (solo para quien gestiona) y, después,
+     * su historial en Seguimiento y control (spec 008).
+     *
+     * @return array{entregables: list<array{clave: string, nombre: string, obligatorio: bool, completo: bool, motivo: string|null, url: string|null}>, completos: int, total: int, aprobadaEn: CarbonImmutable|null}
      */
-    public function para(Proyecto $proyecto): array
+    public function para(Proyecto $proyecto, bool $puedeGestionar = true): array
     {
         $definiciones = DefinicionEntregable::query()->where('fase', Fase::Planificacion->value)->where('activo', true)->orderBy('orden')->get();
         $completos = EntregableProyecto::query()->where('proyecto_id', $proyecto->id)->where('fase', Fase::Planificacion->value)
             ->pluck('completado', 'clave');
         $evaluacion = $this->entregables->evaluar($proyecto);
+        $aprobadaEn = PlanProyecto::query()->where('proyecto_id', $proyecto->id)->first()?->aprobado_en;
+        $pantallas = [...self::PANTALLAS, EntregablesPlanificacion::LINEAS_BASE => match (true) {
+            $aprobadaEn !== null => 'control.lineas-base.index',
+            $puedeGestionar => 'planificacion.aprobacion.create',
+            default => null,
+        }];
 
-        $lista = $definiciones->map(function (DefinicionEntregable $definicion) use ($proyecto, $completos, $evaluacion) {
+        $lista = $definiciones->map(function (DefinicionEntregable $definicion) use ($proyecto, $completos, $evaluacion, $pantallas) {
             $completo = (bool) ($completos[$definicion->clave] ?? false);
             $automatico = isset(self::PANTALLAS[$definicion->clave]);
 
@@ -51,7 +60,11 @@ class ResumenPlanificacion
                 'obligatorio' => $definicion->obligatorio,
                 'completo' => $completo,
                 'motivo' => $completo ? null : ($automatico ? $evaluacion[$definicion->clave]['motivo'] : 'Lo marca el gerente desde el detalle del proyecto.'),
-                'url' => route($automatico ? self::PANTALLAS[$definicion->clave] : 'proyectos.show', $proyecto),
+                'url' => match (true) {
+                    ! $automatico => route('proyectos.show', $proyecto),
+                    $pantallas[$definicion->clave] === null => null,
+                    default => route($pantallas[$definicion->clave], $proyecto),
+                },
             ];
         })->values()->all();
 
@@ -59,7 +72,7 @@ class ResumenPlanificacion
             'entregables' => $lista,
             'completos' => count(array_filter($lista, fn (array $entregable) => $entregable['completo'])),
             'total' => count($lista),
-            'aprobadaEn' => PlanProyecto::query()->where('proyecto_id', $proyecto->id)->first()?->aprobado_en,
+            'aprobadaEn' => $aprobadaEn,
         ];
     }
 }

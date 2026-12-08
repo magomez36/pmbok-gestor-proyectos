@@ -33,7 +33,13 @@
                     <x-ui.insignia :tipo="$entregable['completo'] ? 'exito' : 'advertencia'">{{ $entregable['completo'] ? 'Completo' : 'Pendiente' }}</x-ui.insignia>
                 </td>
                 <td>{{ $entregable['motivo'] ?? '—' }}</td>
-                <td><x-ui.enlace :href="$entregable['url']">Abrir<span class="sr-only"> {{ $entregable['nombre'] }}</span></x-ui.enlace></td>
+                <td>
+                    @if ($entregable['url'] !== null)
+                        <x-ui.enlace :href="$entregable['url']">Abrir<span class="sr-only"> {{ $entregable['nombre'] }}</span></x-ui.enlace>
+                    @else
+                        —
+                    @endif
+                </td>
             </tr>
         @endforeach
     </x-ui.tabla>
