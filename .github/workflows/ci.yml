@@ -11,9 +11,7 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    # TEMPORAL (spec 011, research D-23): la rama de la spec despliega para verificar el despliegue antes
-    # del merge. Se retira antes de pedir revisión (tasks.md T069).
-    branches: [main, feature/spec-011-observabilidad]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -389,8 +387,8 @@ jobs:
   imagen:
     name: imagen
     needs: calidad
-    # TEMPORAL: también la rama de la spec (research D-23, tasks.md T069).
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/spec-011-observabilidad') }}
+    # Solo en push a main (FR-016): desplegar y grafana-cloud dependen de este job.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -423,7 +421,7 @@ jobs:
           build-args: APP_COMMIT=${{ github.sha }}
           tags: |
             ghcr.io/magomez36/pmbok-gestor-proyectos:${{ github.sha }}
-            ${{ github.ref == 'refs/heads/main' && 'ghcr.io/magomez36/pmbok-gestor-proyectos:latest' || '' }}
+            ghcr.io/magomez36/pmbok-gestor-proyectos:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
