@@ -12,7 +12,7 @@
 | 2 | Tasa de errores (5xx) | stat | `(sum(rate(pmbok_http_peticiones_total{clase="5xx"}[$__rate_interval])) or vector(0)) / sum(rate(pmbok_http_peticiones_total[$__rate_interval]))` | percentunit; verde < 1 %, amarillo < 5 %, rojo ≥ 5 % |
 | 3 | Peticiones por segundo | stat | `sum(rate(pmbok_http_peticiones_total[$__rate_interval]))` | reqps |
 | 4 | Memoria | gauge | `max(pmbok_memoria_residente_bytes)`; máximo: `max(pmbok_memoria_limite_bytes)` | bytes; amarillo 80 %, rojo 95 % del límite |
-| 5 | Latencia p95 en el tiempo | timeseries | panel 1 (global) + `topk(10, histogram_quantile(0.95, sum by (le, ruta) (rate(pmbok_http_duracion_segundos_bucket[$__rate_interval]))))` con la leyenda `{{ruta}}` | s |
+| 5 | Latencia p95 en el tiempo | timeseries | panel 1 (global) + `topk(10, histogram_quantile(0.95, sum by (le, area) (rate(pmbok_http_duracion_segundos_bucket[$__rate_interval]))))` con la leyenda `{{area}}` | s |
 | 6 | Peticiones por clase | timeseries | `sum by (clase) (rate(pmbok_http_peticiones_total[$__rate_interval]))` | reqps |
 | 7 | Tasa de errores en el tiempo | timeseries | consulta del panel 2 | percentunit; línea de umbral en 5 % |
 | 8 | Memoria frente al límite | timeseries | `max(pmbok_memoria_residente_bytes)` y `max(pmbok_memoria_limite_bytes)` | bytes |

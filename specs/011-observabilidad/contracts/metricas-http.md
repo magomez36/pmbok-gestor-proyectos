@@ -30,9 +30,9 @@ La comparación del token es en tiempo constante (`hash_equals`).
 # HELP pmbok_http_peticiones_total Peticiones HTTP atendidas por ruta, método y clase de resultado.
 # TYPE pmbok_http_peticiones_total counter
 pmbok_http_peticiones_total{ruta="proyectos.index",metodo="GET",clase="2xx"} 42
-# HELP pmbok_http_duracion_segundos Duración de las peticiones HTTP por ruta y método.
+# HELP pmbok_http_duracion_segundos Duración de las peticiones HTTP por área de la aplicación.
 # TYPE pmbok_http_duracion_segundos histogram
-pmbok_http_duracion_segundos_bucket{ruta="proyectos.index",metodo="GET",le="0.1"} 40
+pmbok_http_duracion_segundos_bucket{area="proyectos",le="0.1"} 40
 …
 # HELP pmbok_memoria_residente_bytes Memoria residente del proceso de la aplicación.
 # TYPE pmbok_memoria_residente_bytes gauge

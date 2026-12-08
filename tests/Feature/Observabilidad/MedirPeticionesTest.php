@@ -42,7 +42,7 @@ it('cuenta una ruta con nombre por su nombre', function () {
 
     expect(metricasActuales())
         ->toContain('pmbok_http_peticiones_total{ruta="estado.json",metodo="GET",clase="2xx"} 2')
-        ->toContain('pmbok_http_duracion_segundos_count{ruta="estado.json",metodo="GET"} 2');
+        ->toContain('pmbok_http_duracion_segundos_count{area="estado"} 2');
 });
 
 it('cuenta una ruta sin nombre por su patrón, no por la dirección real', function () {
@@ -154,4 +154,28 @@ it('mantiene la cardinalidad por debajo de 2 000 series con todas las rutas regi
     }
 
     expect(contarSeries($registro->exponer()))->toBeLessThan(2000);
+});
+
+it('se mantiene por debajo de 2 000 series con 250 rutas más en 25 áreas, además de las actuales', function () {
+    // Las specs 007, 009, 010 y 012 añadirán pantallas: el histograma crece por área, no por ruta (research D-08).
+    $registro = app(RegistroMetricas::class);
+    $nombres = collect(Route::getRoutes()->getRoutes())->map(fn ($ruta) => [$ruta->getName() ?? $ruta->uri(), $ruta->methods()[0]]);
+
+    for ($i = 0; $i < 250; $i++) {
+        $nombres->push(['area'.($i % 25).'.pantalla'.$i.'.accion', $i % 2 === 0 ? 'GET' : 'POST']);
+    }
+
+    foreach ($nombres as [$ruta, $metodo]) {
+        foreach ([200, 302, 404, 500] as $estado) {
+            $registro->registrarPeticion($ruta, $metodo, $estado, 0.1);
+        }
+    }
+
+    $texto = $registro->exponer();
+    $areas = $nombres->map(fn (array $ruta) => RegistroMetricas::area($ruta[0]))->unique()->count();
+    $seriesHistograma = substr_count($texto, 'pmbok_http_duracion_segundos_');
+
+    expect($nombres->count())->toBeGreaterThanOrEqual(200)
+        ->and($seriesHistograma)->toBe($areas * (count(RegistroMetricas::BUCKETS) + 3))
+        ->and(contarSeries($texto))->toBeLessThan(2000);
 });

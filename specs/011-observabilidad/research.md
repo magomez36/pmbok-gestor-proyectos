@@ -71,14 +71,14 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
 ### D-08. Nombres, etiquetas y cardinalidad
 - **Decisión:** prefijo `pmbok_`:
   - `pmbok_http_peticiones_total{ruta, metodo, clase}`: contador.
-  - `pmbok_http_duracion_segundos{ruta, metodo}`: histograma con *buckets* 0,025 · 0,05 · 0,1 · 0,25 · 0,5 · 1 · 2,5 · 5 · 10 s.
+  - `pmbok_http_duracion_segundos{area}`: histograma con *buckets* 0,025 · 0,05 · 0,1 · 0,25 · 0,5 · 1 · 2,5 · 5 · 10 s.
   - `pmbok_memoria_residente_bytes`: gauge.
   - `pmbok_memoria_limite_bytes`: gauge.
   - `pmbok_info{version, commit, entorno}`: gauge que vale 1.
 
-  `ruta` es el **nombre de la ruta** de Laravel (`proyectos.show`); si no lo tiene, su **patrón** (`proyectos/{proyecto}`); si no coincide ninguna, `sin_ruta`. `clase` es `2xx`, `3xx`, `4xx` o `5xx`. El histograma no lleva `clase`, porque la latencia se analiza por ruta.
-- **Justificación:** hay unas 45 rutas hoy y unas 150 previstas al terminar la 012. En el peor caso el histograma tiene 150 × 12 series (9 *buckets* + `+Inf` + `_sum` + `_count`) = 1 800, aunque en la práctica cada ruta solo tiene un método. Los contadores suman 150 × 4 = 600 como máximo, pero solo existen las combinaciones observadas, que son menos de 300. En la práctica quedan **por debajo de 2 000 series** (FR-007), el 20 % del plan gratuito. Usar la dirección real (`/proyectos/65f…`) crearía una serie por proyecto y otra por cada intento de un escáner. El *bucket* de 10 s cubre el inicio de sesión en 0,1 CPU (D-02).
-- **Alternativas descartadas:** etiqueta `uri` con la dirección real (cardinalidad sin límite); `clase` en el histograma (multiplica por 4 las series del histograma sin aportar nada a la p95 global); *buckets* por defecto de la librería (de 5 ms a 10 s, sin el tramo 1-2,5 s que importa en Render).
+  `ruta` es el **nombre de la ruta** de Laravel (`proyectos.show`); si no lo tiene, su **patrón** (`proyectos/{proyecto}`); si no coincide ninguna, `sin_ruta`. `clase` es `2xx`, `3xx`, `4xx` o `5xx`. El histograma no lleva `clase` ni `metodo`, y en lugar de la ruta lleva el **área**: el primer segmento del nombre de la ruta (`planificacion.equipo.index` → `planificacion`) o de su patrón; `sin_ruta` si no coincide ninguna.
+- **Justificación:** cada serie del histograma cuesta 12 (9 *buckets* + `+Inf` + `_sum` + `_count`). Con la ruta como etiqueta, el histograma crecía 12 series por pantalla nueva: con la spec 006 la aplicación ya tenía unas 150 rutas (la cifra prevista para el final de la 012) y el test de cardinalidad daba 2 434 series. **Actualización (fix de cardinalidad, autorizado por Manuel):** el histograma se etiqueta por **área**. Hay una por archivo de rutas (unas 20), así que queda en unas 20 × 12 = 240 series aunque sigan llegando pantallas. El contador conserva `ruta`, `metodo` y `clase` (4 series por ruta como máximo, y solo las observadas). Con las rutas actuales más 250 simuladas en 25 áreas quedan **por debajo de 2 000 series** (FR-007), el 20 % del plan gratuito de 10 000, sin subir el límite. Las alertas y el p95 global usan `sum by (le)` y no cambian; el panel de las 10 más lentas pasa de rutas a áreas. Usar la dirección real (`/proyectos/65f…`) crearía una serie por proyecto y otra por cada intento de un escáner. El *bucket* de 10 s cubre el inicio de sesión en 0,1 CPU (D-02).
+- **Alternativas descartadas:** subir el límite (no escala con las specs que faltan); quitar *buckets* (12 → 8 series por ruta seguiría creciendo con cada pantalla y perdería el tramo 1-2,5 s); etiqueta `uri` con la dirección real (cardinalidad sin límite); `clase` en el histograma (multiplica por 4 las series del histograma sin aportar nada a la p95 global); *buckets* por defecto de la librería (de 5 ms a 10 s, sin el tramo 1-2,5 s que importa en Render).
 
 ### D-09. Dirección `/metrics` y su protección
 - **Decisión:** `GET /metrics`, ruta `observabilidad.metricas`, sin sesión ni cookies (se excluyen los *middleware* de sesión, CSRF y cookies del grupo `web`).
@@ -154,7 +154,7 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
 ### D-17. Panel como código
 - **Decisión:** un único panel, `docker/grafana/paneles/pmbok-aplicacion.json` (uid `pmbok-aplicacion`), con la variable de origen de datos `${datasource}` de tipo Prometheus, para que el mismo JSON funcione en local, en el PR y en Grafana Cloud.
   - Fila 1, indicadores: p95, tasa de errores, peticiones por segundo y memoria frente al límite.
-  - Fila 2, series en el tiempo: p95 global y por ruta (las 10 rutas más lentas), errores por clase, peticiones por segundo por clase y memoria con su límite.
+  - Fila 2, series en el tiempo: p95 global y por área (las 10 áreas más lentas), errores por clase, peticiones por segundo por clase y memoria con su límite.
 
   En local y en el PR se carga por *provisioning* (`docker/grafana/provisioning/`). En Grafana Cloud lo sube el despliegue con la API de *dashboards* (D-18), y también se puede importar a mano desde la interfaz.
 - **Justificación:** FR-024 pide el mismo panel en los tres sitios. Con la variable de origen de datos no hay UID escritos a mano. Un test de Pest comprueba que el JSON es válido, que todas las métricas que usa existen en `RegistroMetricas` y que no hay UID de origen de datos fijos.
