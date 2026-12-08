@@ -39,13 +39,24 @@ it('no define dsn cuando no hay DB_URI (entorno local)', function () {
     expect($config['connections']['mongodb']['dsn'] ?? null)->toBeNull();
 });
 
-it('confía en el proxy de Render para saber que la petición llegó por HTTPS', function () {
-    Route::get('/_prueba/esquema', fn () => request()->getScheme().'|'.url('/proyectos'));
+it('confía en el proxy de Render para saber que la petición llegó por HTTPS y desde qué IP', function () {
+    Route::get('/_prueba/esquema', fn () => request()->getScheme().'|'.url('/proyectos').'|'.request()->ip());
 
-    $this->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'pmbok.onrender.com', 'X-Forwarded-Port' => '443'])
-        ->get('/_prueba/esquema')
+    $this->withHeaders(['Host' => 'pmbok.onrender.com', 'X-Forwarded-Proto' => 'https', 'X-Forwarded-For' => '203.0.113.7'])
+        ->get('http://pmbok.onrender.com/_prueba/esquema')
         ->assertOk()
-        ->assertSeeText('https|https://pmbok.onrender.com/proyectos');
+        ->assertSeeText('https|https://pmbok.onrender.com/proyectos|203.0.113.7');
+});
+
+it('no deja que el cliente cambie el host ni el puerto de los enlaces con X-Forwarded-Host', function () {
+    // Evita envenenar los enlaces absolutos (por ejemplo, el de recuperación de contraseña).
+    Route::get('/_prueba/host', fn () => url('/restablecer'));
+
+    $this->withHeaders(['Host' => 'pmbok.onrender.com', 'X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'atacante.example', 'X-Forwarded-Port' => '8443'])
+        ->get('http://pmbok.onrender.com/_prueba/host')
+        ->assertOk()
+        ->assertSeeText('https://pmbok.onrender.com/restablecer')
+        ->assertDontSeeText('atacante.example');
 });
 
 it('define la configuración de observabilidad con sus valores por defecto', function () {
