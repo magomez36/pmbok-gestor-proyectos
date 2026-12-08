@@ -105,7 +105,7 @@ mongodb://localhost:27017/pmbok?directConnection=true
 
 La aplicación se despliega sola en **Render** (con MongoDB Atlas) en cada merge a `main`, con la imagen de producción del commit y una prueba de humo contra `/estado.json`.
 
-- **Dirección pública:** la del entorno `produccion` de GitHub (*Deployments*, a la derecha de la página del repositorio). La lectura de métricas de Grafana Cloud cada minuto mantiene despierto el plan gratuito; si aun así se durmió, la primera visita tarda unos segundos.
+- **Dirección pública:** <https://https-pmbok-gestor-proyectos-onrender-com.onrender.com> (estado en <https://https-pmbok-gestor-proyectos-onrender-com.onrender.com/estado>). Es también el enlace del entorno `produccion` de GitHub. La lectura de métricas de Grafana Cloud cada minuto mantiene despierto el plan gratuito; si aun así se durmió, la primera visita tarda unos segundos.
 - **Usuarios de demostración** del entorno desplegado: los mismos correos y roles de la tabla de arriba (`pmo@pmbok.local` como Superadmin y `gerente1@`, `gerente2@` y `gerente3@pmbok.local` como gerentes), con los mismos 5 proyectos.
   - La contraseña **no es la del entorno local**: es la de `DEMO_CONTRASENA`, que Manuel entrega por un canal privado.
   - Si alguien desactiva un usuario o cambia su contraseña, el siguiente arranque lo repara.

@@ -392,6 +392,22 @@ Fuentes consultadas el 2026-12-07 (documentación oficial): Render ([Deploy a pr
     - Captura de unos 228 KB y `/metrics` sin token → 401.
     - Comprobaciones de k6 al 100 % en una vuelta y al 99,7 % en las otras dos: en cada una falla 1 de 9 inicios de sesión por un `WriteConflict` que la aplicación ya no convierte en 5xx, aunque las cuentas no coincidan en el tiempo (la transacción de la 002 hace un solo intento).
     - El umbral de k6 (95 %) y el de errores (1 %) quedan lejos, así que no bloquea los PR; la corrección de fondo es el `fix/spec-002-…` de los reintentos.
+  - **Primer PR (T071, 2026-12-08, PR #16, run 47991960638):**
+    - Duración: 13 min 13 s (< 15 min, SC-002). Todos los pasos en verde, Quality Gate aprobado y 0 issues nuevos.
+    - Monitoreo: 759 peticiones en 77 s, p95 46,8 ms, 0 % de errores, 9,9 peticiones/s y 136,1 MB.
+    - El artefacto `monitoreo-pr-16` contiene `metricas.json` (`correcto`), `k6-resumen.json` y la captura (232 KB) con datos en todos los paneles.
+    - El eje de "Tasa de errores en el tiempo" se estiraba hasta 10 000 % sin errores; se acota con `min` 0, `max` 1 y `axisSoftMax` 0,1.
+  - **Producción (T053, 2026-12-08):**
+    - Servicio de Render en `https://https-pmbok-gestor-proyectos-onrender-com.onrender.com`.
+    - Relanzado `desplegar` del push 8d10e27 (run 47989535063): *deploy hook* con `imgURL` y prueba de humo correcta al quinto intento; el job dura 46 s.
+    - `/estado.json` → `operativo`, `production`, commit `8d10e272cbab7a58c669a0296e4740164b3015d2`; base de datos operativa (Atlas, 4 ms).
+    - `/metrics` sin token → 401.
+    - Duración de los jobs de ese push: `calidad` 8 min 0 s, `imagen` 58 s y `desplegar` 46 s (unos 9 min 44 s en total, SC-003).
+  - **Demostración desplegada (T054, en parte):** Manuel entra con los usuarios de demostración y `DEMO_CONTRASENA`; con la contraseña pública (`pmo@pmbok.local`), producción rechaza el inicio de sesión y `/` vuelve a `/iniciar-sesion`. Las redirecciones salen en `https://`.
+  - **Grafana Cloud (T061, en parte):**
+    - El job `grafana-cloud` detecta el origen de datos `grafanacloud-prom`, crea la carpeta y sube el panel.
+    - La API de conversión de reglas responde **403 Access denied** con la cuenta de servicio de rol Editor.
+    - Según la documentación de la API de migración de Grafana, hacen falta también "Alerting: Set provisioning status" y "Datasources: Reader". El rol Editor de Grafana Cloud no los incluye; el Grafana local, sin RBAC, sí lo permitía.
   - **Hallazgo de la spec 002:** al iniciar sesión a la vez con la **misma cuenta** (4 usuarios virtuales como `pmo@pmbok.local`), la transacción de `AutenticacionService::iniciarSesion` que actualiza `ultimo_acceso_en` choca con un `WriteConflict` de MongoDB. No se reintenta (`transaction()` con `attempts = 1`) y responde 500 (2-3 de 10 inicios de sesión en la prueba).
     - No bloquea el PR: 0,4 % de errores, por debajo del 1 %, y k6 reintenta el inicio de sesión en la iteración siguiente.
     - Se propone corregirlo en `fix/spec-002-…` (reintentos de la transacción ante `TransientTransactionError`), fuera de esta spec.

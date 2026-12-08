@@ -213,7 +213,7 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [ ] T050 [US3] **(Manuel)** Preparar MongoDB Atlas, el entorno `produccion` de GitHub y los secretos según `docs/despliegue.md` (pasos 1 a 3 del punto de control 1)
 - [X] T051 [US3] Hacer *push* de la rama para que el job `imagen` publique `ghcr.io/magomez36/pmbok-gestor-proyectos:<sha>`. Comprobar el paquete en GitHub y su etiqueta `org.opencontainers.image.source`
 - [ ] T052 [US3] **(Manuel)** Hacer público el paquete de GHCR, crear el servicio de Render (Existing Image, Free) con la imagen de T051 y sus variables, y guardar el *deploy hook* como secreto (pasos 4 a 6 del punto de control 1)
-- [ ] T053 [US3] Volver a ejecutar el *workflow* de la rama y verificar, según quickstart.md §5:
+- [X] T053 [US3] Volver a ejecutar el *workflow* de la rama y verificar, según quickstart.md §5:
   - `desplegar` en verde.
   - `/estado.json` de producción con `estado: operativo`, `entorno: production` y el commit.
   - `/metrics` sin token → 401.
@@ -278,14 +278,14 @@ description: "Tareas de la spec 011: observabilidad en CI/CD y en producción"
 - [X] T068 Revisión de accesibilidad de `/estado` con la fila "Commit": axe sin problemas y recorrido con teclado a 1440 y 768 px, en modo claro y oscuro (principio VI)
 - [ ] T069 Retirar el disparador temporal de la rama en .github/workflows/ci.yml (research D-23) y comprobar que el *workflow* solo despliega desde `main`
 - [ ] T070 Validación final: `composer calidad` y `php artisan calidad:verificar-marcas --base=origin/main` en verde en local; **búsqueda de secretos** en los commits de la rama con `gitleaks` (imagen oficial con etiqueta fijada, rango `origin/main..HEAD`) sin hallazgos, repetida antes de cada push (FR-023, SC-007); la revisión de quickstart.md completa
-- [ ] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
+- [X] T071 Verificación del PR (historia 1, SC-001 y SC-002): el comentario muestra las métricas, las filas nuevas y los enlaces; el artefacto contiene la captura con datos; la ejecución dura menos de 15 minutos. Anotar aquí la duración y el enlace
 
 ---
 
 ## Fase 10: Revisión (subagente `revisor-spec`)
 
 - [X] T072 Corregir lo que encontró la revisión (research.md D-33 → "Revisión con `revisor-spec`"): reparto de gerentes y escalonado del primer inicio de sesión en docker/k6/carga.js; motivo del fallo del monitoreo en el comentario (`--motivo-monitoreo` en app/Console/Commands/Calidad/ResumenPrCommand.php, app/Services/Calidad/ResumenPr.php y el paso 8i de .github/workflows/ci.yml, con tests en tests/Unit/Calidad/ResumenPrTest.php y tests/Feature/Calidad/ResumenPrCommandTest.php); registro resuelto dentro del `try` en app/Http/Middleware/Observabilidad/MedirPeticiones.php (test en tests/Feature/Observabilidad/MedirPeticionesTest.php); `trustProxies` limitado a `X-Forwarded-For` y `X-Forwarded-Proto` en bootstrap/app.php (tests en tests/Feature/Despliegue/ConfiguracionProduccionTest.php); límite real de la prueba de humo, `overwrite` del artefacto, `--max-time` en docker/grafana/sincronizar-cloud.sh y etiqueta OCI `version`; spec.md, contratos, quickstart.md, README.md y docs/despliegue.md alineados con el código
-- [ ] T073 Tras T053, escribir la dirección pública de Render en README.md → "Entorno desplegado y monitoreo" (no es un secreto; FR-036, escenario 5.5) y en la fila R-7.7 de docs/trazabilidad.md
+- [X] T073 Tras T053, escribir la dirección pública de Render en README.md → "Entorno desplegado y monitoreo" (no es un secreto; FR-036, escenario 5.5) y en la fila R-7.7 de docs/trazabilidad.md
 - [ ] T074 **(Manuel)** Tras T069, quitar `feature/spec-011-observabilidad` de las *Deployment branches* del entorno `produccion` para que solo `main` pueda desplegar (docs/despliegue.md §5, paso 4)
 - [X] T075 Repetir el entorno temporal en local (quickstart.md §3) con el código ya fusionado con `main` y el k6 corregido: 0 % de errores en el inicio de sesión y métricas dentro de umbral
 
