@@ -237,18 +237,18 @@ description: "Tareas de la spec 006: fase de Planificación y líneas base"
 
 ### Tests (primero)
 
-- [ ] T079 [P] [US10] Test de aislamiento con un dataset de las 50 rutas de contracts/rutas-http.md: gerente asignado (200/302), gerente ajeno (404 y `acceso.denegado`), Superadmin en consulta (200, sin enlaces de acción) y en gestión (403 con el mensaje de solo lectura), invitado (redirección al login), registro hijo de otro proyecto (404), en tests/Feature/Planificacion/AislamientoPlanificacionTest.php
-- [ ] T080 [P] [US10] Test de `ResumenPlanificacion` y de la pantalla de resumen: los nueve entregables (y los manuales activos de la fase) con su estado, motivo y enlace; estado de la aprobación, en tests/Feature/Planificacion/ResumenPlanificacionTest.php
-- [ ] T081 [P] [US10] Test de los accesos del detalle del proyecto (docs/contratos.md §8): la tarjeta "Planificación" con sus tres textos para el gerente asignado y el Superadmin, nada para otro gerente, en tests/Feature/Planificacion/EnlacesDetalleProyectoTest.php
-- [ ] T082 [P] [US10] Test de integración: proyecto en Planificación → completar las nueve partes con los servicios → `MotorFases::estado()` permite avanzar y el detalle ofrece "Pasar a Ejecución"; con una pendiente, no; las pantallas muestran el indicador del ciclo de vida con qué falta, en tests/Feature/Planificacion/FasePlanificacionCompletaTest.php
-- [ ] T083 [P] [US10] Test de integración con la 008: tras aprobar, `control.lineas-base.index` lista las tres versiones 1 y `ServicioIndicadores::valorGanado()` (implementación de la 008) da BAC = el del presupuesto y PV = BAC en una fecha de corte posterior al último fin, en tests/Feature/Planificacion/IntegracionControlTest.php
-- [ ] T084 [P] [US10] Test del gerente reasignado: el nuevo gerente continúa la planificación y el anterior recibe 404; la bitácora conserva quién hizo cada cambio, en tests/Feature/Planificacion/GerenteReasignadoTest.php
+- [X] T079 [P] [US10] Test de aislamiento con un dataset de las 50 rutas de contracts/rutas-http.md: gerente asignado (200/302), gerente ajeno (404 y `acceso.denegado`), Superadmin en consulta (200, sin enlaces de acción) y en gestión (403 con el mensaje de solo lectura), invitado (redirección al login), registro hijo de otro proyecto (404), en tests/Feature/Planificacion/AislamientoPlanificacionTest.php
+- [X] T080 [P] [US10] Test de `ResumenPlanificacion` y de la pantalla de resumen: los nueve entregables (y los manuales activos de la fase) con su estado, motivo y enlace; estado de la aprobación, en tests/Feature/Planificacion/ResumenPlanificacionTest.php
+- [X] T081 [P] [US10] Test de los accesos del detalle del proyecto (docs/contratos.md §8): la tarjeta "Planificación" con sus tres textos para el gerente asignado y el Superadmin, nada para otro gerente, en tests/Feature/Planificacion/EnlacesDetalleProyectoTest.php
+- [X] T082 [P] [US10] Test de integración: proyecto en Planificación → completar las nueve partes con los servicios → `MotorFases::estado()` permite avanzar y el detalle ofrece "Pasar a Ejecución"; con una pendiente, no; las pantallas muestran el indicador del ciclo de vida con qué falta, en tests/Feature/Planificacion/FasePlanificacionCompletaTest.php
+- [X] T083 [P] [US10] Test de integración con la 008: tras aprobar, `control.lineas-base.index` lista las tres versiones 1 y `ServicioIndicadores::valorGanado()` (implementación de la 008) da BAC = el del presupuesto y PV = BAC en una fecha de corte posterior al último fin, en tests/Feature/Planificacion/IntegracionControlTest.php
+- [X] T084 [P] [US10] Test del gerente reasignado: el nuevo gerente continúa la planificación y el anterior recibe 404; la bitácora conserva quién hizo cada cambio, en tests/Feature/Planificacion/GerenteReasignadoTest.php
 
 ### Implementación
 
-- [ ] T085 [US10] `ResumenPlanificacion` y versión completa del resumen en app/Services/Planificacion/ResumenPlanificacion.php y resources/views/planificacion/resumen.blade.php
-- [ ] T086 [US10] Parcial resources/views/planificacion/partes/enlaces-proyecto.blade.php (sin tocar `detalle.blade.php`)
-- [ ] T087 [US10] Corregir cualquier ruta o vista que falle T079-T084
+- [X] T085 [US10] `ResumenPlanificacion` y versión completa del resumen en app/Services/Planificacion/ResumenPlanificacion.php y resources/views/planificacion/resumen.blade.php
+- [X] T086 [US10] Parcial resources/views/planificacion/partes/enlaces-proyecto.blade.php (sin tocar `detalle.blade.php`)
+- [X] T087 [US10] Corregir cualquier ruta o vista que falle T079-T084 (sin cambios: solo se ajustó el orden del entregable manual de prueba en el test)
 
 ---
 
