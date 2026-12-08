@@ -7,6 +7,7 @@ use App\Models\Enums\Fase;
 /**
  * Resumen de los proyectos que ve una persona (spec 005, data-model.md → ResumenCmi; research D-06).
  * La salud, la fase y el gerente cuentan solo los proyectos abiertos; los cerrados se cuentan aparte.
+ * La spec 010 añade el ranking de salud y el presupuesto frente al ejecutado (FR-005, FR-006; D-04, D-05).
  */
 final readonly class ResumenCmi
 {
@@ -26,6 +27,18 @@ final readonly class ResumenCmi
     /** @var list<FichaCmi> de peor a mejor salud y después por nombre */
     public array $conAlertas;
 
+    /** @var list<FichaCmi> los abiertos de peor a mejor salud y, al final, los cerrados */
+    public array $ranking;
+
+    /** Suma del presupuesto (BAC) de todos los proyectos, en centavos. */
+    public int $presupuesto;
+
+    /** Suma del costo real (AC) de todos los proyectos, en centavos. */
+    public int $ejecutado;
+
+    /** @var array<string, int> puesto en el ranking de cada proyecto abierto, por id */
+    private array $puestos;
+
     /**
      * @param  list<FichaCmi>  $fichas  todos los proyectos visibles, ordenados por nombre
      */
@@ -43,6 +56,38 @@ final readonly class ResumenCmi
         $conAlertas = array_values(array_filter($abiertas, fn (FichaCmi $f) => $f->alertas !== []));
         usort($conAlertas, fn (FichaCmi $a, FichaCmi $b) => $b->salud->semaforo->gravedad() <=> $a->salud->semaforo->gravedad());
         $this->conAlertas = $conAlertas;
+
+        $ordenadas = $abiertas;
+        usort($ordenadas, fn (FichaCmi $a, FichaCmi $b) => self::orden($a) <=> self::orden($b));
+        $this->ranking = [...$ordenadas, ...array_values(array_filter($fichas, fn (FichaCmi $f) => $f->proyecto->estaCerrado()))];
+        $this->puestos = array_flip(array_map(fn (FichaCmi $f) => $f->proyecto->id, $ordenadas));
+
+        $this->presupuesto = array_sum(array_map(fn (FichaCmi $f) => $f->desempeno->kpis->valorGanado->bac ?? 0, $fichas));
+        $this->ejecutado = array_sum(array_map(fn (FichaCmi $f) => $f->desempeno->kpis->valorGanado->ac ?? 0, $fichas));
+    }
+
+    /** Puesto en el ranking, desde 1 (la peor salud); null si el proyecto está cerrado. */
+    public function puesto(FichaCmi $ficha): ?int
+    {
+        $indice = $this->puestos[$ficha->proyecto->id] ?? null;
+
+        return $indice === null ? null : $indice + 1;
+    }
+
+    /** Parte del presupuesto ya ejecutada; null si no hay presupuesto. */
+    public function porcentajeEjecutado(): ?float
+    {
+        return $this->presupuesto > 0 ? round($this->ejecutado / $this->presupuesto * 100, 2) : null;
+    }
+
+    /**
+     * Rojo, amarillo, verde y sin datos; con la misma salud, primero el índice más bajo.
+     *
+     * @return array{int, float}
+     */
+    private static function orden(FichaCmi $ficha): array
+    {
+        return [$ficha->salud->medida ? -$ficha->salud->semaforo->gravedad() : 1, $ficha->desempeno->indiceMasBajo() ?? 0.0];
     }
 
     /**

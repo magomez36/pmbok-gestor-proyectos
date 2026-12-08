@@ -27,6 +27,7 @@
     </x-ui.encabezado-pagina>
 
     <x-formulario.resumen-errores />
+    <x-formulario.error id="campo-proyecto" :mensaje="$errors->first('proyecto')" />
 
     <x-ui.tarjeta titulo="Salud del proyecto" id="titulo-salud">
         <p class="flex flex-wrap items-center gap-2">

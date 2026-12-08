@@ -26,4 +26,12 @@ final readonly class Desempeno
         $this->cpi = $cpi === null ? null : round($cpi, self::DECIMALES);
         $this->spi = $spi === null ? null : round($spi, self::DECIMALES);
     }
+
+    /** El peor de los dos índices; null si no hay ninguno. */
+    public function indiceMasBajo(): ?float
+    {
+        $indices = array_filter([$this->cpi, $this->spi], fn (?float $indice) => $indice !== null);
+
+        return $indices === [] ? null : min($indices);
+    }
 }
