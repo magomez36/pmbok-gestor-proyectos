@@ -28,7 +28,7 @@ Cada cambio es una transacción con su entrada `ejecucion.*` y la sincronizació
 - de servicio (cada acción con su bitácora, la sincronización de entregables y el fallo de la bitácora);
 - de validación (Form Requests);
 - HTTP (tablero, estados vacíos, solo lectura);
-- de aislamiento de las 37 rutas;
+- de aislamiento de las 38 rutas;
 - de integración con el motor de fases y con el valor ganado de la 008.
 
 **Tipo de proyecto**: monolito MVC, área `Ejecucion`.
@@ -39,14 +39,14 @@ Cada cambio es una transacción con su entrada `ejecucion.*` y la sincronizació
 - Solo archivos del área `Ejecucion`; se reutilizan sin modificarlas piezas de la 004 y la 006 (D-13).
 - Las reglas de SonarQube que fallaron en la 006 (D-16).
 
-**Alcance**: 37 rutas, 7 controladores, unos 9 Form Requests, unas 12 clases de servicio, unas 16 vistas y unos 20 archivos de tests.
+**Alcance**: 38 rutas, 9 controladores, 9 Form Requests, 12 clases de servicio, 17 vistas y 20 archivos de tests.
 
 ## Constitution Check
 
 | Principio | Cómo se cumple | Estado |
 |---|---|---|
 | I. PMBOK 7 | Entregables de la Ejecución del catálogo de la 003 (Trabajo del proyecto, Equipo, Entrega, Medición). Sin procesos de la 6.ª edición. | ✅ |
-| II. Aislamiento | Gates en cada acción, hijos dentro del proyecto, test de aislamiento de las 37 rutas. | ✅ |
+| II. Aislamiento | Gates en cada acción, hijos dentro del proyecto, test de aislamiento de las 38 rutas. | ✅ |
 | III. Trazabilidad | Transacción con bitácora `ejecucion.*` en cada cambio. No toca las líneas base. | ✅ |
 | IV. Test-first | Tests antes de cada pieza; avance y costos con casos numéricos conocidos; cobertura ≥ 80 %. | ✅ |
 | V. Calidad continua | `composer calidad` antes del push; CI con SonarQube y 0 issues nuevos. | ✅ |
@@ -63,16 +63,17 @@ Cada cambio es una transacción con su entrada `ejecucion.*` y la sincronizació
 
 ```text
 app/Http/Controllers/Ejecucion/   ControladorEjecucion (base), ResumenController, TareaController, HitoController,
-                                  TrabajoController (horas y costos), IncidenteController, EntregableController
+                                  TrabajoController (lista de horas y costos), HorasController, CostoController,
+                                  IncidenteController, EntregableController
 app/Http/Requests/Ejecucion/      GuardarTareaRequest, MoverTareaRequest, MarcarHitoRequest, GuardarHorasRequest,
                                   GuardarCostoRequest, GuardarIncidenteRequest, CambiarEstadoIncidenteRequest,
                                   GuardarEntregableRequest, DecidirEntregableRequest
 app/Services/Ejecucion/           ReglasEjecucion, EntregablesEjecucion, Hoy, Horas (texto → número), AvanceActividades,
                                   CalculoAvance (puro), TareasService, HorasService, CostosService, IncidentesService,
                                   EntregasService, ResumenEjecucion
-resources/views/ejecucion/        resumen, tareas/{index,formulario}, hitos, trabajo/{index,horas,costo},
+resources/views/ejecucion/        resumen, tareas/{index,formulario}, hitos/{index,formulario}, trabajo/{index,horas,costo},
                                   incidentes/{index,formulario}, entregables/{index,formulario,decision},
-                                  partes/{pagina,navegacion,enlaces-proyecto}
+                                  partes/{pagina,navegacion,dia,enlaces-proyecto}
 routes/web/ejecucion.php
 tests/Feature/Ejecucion/, tests/Unit/Ejecucion/
 docs/trazabilidad.md              solo la fila R-3.5
@@ -90,7 +91,7 @@ docs/trazabilidad.md              solo la fila R-3.5
 | R-1 | La 008 lee los campos reales de las actividades: un error aquí distorsiona el valor ganado. | Test de integración con `ServicioIndicadores::valorGanado()`. |
 | R-2 | Tests que dependen de la hora (como el de la 005 entre las 00:00 y las 05:00 UTC). | `Carbon::setTestNow()` en todos los tests que usan "hoy", también a las 22:00 de Ecuador. |
 | R-3 | Código duplicado con la 006 (SonarQube). | Reutilizar sus piezas sin modificarlas (D-13). |
-| R-4 | Cardinalidad de métricas (011). | 37 rutas en un área; el test de la 011 tiene margen de 150 (D-18). |
+| R-4 | Cardinalidad de métricas (011). | 38 rutas en un área; el test de la 011 tiene margen de 150 (D-18). |
 
 ## Complexity Tracking
 

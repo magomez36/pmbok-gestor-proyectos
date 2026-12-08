@@ -66,4 +66,22 @@ Decisiones de la spec 007. Modo autónomo autorizado por Valentina: en cada duda
 - **Decisión:** PRY-003 y PRY-004 ya tienen tareas, horas, costos, incidentes y entregables coherentes; la verificación usa un proyecto de prueba nuevo. Sin paquetes nuevos.
 
 ### D-18. Cardinalidad de métricas (spec 011)
-- **Decisión:** la 007 añade unas 37 rutas en un área (`ejecucion`). El test de la 011 usa las rutas reales más un margen de 150: con la 007, unas 190 rutas reales, muy por debajo del límite; no hace falta tocar la 011.
+- **Decisión:** la 007 añade 38 rutas en un área (`ejecucion`). El test de la 011 usa las rutas reales más un margen de 150, así que no hace falta tocar la 011 (se comprueba con `composer calidad`).
+
+## Decisiones de la implementación (`/speckit-implement`)
+
+### D-19. Formulario propio para cada hito
+- **Decisión:** la pantalla "Avance e hitos" es una tabla de solo lectura con un enlace "Registrar el cumplimiento" por hito, que abre su formulario (`GET /hitos/{actividad}/editar`, ruta 38). Un hito que no lo es, o de otro proyecto, responde 404.
+- **Justificación:** un formulario por fila dentro de la tabla repetiría los nombres y los `id` de los campos (`cumplido`, `fecha`) y los errores aparecerían en todas las filas. Es el mismo patrón que el resto de las pantallas.
+
+### D-20. Orden de las tareas en el tablero
+- **Decisión:** el orden dentro de una columna lo pone el sistema (al final de la columna al crear o mover la tarea); el formulario no lo pide.
+- **Justificación:** sin arrastrar (D-12), pedir un número de orden no aporta y complica el formulario. Se conserva el campo `orden` del contrato.
+
+### D-21. Controladores de horas y de costos separados
+- **Decisión:** `TrabajoController` muestra la pantalla común; `HorasController` y `CostoController` gestionan cada registro. Mismo contrato de rutas.
+- **Justificación:** controladores pequeños (principio VII) y sin métodos repetidos.
+
+### D-22. Transiciones de los incidentes
+- **Decisión:** Abierto → En proceso o Resuelto; En proceso → Resuelto; Resuelto → Cerrado o Abierto (reabrir); Cerrado → Abierto. Al reabrir se borran la fecha y el texto de la resolución (la bitácora los conserva con su valor anterior).
+- **Justificación:** FR-016; un incidente sencillo se puede resolver sin pasar por "En proceso".

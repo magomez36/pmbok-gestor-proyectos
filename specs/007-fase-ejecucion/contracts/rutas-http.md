@@ -11,6 +11,7 @@ Todas en `routes/web/ejecucion.php`, grupo `interno`, prefijo `/proyectos/{proye
 | Superadmin en una consulta | 200, sin acciones |
 | Superadmin en una gestión (formularios GET y POST/PUT/PATCH/DELETE) | 403 con el mensaje de solo lectura y bitácora |
 | Gerente asignado con impedimento de fase (D-01) | 302 a la pantalla de la lista con el motivo (campo `ejecucion`) |
+| Hito que no es un hito o registro de otro proyecto | 404 |
 
 ## Rutas
 
@@ -25,7 +26,8 @@ Todas en `routes/web/ejecucion.php`, grupo `interno`, prefijo `/proyectos/{proye
 | PUT | `/tareas/{tarea}` | `tareas.update` | gestionar | trabajo |
 | PATCH | `/tareas/{tarea}/estado` | `tareas.mover` | gestionar | trabajo |
 | DELETE | `/tareas/{tarea}` | `tareas.destroy` | gestionar | trabajo |
-| GET | `/hitos` | `hitos.index` | ver | — |
+| GET | `/hitos` | `hitos.index` (avance e hitos) | ver | — |
+| GET | `/hitos/{actividad}/editar` | `hitos.edit` | gestionar | trabajo |
 | PUT | `/hitos/{actividad}` | `hitos.update` | gestionar | trabajo |
 | GET | `/trabajo` | `trabajo.index` (horas y costos) | ver | — |
 | GET | `/horas/crear` | `horas.create` | gestionar | trabajo |
@@ -54,13 +56,13 @@ Todas en `routes/web/ejecucion.php`, grupo `interno`, prefijo `/proyectos/{proye
 | GET | `/entregables/{entregable}/decision` | `entregables.decision.create` | gestionar | entrega |
 | POST | `/entregables/{entregable}/decision` | `entregables.decision.store` | gestionar | entrega |
 
-Total: 37 rutas.
+Total: 38 rutas (la ruta `hitos.edit` se añadió en la implementación: research D-19).
 
 ## Campos de los formularios
 
 | Formulario | Campos |
 |---|---|
-| Tarea | `titulo`, `descripcion`, `actividad_id`, `elemento_alcance_id`, `responsable_miembro_id`, `inicio_planificado`, `fin_planificado`, `porcentaje_avance`, `estado`, `orden` |
+| Tarea | `titulo`, `descripcion`, `actividad_id`, `elemento_alcance_id`, `responsable_miembro_id`, `inicio_planificado`, `fin_planificado`, `porcentaje_avance`, `estado` (el orden en la columna lo pone el sistema: research D-20) |
 | Mover tarea | `estado` |
 | Hito | `cumplido` (si\|no), `fecha` |
 | Horas | `tarea_id`, `miembro_id`, `fecha`, `horas` ("2,5"), `descripcion` |
