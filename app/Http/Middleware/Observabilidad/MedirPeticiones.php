@@ -4,6 +4,7 @@ namespace App\Http\Middleware\Observabilidad;
 
 use App\Services\Observabilidad\RegistroMetricas;
 use Closure;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +16,8 @@ use Throwable;
  *
  * Va en la pila global para medir también los 404 sin ruta. La etiqueta `ruta` es el nombre de la
  * ruta, su patrón si no tiene nombre o `sin_ruta`, nunca la dirección real (research D-08, D-10).
- * Un fallo al registrar nunca cambia la respuesta (FR-006).
+ * Un fallo al registrar nunca cambia la respuesta (FR-006). El registro se resuelve dentro del `try`, así que
+ * tampoco la cambia un almacén que no se puede crear (por ejemplo, METRICAS_ALMACEN=apcu sin APCu).
  */
 final class MedirPeticiones
 {
@@ -23,7 +25,7 @@ final class MedirPeticiones
 
     public const SIN_RUTA = 'sin_ruta';
 
-    public function __construct(private readonly RegistroMetricas $registro) {}
+    public function __construct(private readonly Container $contenedor) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -36,7 +38,7 @@ final class MedirPeticiones
             $ruta = $this->ruta($request);
 
             if ($ruta !== null) {
-                $this->registro->registrarPeticion(
+                $this->contenedor->make(RegistroMetricas::class)->registrarPeticion(
                     $ruta,
                     $request->getMethod(),
                     $respuesta->getStatusCode(),

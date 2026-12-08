@@ -129,6 +129,21 @@ it('atiende la petición igual y deja un aviso en el log si el registro de métr
         ->withArgs(fn (string $mensaje, array $contexto) => str_contains($mensaje, 'métricas') && $contexto['error'] === 'Almacén caído');
 });
 
+it('atiende la petición igual si no se puede crear el registro de métricas', function () {
+    // Por ejemplo, METRICAS_ALMACEN=apcu con APCu desactivado: el fallo llega al resolver el registro.
+    app()->bind(RegistroMetricas::class, fn () => throw new RuntimeException('APCu no disponible'));
+
+    Log::spy();
+
+    $this->getJson('/estado.json')
+        ->assertOk()
+        ->assertJsonPath('estado', 'operativo');
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->withArgs(fn (string $mensaje, array $contexto) => str_contains($mensaje, 'métricas') && $contexto['error'] === 'APCu no disponible');
+});
+
 it('mantiene la cardinalidad por debajo de 2 000 series con todas las rutas registradas', function () {
     $registro = app(RegistroMetricas::class);
 
