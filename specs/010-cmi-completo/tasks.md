@@ -32,5 +32,5 @@ description: "Tareas de la spec 010: CMI completo"
 
 - [X] T009 Matriz rol × ruta, en tests/Feature/Cmi/AislamientoCmiTest.php (FR-010, SC-004)
 - [X] T010 docs/trazabilidad.md, CLAUDE.md y AGENTS.md
-- [ ] T011 Verificación en el navegador ([quickstart.md](quickstart.md)) y accesibilidad con axe en los dos modos (FR-012, SC-005)
-- [ ] T012 `/speckit-converge`, `composer calidad`, `calidad:verificar-marcas`, push y PR
+- [X] T011 Verificación en el navegador ([quickstart.md](quickstart.md)) y accesibilidad con axe en los dos modos (FR-012, SC-005)
+- [X] T012 `/speckit-converge`, `composer calidad`, `calidad:verificar-marcas`, push y PR
