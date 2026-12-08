@@ -74,7 +74,7 @@ final class RegistroMetricas
     {
         $area = strtok($ruta, './');
 
-        return $area === false || $area === '' ? 'sin_ruta' : $area;
+        return $area === false ? 'sin_ruta' : $area;
     }
 
     public static function clase(int $estado): string
