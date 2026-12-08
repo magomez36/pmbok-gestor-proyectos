@@ -292,6 +292,6 @@ Línea C: US7 (T061-T066) → US8 (T067-T072)
 
 ## Phase 14: Convergence
 
-- [ ] T094 Añadir el caso "si la bitácora falla no queda nada" a los tests de CronogramaService, RaciService, RiesgosService, ComunicacionesService y de los criterios (tests/Feature/Planificacion/) per FR-002 (partial)
-- [ ] T095 Comprobar en tests/Feature/Planificacion/AislamientoPlanificacionTest.php que cada intento de cambio del Superadmin deja su entrada `acceso.denegado` en la bitácora per US10/AC2 (partial)
-- [ ] T096 Documentar en specs/006-fase-planificacion/research.md la regla de AlcanceService que impide mover dentro de otro un elemento de primer nivel con roles RACI y el punto de prueba `AprobacionPlanificacion::antesDeMarcar()` per plan: D-12, D-09 (unrequested)
+- [X] T094 Añadir el caso "si la bitácora falla no queda nada" a los tests de CronogramaService, RaciService, RiesgosService, ComunicacionesService y de los criterios (tests/Feature/Planificacion/) per FR-002 (partial)
+- [X] T095 Comprobar en tests/Feature/Planificacion/AislamientoPlanificacionTest.php que cada intento de cambio del Superadmin deja su entrada `acceso.denegado` en la bitácora per US10/AC2 (partial)
+- [X] T096 Documentar en specs/006-fase-planificacion/research.md la regla de AlcanceService que impide mover dentro de otro un elemento de primer nivel con roles RACI y el punto de prueba `AprobacionPlanificacion::antesDeMarcar()` per plan: D-12, D-09 (unrequested)

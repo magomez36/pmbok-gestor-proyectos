@@ -145,6 +145,10 @@ it('el Superadmin consulta sin acciones y recibe 403 con el mensaje de solo lect
             ->assertDontSee('Guardar el enfoque');
     } else {
         $respuesta->assertForbidden()->assertSee(AccesoProyectos::MENSAJE_SOLO_LECTURA);
+
+        $registro = RegistroAuditoria::query()->where('accion', 'acceso.denegado')->sole();
+        expect($registro->actor_id)->toBe((string) $this->superadmin->getKey())
+            ->and($registro->datos['codigo'])->toBe(403);
     }
 
     expect(planificacionEstado())->toEqual($antes);

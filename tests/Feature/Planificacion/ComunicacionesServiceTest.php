@@ -70,3 +70,10 @@ it('lista las comunicaciones con los nombres de la audiencia', function () {
 
     expect($this->servicio->audiencias($this->proyecto))->toBe([$this->marta->id => 'Marta Ríos', $this->rosa->id => 'Rosa Vega']);
 });
+
+it('no guarda nada si la bitácora falla', function () {
+    Planificacion::hacerFallarLaBitacora();
+
+    expect(fn () => $this->servicio->crear($this->proyecto, Planificacion::datosDeComunicacion([$this->rosa->id])))->toThrow(RuntimeException::class)
+        ->and(Comunicacion::query()->count())->toBe(0);
+});

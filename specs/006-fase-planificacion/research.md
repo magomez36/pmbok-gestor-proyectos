@@ -51,6 +51,7 @@ Decisiones de la spec 006. Modo autónomo autorizado por Valentina: en cada duda
 
 ### D-09. Concurrencia
 - **Decisión:** la **aprobación** es una actualización condicional del plan (`where _id = X and aprobado_en = null`); si no modifica nada, la planificación ya estaba aprobada y se responde con el aviso (FR-027). Además, el índice único `lineas_base_version_unique` de la 003 impide dos versiones 1 del mismo tipo. Una colisión de escritura de MongoDB entre dos transacciones se traduce en el mismo aviso tras releer. El **código del riesgo** se calcula como el siguiente al mayor del proyecto; si el índice único `riesgos_codigo_unique` rechaza el alta (dos altas a la vez), se reintenta una vez con el siguiente. El resto de ediciones: gana la última (la bitácora guarda ambas).
+- **Punto de prueba:** `AprobacionPlanificacion::antesDeMarcar()` es un método protegido vacío que solo sobrescribe un test para simular otra aprobación que se adelanta entre la comprobación y la actualización condicional. No cambia nada en la aplicación.
 - **Riesgo residual aceptado:** igual que en la 004 (D-09), una ventana de milisegundos entre el cambio de fase del motor y una edición de la 006; el proyecto se relee dentro de la transacción, lo que la reduce al mínimo sin escribir en el documento del proyecto (contrato de la 003).
 
 ### D-10. Fechas
@@ -64,6 +65,7 @@ Decisiones de la spec 006. Modo autónomo autorizado por Valentina: en cada duda
 - **Decisión:** clase pura que valida, sobre los elementos del proyecto en memoria: tipos permitidos por enfoque (predictivo: entregable/paquete; ágil: épica/historia; híbrido: los cuatro), padres que admiten hijos (no paquetes ni historias), nivel ≤ 4, sin ciclos (el padre no puede ser el propio elemento ni un descendiente), y construye el árbol ordenado (`orden`, después `codigo`) con la suma de puntos de las épicas. Código único por proyecto comprobado en el Form Request y en el servicio.
 - **Justificación:** reglas probables con tests unitarios sin base de datos; los elementos de un proyecto son decenas.
 - **Nivel de los hijos al mover un elemento:** al cambiar el padre se recalcula el nivel del elemento y de todos sus descendientes en la misma transacción.
+- **Mover un elemento de primer nivel con roles RACI** (añadido en la implementación): no se permite meterlo dentro de otro elemento mientras tenga roles RACI, porque la matriz solo tiene filas de primer nivel (D-02) y esas asignaciones quedarían ocultas sin borrarse. El formulario explica que hay que quitar antes los roles.
 
 ### D-13. Reglas del cronograma: `ReglasDependencias`
 - **Decisión:** clase pura que recibe las actividades (id, inicio, fin, dependencias) y comprueba: predecesora del mismo proyecto, distinta de la actividad, sin ciclos (búsqueda en profundidad sobre el grafo con la actividad editada) y fechas respetadas según el tipo y el desfase (FR-013). Al guardar una actividad se comprueban **sus** dependencias (error en el campo `dependencias`); la aprobación comprueba **todas** (porque mover una predecesora puede romper a sus sucesoras), y el Gantt marca en texto las que no se respetan.

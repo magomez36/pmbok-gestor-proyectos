@@ -131,3 +131,10 @@ it('solo cambia el cronograma en Planificación y sin aprobar', function () {
 
     expect(Planificacion::errores(fn () => $this->servicio->crear($ejecucion, Planificacion::datosDeActividad())))->toHaveKey(ReglasPlanificacion::CAMPO);
 });
+
+it('no guarda nada si la bitácora falla', function () {
+    Planificacion::hacerFallarLaBitacora();
+
+    expect(fn () => $this->servicio->crear($this->proyecto, Planificacion::datosDeActividad()))->toThrow(RuntimeException::class)
+        ->and(Actividad::query()->count())->toBe(0);
+});

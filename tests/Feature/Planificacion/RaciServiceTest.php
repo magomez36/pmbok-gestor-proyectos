@@ -111,3 +111,10 @@ it('se puede cambiar en cualquier fase salvo con el proyecto cerrado', function 
     expect(Planificacion::errores(fn () => $this->servicio->guardar($this->portal, [$this->ana->id => RolRaci::Responsable])))
         ->toBe(['planificacion' => [ReglasPlanificacion::MENSAJE_CERRADO]]);
 });
+
+it('no guarda nada si la bitácora falla', function () {
+    Planificacion::hacerFallarLaBitacora();
+
+    expect(fn () => $this->servicio->guardar($this->portal, [$this->ana->id => RolRaci::Aprobador]))->toThrow(RuntimeException::class)
+        ->and(AsignacionRaci::query()->count())->toBe(0);
+});

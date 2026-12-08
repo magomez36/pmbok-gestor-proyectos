@@ -89,3 +89,10 @@ it('necesita el plan y lo congela la aprobación', function () {
     expect(Planificacion::errores(fn () => $this->servicio->agregarCriterio($this->proyecto, 'calidad', $this->calidad)))
         ->toBe(['planificacion' => [ReglasPlanificacion::MENSAJE_APROBADA]]);
 });
+
+it('no guarda nada si la bitácora falla', function () {
+    Planificacion::hacerFallarLaBitacora();
+
+    expect(fn () => $this->servicio->agregarCriterio($this->proyecto, 'calidad', $this->calidad))->toThrow(RuntimeException::class)
+        ->and(plan()->criterios_calidad)->toBe([]);
+});

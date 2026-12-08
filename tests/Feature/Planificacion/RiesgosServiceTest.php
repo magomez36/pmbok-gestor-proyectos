@@ -117,3 +117,10 @@ it('se puede registrar en cualquier fase salvo con el proyecto cerrado', functio
 
     expect($this->servicio->crear($ejecucion, Planificacion::datosDeRiesgo($miembro->id))->codigo)->toBe('R-01');
 });
+
+it('no guarda nada si la bitácora falla', function () {
+    Planificacion::hacerFallarLaBitacora();
+
+    expect(fn () => $this->servicio->crear($this->proyecto, Planificacion::datosDeRiesgo($this->ana->id)))->toThrow(RuntimeException::class)
+        ->and(Riesgo::query()->count())->toBe(0);
+});
