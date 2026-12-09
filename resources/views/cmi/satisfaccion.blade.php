@@ -1,7 +1,6 @@
 {{-- Registro de la satisfacción del sponsor (spec 010, FR-004). Solo el gerente del proyecto. --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @section('titulo', 'Satisfacción del sponsor de '.$proyecto->descripcionCorta())
 

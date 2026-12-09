@@ -1,0 +1,197 @@
+{
+    "superadmin": [
+        {
+            "titulo": "Preparar el portafolio",
+            "descripcion": "Antes de que los gerentes trabajen, crea sus cuentas y sus proyectos.",
+            "pasos": [
+                {
+                    "texto": "Crea la cuenta de cada gerente de proyecto con su correo; recibirá un enlace para elegir su contraseña.",
+                    "ruta": "usuarios.index",
+                    "enlace": "Usuarios",
+                    "soloSuperadmin": true
+                },
+                {
+                    "texto": "Da de alta cada proyecto con su código, sus fechas y su gerente. Solo el Superadmin crea proyectos y cambia el gerente.",
+                    "ruta": "proyectos.create",
+                    "enlace": "Nuevo proyecto",
+                    "soloSuperadmin": true
+                },
+                {
+                    "texto": "Revisa qué entregables son obligatorios en cada fase. Un proyecto no avanza mientras falte uno obligatorio.",
+                    "ruta": "entregables.index",
+                    "enlace": "Entregables por fase",
+                    "soloSuperadmin": true
+                }
+            ]
+        },
+        {
+            "titulo": "Seguir el portafolio",
+            "descripcion": "Ves todos los proyectos en modo lectura: no cambias su contenido, eso lo hace su gerente.",
+            "pasos": [
+                {
+                    "texto": "Abre el cuadro de mando del portafolio: ranking de salud, proyectos en rojo, reparto por fase y presupuesto total frente al ejecutado.",
+                    "ruta": "cmi.index",
+                    "enlace": "Cuadro de mando"
+                },
+                {
+                    "texto": "Filtra el portafolio por fase, gerente o estado y abre el detalle de cualquier proyecto para ver su fase y qué le falta.",
+                    "ruta": "proyectos.index",
+                    "enlace": "Portafolio"
+                },
+                {
+                    "texto": "Descarga el cuadro de mando en PDF o en Excel con los botones de su encabezado."
+                }
+            ]
+        },
+        {
+            "titulo": "Configurar los indicadores y los catálogos",
+            "descripcion": "Las metas, los umbrales y los catálogos son comunes a todos los proyectos.",
+            "pasos": [
+                {
+                    "texto": "Ajusta la meta y los umbrales del semáforo de cada uno de los 14 indicadores; el cambio se ve al momento en los cuadros de mando.",
+                    "ruta": "cmi.indicadores.index",
+                    "enlace": "Indicadores",
+                    "soloSuperadmin": true
+                },
+                {
+                    "texto": "Añade, renombra o desactiva valores de los catálogos: tipos de riesgo, categorías de presupuesto, tipos de costo y categorías de lecciones.",
+                    "ruta": "cmi.catalogos.index",
+                    "enlace": "Catálogos",
+                    "soloSuperadmin": true
+                }
+            ]
+        },
+        {
+            "titulo": "Controlar y aprender",
+            "descripcion": "Todo lo importante queda registrado y se puede consultar.",
+            "pasos": [
+                {
+                    "texto": "Consulta en la bitácora quién hizo qué y cuándo, con los valores anteriores y nuevos; fíltrala por persona, acción o fecha.",
+                    "ruta": "auditoria.index",
+                    "enlace": "Bitácora",
+                    "soloSuperadmin": true
+                },
+                {
+                    "texto": "Busca en la biblioteca las lecciones aprendidas de los proyectos cerrados.",
+                    "ruta": "cierre.biblioteca",
+                    "enlace": "Lecciones aprendidas"
+                },
+                {
+                    "texto": "Comprueba la versión y la conexión con la base de datos en la página de estado.",
+                    "ruta": "estado",
+                    "enlace": "Estado del sistema"
+                }
+            ]
+        }
+    ],
+    "gerente": [
+        {
+            "titulo": "Empezar",
+            "descripcion": "Solo ves los proyectos que tienes asignados. La barra de fases de cada proyecto dice en qué fase está y qué falta para avanzar.",
+            "pasos": [
+                {
+                    "texto": "Abre tus proyectos y entra en el que vas a trabajar; sus pantallas están en «Accesos del proyecto».",
+                    "ruta": "proyectos.index",
+                    "enlace": "Mis proyectos"
+                },
+                {
+                    "texto": "Cuando la fase tenga sus entregables obligatorios, usa el botón «Pasar a…» del detalle del proyecto y registra la aprobación con su comentario."
+                }
+            ]
+        },
+        {
+            "titulo": "Inicio",
+            "descripcion": "Formaliza el proyecto y a quién afecta.",
+            "pasos": [
+                {
+                    "texto": "Redacta el acta de constitución: objetivo, justificación, alcance, presupuesto y fechas preliminares, sponsor, supuestos y restricciones."
+                },
+                {
+                    "texto": "Registra la aprobación del sponsor en el acta."
+                },
+                {
+                    "texto": "Registra a los interesados con su poder, su interés y su estrategia; la matriz de poder e interés se dibuja sola."
+                }
+            ]
+        },
+        {
+            "titulo": "Planificación",
+            "descripcion": "Fija las líneas base de alcance, cronograma y costo.",
+            "pasos": [
+                {
+                    "texto": "Elige el enfoque (predictivo, ágil o híbrido) y descompón el alcance en una EDT o en un backlog."
+                },
+                {
+                    "texto": "Construye el cronograma con dependencias e hitos (vista de Gantt) y el presupuesto por partidas."
+                },
+                {
+                    "texto": "Define el equipo y la matriz RACI, los riesgos con su severidad, el plan de comunicaciones y los criterios de calidad y aceptación."
+                },
+                {
+                    "texto": "Aprueba la planificación: las líneas base quedan congeladas y solo cambian con una solicitud de cambio aprobada."
+                }
+            ]
+        },
+        {
+            "titulo": "Ejecución",
+            "descripcion": "Registra el trabajo real.",
+            "pasos": [
+                {
+                    "texto": "Mueve las tareas por el tablero y actualiza su avance."
+                },
+                {
+                    "texto": "Registra las horas y los demás costos reales, los hitos cumplidos y los incidentes."
+                },
+                {
+                    "texto": "Presenta los entregables al cliente y registra si los acepta o los rechaza con su motivo."
+                }
+            ]
+        },
+        {
+            "titulo": "Seguimiento y control",
+            "descripcion": "Mide el desempeño y gobierna los cambios.",
+            "pasos": [
+                {
+                    "texto": "Calcula el valor ganado en una fecha de corte (PV, EV, AC, CPI, SPI, EAC…) y guarda la medición."
+                },
+                {
+                    "texto": "Tramita los cambios como solicitudes con su análisis de impacto; al aprobarlas se crea una versión nueva de la línea base."
+                },
+                {
+                    "texto": "Actualiza el estado de los riesgos y registra las lecciones aprendidas a medida que surgen."
+                }
+            ]
+        },
+        {
+            "titulo": "Cierre",
+            "descripcion": "Termina el proyecto de forma ordenada.",
+            "pasos": [
+                {
+                    "texto": "Comprueba la aceptación de todos los entregables y que no queden cambios pendientes."
+                },
+                {
+                    "texto": "Genera el informe final frente a las líneas base y consolida las lecciones aprendidas."
+                },
+                {
+                    "texto": "Registra la aprobación del cierre: el proyecto queda archivado en solo lectura y sus lecciones pasan a la biblioteca.",
+                    "ruta": "cierre.biblioteca",
+                    "enlace": "Lecciones aprendidas"
+                }
+            ]
+        },
+        {
+            "titulo": "Cuadro de mando",
+            "descripcion": "El estado de tus proyectos de un vistazo.",
+            "pasos": [
+                {
+                    "texto": "Abre el cuadro de mando de tus proyectos y el de cada proyecto: las cuatro perspectivas con su meta, su semáforo y su tendencia.",
+                    "ruta": "cmi.index",
+                    "enlace": "Cuadro de mando"
+                },
+                {
+                    "texto": "Registra la satisfacción del sponsor desde el cuadro de mando del proyecto y descárgalo en PDF o en Excel."
+                }
+            ]
+        }
+    ]
+}

@@ -10,6 +10,10 @@ Aplicación web para gestionar proyectos de software según el **PMBOK 7.ª edic
 | [`AGENTS.md`](AGENTS.md) | Reglas comunes y propiedad de archivos |
 | [`docs/trazabilidad.md`](docs/trazabilidad.md) | Requisitos de `prompt.md` → spec → estado |
 | [`docs/despliegue.md`](docs/despliegue.md) | Entorno desplegado, monitoreo con Prometheus y Grafana, alertas y secretos |
+| [`docs/guia-de-uso.md`](docs/guia-de-uso.md) | Guía breve de uso para cada rol (también dentro de la aplicación, en «Guía de uso») |
+| [`docs/arquitectura.md`](docs/arquitectura.md) | Diagramas de contexto, capas, áreas funcionales y CI/CD |
+| [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md) | Colecciones de MongoDB, qué se embebe y qué se referencia, e índices |
+| [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md) | Tokens y componentes de la interfaz |
 
 ## Tecnología
 
@@ -56,9 +60,13 @@ El seeder solo actúa en los entornos `local` y `testing`; en cualquier otro (po
 | Gerente de proyecto | Ana Torres | `gerente2@pmbok.local` | `Pmbok2026!` |
 | Gerente de proyecto | Diego Paredes | `gerente3@pmbok.local` | `Pmbok2026!` |
 
+Qué puede hacer cada uno, paso a paso: [`docs/guia-de-uso.md`](docs/guia-de-uso.md) o, con la sesión iniciada, **Guía de uso** en el menú (<http://localhost:8080/guia>), que además propone un recorrido por los proyectos de demostración que puede abrir cada usuario.
+
 Estas credenciales son públicas: **nunca** las uses en un entorno real. Para empezar de cero: `docker compose exec app php artisan migrate:fresh --seed`.
 
 ### Datos de demostración
+
+Los datos de demostración que pide el enunciado (1 Superadmin, 3 gerentes y 5 proyectos en distintas fases y estados de salud) se cargan con ese único comando; [`DatosDemostracionTest`](tests/Feature/Demo/DatosDemostracionTest.php) comprueba que están todos los estados y que cada pantalla de cada proyecto abre sin errores.
 
 El mismo `db:seed` carga el catálogo inicial (22 entregables por fase, 14 indicadores y 4 catálogos de valores; las migraciones también lo cargan en cualquier entorno) y, solo en `local` y `testing`, cinco proyectos de demostración con los datos de las fases que ya recorrieron. Es idempotente: si el código de un proyecto ya existe, no lo vuelve a crear.
 
@@ -139,7 +147,7 @@ docker compose --profile calidad up -d sonarqube   # http://localhost:9000 (admi
 
 ## Integración continua
 
-Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → 0 issues nuevos de SonarQube (`calidad:verificar-issues-sonar`, falla con uno solo) → rechazo de la marca de no verificado en las líneas añadidas → comentario automático en el PR con los tests, las coberturas, el estado del Quality Gate y la lista de issues nuevos. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
+Cada PR contra `main` ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (check `calidad`), en este orden: Pint → Larastan → colores del sistema de diseño (`calidad:verificar-estilos`) → tests con cobertura → SonarQube Cloud con Quality Gate bloqueante → 0 issues nuevos de SonarQube (`calidad:verificar-issues-sonar`, falla con uno solo) → rechazo de la marca de no verificado en las líneas añadidas → revisión de accesibilidad con axe-core en el entorno temporal (spec 012) → comentario automático en el PR con los tests, las coberturas, el estado del Quality Gate y la lista de issues nuevos. Los push a `main` actualizan el análisis de referencia en SonarQube Cloud.
 
 Además (spec 011), cada PR:
 
@@ -149,10 +157,25 @@ Además (spec 011), cada PR:
 
 Cada push a `main` publica la imagen en GHCR, la despliega en Render, comprueba `/estado.json` y sincroniza el panel y las alertas con Grafana Cloud ([`docs/despliegue.md`](docs/despliegue.md)).
 
+## Accesibilidad
+
+La aplicación sigue las WCAG 2.2 nivel AA y las 10 heurísticas de Nielsen. El informe de la auditoría final, con lo que se encontró y cómo se corrigió, está en [`specs/012-ux-accesibilidad-entrega/auditoria.md`](specs/012-ux-accesibilidad-entrega/auditoria.md).
+
+La revisión automática entra con los cuatro usuarios de demostración, recorre todas las pantallas a las que llega cada uno y pasa [axe-core](https://github.com/dequelabs/axe-core) en modo claro y oscuro, a 1440, 768 y 320 px; además comprueba que ninguna página obliga a desplazarse en horizontal y que no hay errores de JavaScript. El CI la ejecuta en cada PR contra el entorno temporal. En local, con la aplicación levantada y los datos de demostración cargados:
+
+```bash
+docker run --rm --network pmbok_default -v "$PWD":/app -w /app --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -e URL_BASE=http://app:8000 mcr.microsoft.com/playwright:v1.65.2-noble npm run accesibilidad
+```
+
+Tarda unos 5 minutos y deja el detalle en `build/accesibilidad/resultado.json`. Variables útiles: `MODOS` (por ejemplo `claro:1440` para una pasada rápida), `MUESTRAS` y `TECLADO=1` para recorrer además cada pantalla con el tabulador ([contrato](specs/012-ux-accesibilidad-entrega/contracts/auditoria-accesibilidad.md)).
+
 ## Sistema de diseño
 
 Las pantallas se construyen con los tokens y componentes Blade descritos en [`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md) (WCAG 2.2 AA, escritorio y tableta). Hay modo claro y oscuro: por defecto sigue al sistema operativo y se puede cambiar con el botón del sol y la luna del encabezado. Con la aplicación levantada y sesión iniciada, el catálogo vivo, con cada componente en los dos modos, está en <http://localhost:8080/sistema-de-diseno>. **El diseño visual está congelado** hasta la entrega: las specs usan los componentes tal como están.
 
 ## Estructura
+
+La arquitectura, con sus diagramas, está en [`docs/arquitectura.md`](docs/arquitectura.md), y el modelo de datos de MongoDB en [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md).
 
 El código se organiza por **área funcional**, con el mismo nombre en cada capa (`app/Http/Controllers/Area`, `app/Services/Area`, `resources/views/area`, `routes/web/area.php`, `tests/Feature/Area`…). El reparto de áreas por spec está en [`AGENTS.md`](AGENTS.md#propiedad-de-archivos).

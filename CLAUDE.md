@@ -22,7 +22,8 @@ Las reglas comunes a todos los agentes (flujo de ramas, ciclo de Spec Kit, commi
   - En cada merge a `main`: GHCR, Render Free con prueba de humo, y panel y alertas en Grafana Cloud (`docker/grafana/sincronizar-cloud.sh`).
   - Datos de demostración desplegados con `despliegue:demostracion`.
   - Guía: `docs/despliegue.md`.
-- **Siguiente:** Ola 2 (specs 004-012) en paralelo sobre los contratos de la 003 (ADR 0001). Actualiza esta sección cuando cambie el estado.
+- **Spec 012 (UX, accesibilidad y entrega)** (rama `feature/spec-012-ux-accesibilidad-entrega`, en revisión): auditoría con las heurísticas de Nielsen y WCAG 2.2 AA (`specs/012-ux-accesibilidad-entrega/auditoria.md`); revisión automática `tests/Accesibilidad/auditoria.mjs` (Playwright y axe-core: recorre todas las pantallas con los cuatro usuarios de demostración, en claro y oscuro y a 1440, 768 y 320 px) con `npm run accesibilidad` y en el CI contra el entorno temporal; reflujo a 320 px en `app.css`; menú con Cuadro de mando, Lecciones aprendidas y Guía de uso en todas las pantallas; guía por rol en `/guia` (área `Demo`) y `docs/guia-de-uso.md`; `docs/arquitectura.md` y `docs/modelo-de-datos.md`.
+- **Siguiente:** entrega final. Actualiza esta sección cuando cambie el estado.
 
 ## Comandos habituales
 
@@ -37,6 +38,7 @@ docker compose exec app npm run build                  # recompila CSS y JS tras
 docker compose exec app vendor/bin/pest --filter=Nombre  # un test concreto
 docker compose exec app vendor/bin/pint                # corrige el formato
 docker compose exec app php artisan calidad:verificar-marcas --base=origin/main
+docker run --rm --network pmbok_default -v "$PWD":/app -w /app --user "$(id -u):$(id -g)" -e HOME=/tmp -e URL_BASE=http://app:8000 mcr.microsoft.com/playwright:v1.65.2-noble npm run accesibilidad   # revisión de accesibilidad (spec 012)
 docker compose --profile monitoreo up -d               # Prometheus (:9090) y Grafana (:3000) con el panel y las alertas
 docker run --rm --entrypoint promtool -v "$PWD/docker/prometheus:/reglas:ro" prom/prometheus:v3.16.0 test rules /reglas/alertas.test.yml
 ```

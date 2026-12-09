@@ -1,7 +1,6 @@
 {{-- Catálogos de valores que usan los proyectos (spec 010, historia 4). Solo el Superadmin. --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @section('titulo', 'Catálogos de valores')
 

@@ -1,7 +1,6 @@
 {{-- Alta o edición de un valor de catálogo (spec 010, FR-008). valor: el que se edita, o null en el alta. --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @php($titulo = $valor ? 'Editar '.$valor['nombre'] : 'Añadir un valor')
 
