@@ -20,64 +20,64 @@ description: "Tareas de la spec 009: fase de Cierre"
 
 ## Fase 1: Setup
 
-- [ ] T001 Crear routes/web/cierre.php con el grupo `interno` (contracts/rutas-http.md)
+- [X] T001 Crear routes/web/cierre.php con el grupo `interno` (contracts/rutas-http.md)
 
 ## Fase 2: Fundacional
 
-- [ ] T002 [P] Soporte de tests `Cierre` (proyecto en Cierre con planificación completa, entregables al cliente, solicitudes, lecciones, fallo de la bitácora) en tests/Feature/Cierre/Soporte/Cierre.php
-- [ ] T003 [P] Tests de `ReglasCierre` (impedimento fuera de Cierre, en pausa y cerrado; `cambiar()` relee el proyecto, avisa en el campo `cierre`, deshace si falla la bitácora y sincroniza) en tests/Feature/Cierre/ReglasCierreTest.php
-- [ ] T004 [P] Tests de `CondicionesCierre` y `EntregablesCierre` (las 3 condiciones de data-model.md con sus motivos; sincronizar solo reabre; idempotente) en tests/Feature/Cierre/EntregablesCierreTest.php
-- [ ] T005 Implementar `ReglasCierre`, `CondicionesCierre` y `EntregablesCierre` en app/Services/Cierre/
-- [ ] T006 Vistas comunes `partes/pagina` y `partes/navegacion` y controlador base `ControladorCierre` en resources/views/cierre/partes/ y app/Http/Controllers/Cierre/
+- [X] T002 [P] Soporte de tests `Cierre` (proyecto en Cierre con planificación completa, entregables al cliente, solicitudes, lecciones, fallo de la bitácora) en tests/Feature/Cierre/Soporte/Cierre.php
+- [X] T003 [P] Tests de `ReglasCierre` (impedimento fuera de Cierre, en pausa y cerrado; `cambiar()` relee el proyecto, avisa en el campo `cierre`, deshace si falla la bitácora y sincroniza) en tests/Feature/Cierre/ReglasCierreTest.php
+- [X] T004 [P] Tests de `CondicionesCierre` y `EntregablesCierre` (las 3 condiciones de data-model.md con sus motivos; sincronizar solo reabre; idempotente) en tests/Feature/Cierre/EntregablesCierreTest.php
+- [X] T005 Implementar `ReglasCierre`, `CondicionesCierre` y `EntregablesCierre` en app/Services/Cierre/
+- [X] T006 Vistas comunes `partes/pagina` y `partes/navegacion` y controlador base `ControladorCierre` en resources/views/cierre/partes/ y app/Http/Controllers/Cierre/
 
 ## Fase 3: Historia 1 - Aceptación formal (P1) 🎯 MVP
 
-- [ ] T007 [P] [US1] Test de `RegistrarAceptacionRequest` (obligatorios, longitudes, fecha ≤ hoy a las 22:00 de Ecuador) en tests/Feature/Cierre/RegistrarAceptacionRequestTest.php
-- [ ] T008 [P] [US1] Test de `AceptacionFormal` (sin entregables, sin aceptar, solicitudes pendientes, registrada con referencia, bitácora y fallo de la bitácora) en tests/Feature/Cierre/AceptacionFormalTest.php
-- [ ] T009 [P] [US1] Test HTTP de la aceptación (lista de pendientes, formulario solo si se puede, lectura fuera de fase) en tests/Feature/Cierre/AceptacionHttpTest.php
-- [ ] T010 [US1] `AceptacionFormal` (data-model.md entregable `cierre.aceptacion_entregables`; research D-11) en app/Services/Cierre/AceptacionFormal.php
-- [ ] T011 [US1] `RegistrarAceptacionRequest`, `AceptacionController`, rutas y vista `aceptacion`
+- [X] T007 [P] [US1] Test de `RegistrarAceptacionRequest` (obligatorios, longitudes, fecha ≤ hoy a las 22:00 de Ecuador) en tests/Feature/Cierre/RegistrarAceptacionRequestTest.php
+- [X] T008 [P] [US1] Test de `AceptacionFormal` (sin entregables, sin aceptar, solicitudes pendientes, registrada con referencia, bitácora y fallo de la bitácora) en tests/Feature/Cierre/AceptacionFormalTest.php
+- [X] T009 [P] [US1] Test HTTP de la aceptación (lista de pendientes, formulario solo si se puede, lectura fuera de fase) en tests/Feature/Cierre/AceptacionHttpTest.php
+- [X] T010 [US1] `AceptacionFormal` (data-model.md entregable `cierre.aceptacion_entregables`; research D-11) en app/Services/Cierre/AceptacionFormal.php
+- [X] T011 [US1] `RegistrarAceptacionRequest`, `AceptacionController`, rutas y vista `aceptacion`
 
 ## Fase 4: Historia 2 - Informe final (P1)
 
-- [ ] T012 [P] [US2] Test unitario de `ComparacionCierre` (elementos finales y terminados, fin planificado y real, diferencia, hitos, costo con el valor ganado, calidad, sin línea base) en tests/Unit/Cierre/ComparacionCierreTest.php
-- [ ] T013 [P] [US2] Test de `InformeService` (alta y edición con foto de la comparación, aprobar con recálculo, aprobación simultánea, reabrir, no editable aprobado, entregable, bitácora y fallo de la bitácora) en tests/Feature/Cierre/InformeServiceTest.php
-- [ ] T014 [P] [US2] Test de `GuardarInformeRequest` y HTTP del informe (comparación en texto, errores, aprobar y reabrir) en tests/Feature/Cierre/InformeHttpTest.php
-- [ ] T015 [US2] `ComparacionCierre` (data-model.md `InformeCierre.comparacion`) en app/Services/Cierre/ComparacionCierre.php
-- [ ] T016 [US2] `InformeService` (data-model.md `InformeCierre.resumen`, `.conclusiones`, `.comparacion`, `.aprobado_en`, `.aprobado_por`) en app/Services/Cierre/InformeService.php
-- [ ] T017 [US2] `GuardarInformeRequest` (data-model.md `InformeCierre.resumen`, `.conclusiones`), `InformeController`, rutas y vistas `informe/show` e `informe/formulario`
+- [X] T012 [P] [US2] Test unitario de `ComparacionCierre` (elementos finales y terminados, fin planificado y real, diferencia, hitos, costo con el valor ganado, calidad, sin línea base) en tests/Unit/Cierre/ComparacionCierreTest.php
+- [X] T013 [P] [US2] Test de `InformeService` (alta y edición con foto de la comparación, aprobar con recálculo, aprobación simultánea, reabrir, no editable aprobado, entregable, bitácora y fallo de la bitácora) en tests/Feature/Cierre/InformeServiceTest.php
+- [X] T014 [P] [US2] Test de `GuardarInformeRequest` y HTTP del informe (comparación en texto, errores, aprobar y reabrir) en tests/Feature/Cierre/InformeHttpTest.php
+- [X] T015 [US2] `ComparacionCierre` (data-model.md `InformeCierre.comparacion`) en app/Services/Cierre/ComparacionCierre.php
+- [X] T016 [US2] `InformeService` (data-model.md `InformeCierre.resumen`, `.conclusiones`, `.comparacion`, `.aprobado_en`, `.aprobado_por`) en app/Services/Cierre/InformeService.php
+- [X] T017 [US2] `GuardarInformeRequest` (data-model.md `InformeCierre.resumen`, `.conclusiones`), `InformeController`, rutas y vistas `informe/show` e `informe/formulario`
 
 ## Fase 5: Historia 3 - Lecciones (P1)
 
-- [ ] T018 [P] [US3] Test de `LeccionesCierre` (agrupadas por fase, consolidar todas, sin lecciones, lección nueva reabre, bitácora) en tests/Feature/Cierre/LeccionesCierreTest.php
-- [ ] T019 [P] [US3] Test HTTP de las lecciones (agrupación, enlace a la 008, confirmación, estado vacío) en tests/Feature/Cierre/LeccionesHttpTest.php
-- [ ] T020 [US3] `LeccionesCierre` (data-model.md `LeccionAprendida.consolidada`) en app/Services/Cierre/LeccionesCierre.php
-- [ ] T021 [US3] `LeccionesController`, rutas y vista `lecciones`
+- [X] T018 [P] [US3] Test de `LeccionesCierre` (agrupadas por fase, consolidar todas, sin lecciones, lección nueva reabre, bitácora) en tests/Feature/Cierre/LeccionesCierreTest.php
+- [X] T019 [P] [US3] Test HTTP de las lecciones (agrupación, enlace a la 008, confirmación, estado vacío) en tests/Feature/Cierre/LeccionesHttpTest.php
+- [X] T020 [US3] `LeccionesCierre` (data-model.md `LeccionAprendida.consolidada`) en app/Services/Cierre/LeccionesCierre.php
+- [X] T021 [US3] `LeccionesController`, rutas y vista `lecciones`
 
 ## Fase 6: Historia 4 - Aprobación del cierre (P1)
 
-- [ ] T022 [P] [US4] Test de `CierreProyecto` (cierra con los tres entregables; condición incumplida reabre y no cierra; pendiente; bitácora del motor; transición con la aprobación) en tests/Feature/Cierre/CierreProyectoTest.php
-- [ ] T023 [P] [US4] Test HTTP de la aprobación del cierre (errores, confirmación, pendientes, proyecto cerrado) en tests/Feature/Cierre/AprobacionHttpTest.php
-- [ ] T024 [P] [US4] Test de solo lectura del proyecto cerrado en acciones de las demás fases (Inicio, Planificación, Ejecución, Control) y de que sigue consultable y cuenta en el CMI, en tests/Feature/Cierre/ProyectoCerradoTest.php
-- [ ] T025 [US4] `CierreProyecto` (research D-08) en app/Services/Cierre/CierreProyecto.php
-- [ ] T026 [US4] `AprobarCierreRequest`, `AprobacionController`, rutas y vista `aprobacion`
+- [X] T022 [P] [US4] Test de `CierreProyecto` (cierra con los tres entregables; condición incumplida reabre y no cierra; pendiente; bitácora del motor; transición con la aprobación) en tests/Feature/Cierre/CierreProyectoTest.php
+- [X] T023 [P] [US4] Test HTTP de la aprobación del cierre (errores, confirmación, pendientes, proyecto cerrado) en tests/Feature/Cierre/AprobacionHttpTest.php
+- [X] T024 [P] [US4] Test de solo lectura del proyecto cerrado en acciones de las demás fases (Inicio, Planificación, Ejecución, Control) y de que sigue consultable y cuenta en el CMI, en tests/Feature/Cierre/ProyectoCerradoTest.php
+- [X] T025 [US4] `CierreProyecto` (research D-08) en app/Services/Cierre/CierreProyecto.php
+- [X] T026 [US4] `AprobarCierreRequest`, `AprobacionController`, rutas y vista `aprobacion`
 
 ## Fase 7: Historia 5 - Biblioteca (P2)
 
-- [ ] T027 [P] [US5] Test de `BibliotecaLecciones` (solo cerrados y consolidadas, texto, filtros, orden, paginación, proyecto visible solo si se puede consultar) en tests/Feature/Cierre/BibliotecaLeccionesTest.php
-- [ ] T028 [P] [US5] Test HTTP de la biblioteca (gerente, Superadmin, invitado, sin resultados, filtros no válidos) en tests/Feature/Cierre/BibliotecaHttpTest.php
-- [ ] T029 [US5] `BibliotecaLecciones`, `FiltrarBibliotecaRequest`, `BibliotecaController`, ruta y vista `biblioteca`
+- [X] T027 [P] [US5] Test de `BibliotecaLecciones` (solo cerrados y consolidadas, texto, filtros, orden, paginación, proyecto visible solo si se puede consultar) en tests/Feature/Cierre/BibliotecaLeccionesTest.php
+- [X] T028 [P] [US5] Test HTTP de la biblioteca (gerente, Superadmin, invitado, sin resultados, filtros no válidos) en tests/Feature/Cierre/BibliotecaHttpTest.php
+- [X] T029 [US5] `BibliotecaLecciones`, `FiltrarBibliotecaRequest`, `BibliotecaController`, ruta y vista `biblioteca`
 
 ## Fase 8: Historia 6 - Aislamiento, resumen y navegación (P1)
 
-- [ ] T030 [P] [US6] Test de aislamiento de las 12 rutas del proyecto (gerente asignado, ajeno con 404 y bitácora, Superadmin con 200/403 y bitácora, invitado) en tests/Feature/Cierre/AislamientoCierreTest.php
-- [ ] T031 [P] [US6] Test del resumen y de los accesos del detalle del proyecto en tests/Feature/Cierre/ResumenCierreTest.php
-- [ ] T032 [P] [US6] Test de integración: Seguimiento y control → Cierre → aceptación, informe, lecciones y cierre de punta a punta, en tests/Feature/Cierre/IntegracionCierreTest.php
-- [ ] T033 [US6] `ResumenCierre`, `ResumenController`, vista `resumen` y parcial `partes/enlaces-proyecto`
+- [X] T030 [P] [US6] Test de aislamiento de las 12 rutas del proyecto (gerente asignado, ajeno con 404 y bitácora, Superadmin con 200/403 y bitácora, invitado) en tests/Feature/Cierre/AislamientoCierreTest.php
+- [X] T031 [P] [US6] Test del resumen y de los accesos del detalle del proyecto en tests/Feature/Cierre/ResumenCierreTest.php
+- [X] T032 [P] [US6] Test de integración: Seguimiento y control → Cierre → aceptación, informe, lecciones y cierre de punta a punta, en tests/Feature/Cierre/IntegracionCierreTest.php
+- [X] T033 [US6] `ResumenCierre`, `ResumenController`, vista `resumen` y parcial `partes/enlaces-proyecto`
 
 ## Fase 9: Pulido
 
-- [ ] T034 [P] Fila R-3.7 de docs/trazabilidad.md
+- [X] T034 [P] Fila R-3.7 de docs/trazabilidad.md
 - [ ] T035 [P] Cobertura de app/Services/Cierre ≥ 80 %
 - [ ] T036 Verificación automatizada del quickstart con Playwright (proyecto de prueba nuevo); resultado en research.md
 - [ ] T037 Verificación de accesibilidad automatizada con axe-core y el teclado; resultado en research.md

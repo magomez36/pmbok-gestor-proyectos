@@ -26,7 +26,7 @@ Todas las colecciones son contratos de la spec 003 ([data-model.md](../003-porta
 
 Reglas de cálculo (FR-006; D-03):
 
-- **Alcance:** elementos de la línea base de alcance vigente sin hijos (ningún otro código empieza por su código seguido de un punto). Un elemento está terminado si tiene al menos una actividad que no es hito y todas tienen `porcentaje_avance` = 100.
+- **Alcance:** elementos de la línea base de alcance vigente sin hijos (ningún elemento actual del proyecto los tiene como `padre_id`). Un elemento está terminado si tiene al menos una actividad que no es hito y todas tienen `porcentaje_avance` = 100.
 - **Cronograma:** `fin_planificado` es el mayor `fin` de las actividades de la línea base de cronograma vigente. `fin_real` es el mayor `fin_real` de las actividades que no son hito, si todas lo tienen. `diferencia_dias` = `fin_real` − `fin_planificado`. Hitos: los `es_hito` de la línea base y, de ellos, los que tienen `hito_cumplido_en`.
 - **Costo:** `ServicioIndicadores::valorGanado($proyecto, Hoy::dia())` (spec 008): `bac`, `ac`, `pv`, `ev`, `cpi`, `spi`, `eac`.
 - **Calidad:** los `criterios_calidad` de `PlanProyecto` con la evaluación del gerente (índices marcados como cumplidos).

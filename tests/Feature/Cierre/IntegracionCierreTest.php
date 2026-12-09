@@ -1,8 +1,13 @@
 <?php
 
+use App\Models\DefinicionEntregable;
 use App\Models\Enums\EstadoProyecto;
+use App\Models\Enums\Fase;
 use App\Models\InformeCierre;
 use App\Models\User;
+use App\Services\Portafolio\Fases\AprobacionFase;
+use App\Services\Portafolio\Fases\MotorFases;
+use Carbon\CarbonImmutable;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Tests\Feature\Cierre\Soporte\Cierre;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
@@ -17,14 +22,22 @@ beforeEach(function () {
     Ejecucion::fijarHora();
     $this->seed(CatalogoInicialSeeder::class);
     $this->gerente = User::factory()->gerente()->create();
-    ['proyecto' => $this->proyecto, 'partes' => $partes] = Cierre::proyecto($this->gerente);
+    ['proyecto' => $this->proyecto, 'partes' => $partes] = Cierre::proyecto($this->gerente, Fase::SeguimientoControl);
     Cierre::terminarTrabajo($partes);
     Cierre::entregableAceptado($this->proyecto);
     Cierre::leccion($this->proyecto, ['titulo' => 'Revisar el alcance cada sprint']);
 });
 
-it('cierra el proyecto por las pantallas y comparte sus lecciones', function () {
+it('pasa de Seguimiento y control a Cierre, cierra el proyecto por las pantallas y comparte sus lecciones', function () {
     $this->actingAs($this->gerente);
+
+    // Desde Seguimiento y control, con sus obligatorios completos, el gerente pasa a Cierre con el motor de la 003.
+    $this->get(route('cierre.aceptacion.show', $this->proyecto))->assertOk()->assertSee('El proyecto está en la fase de Seguimiento y control');
+    DefinicionEntregable::query()->where('fase', Fase::SeguimientoControl->value)->where('obligatorio', true)
+        ->pluck('clave')->each(fn (string $clave) => Cierre::marcarCompleto($this->proyecto, $clave));
+    app(MotorFases::class)->avanzar($this->proyecto->refresh(), Fase::SeguimientoControl,
+        new AprobacionFase(CarbonImmutable::parse('2027-03-14', 'America/Guayaquil'), 'Rosa Vega', 'Sponsor', 'Pasa a Cierre.'));
+    expect($this->proyecto->refresh()->fase)->toBe(Fase::Cierre);
 
     $this->post(route('cierre.aceptacion.store', $this->proyecto), Cierre::aceptacion())->assertSessionHasNoErrors();
     $this->put(route('cierre.informe.update', $this->proyecto), Cierre::informe())->assertSessionHasNoErrors();

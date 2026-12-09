@@ -14,7 +14,7 @@ Decisiones de la spec 009. Modo autónomo autorizado por Valentina: en cada duda
 - **Justificación:** separa el documento de medición (responsabilidad del gerente) de la decisión de gobierno (del sponsor), igual que la 004 y la 006.
 
 ### D-03. Elemento del alcance terminado
-- **Decisión:** se cuentan los elementos finales (sin hijos) de la línea base de alcance vigente; uno está terminado si tiene al menos una actividad que no es hito y todas están al 100 %.
+- **Decisión:** se cuentan los elementos finales (sin hijos) de la línea base de alcance vigente; uno está terminado si tiene al menos una actividad que no es hito y todas están al 100 %. Un elemento tiene hijos si otro elemento actual del proyecto lo nombra como padre (`padre_id` de la 006): los códigos de los proyectos ágiles (HU-01, HU-02…) no se anidan por prefijo, así que el código no sirve para saberlo (ajuste de la implementación). El informe lista además los elementos finales sin terminar (`sin_terminar`).
 - **Justificación:** el contrato de la 006 enlaza las actividades con los elementos (`elemento_alcance_id`) y la 007 escribe su avance; es una medida objetiva y comprobable.
 
 ### D-04. Condiciones que dejan de cumplirse
@@ -57,7 +57,7 @@ Decisiones de la spec 009. Modo autónomo autorizado por Valentina: en cada duda
 - **Decisión:** las fechas que escribe la persona (aceptación, aprobación del cierre) se validan como no posteriores a hoy en la zona de presentación. La fecha de corte del valor ganado es "hoy" (`Hoy::dia()`). Los momentos (`aprobado_en` del informe) con `now()` y `x-ui.fecha`. **Los tests fijan la fecha y la hora** con `Carbon::setTestNow()`, también a las 22:00 de Ecuador.
 
 ### D-13. Concurrencia
-- **Decisión:** la aprobación del informe es una actualización condicional (`aprobado_en = null`); si no cambia nada, se avisa. El informe se crea con el índice único `informes_cierre_unique`: si dos altas llegan a la vez, la segunda se trata como edición del existente. El cierre lo protege el motor de fases (actualización condicional sobre la fase).
+- **Decisión:** la aprobación del informe es una actualización condicional (`aprobado_en = null`); si no cambia nada, se avisa. El informe se crea con el índice único `informes_cierre_unique`: si dos altas llegan a la vez, el índice impide el duplicado y la segunda falla sin guardar nada (caso muy improbable con un solo gerente por proyecto; ajuste de la implementación, sin manejo especial). El cierre lo protege el motor de fases (actualización condicional sobre la fase).
 
 ### D-14. Pantallas y navegación
 - **Decisión:** las rutas cuelgan de `/proyectos/{proyecto}/cierre…` (`routes/web/cierre.php`, grupo `interno`) y la biblioteca de `/lecciones-aprendidas`. Pantallas: resumen, aceptación formal, informe (consulta y formulario), lecciones, aprobación del cierre y biblioteca. Todas las del proyecto tienen la navegación de la fase y el indicador del ciclo de vida.
