@@ -43,8 +43,11 @@ Decisiones de la spec 009. Modo autónomo autorizado por Valentina: en cada duda
 - **Decisión:** se reutilizan sin cambiarlos, igual que hizo la 007:
   - de la 006: los Form Requests extienden `App\Http\Requests\Planificacion\SolicitudPlanificacion`, la bitácora de altas y ediciones usa `BitacoraPlanificacion` y el plural de los textos `EntregablesPlanificacion::plural`;
   - de la 007: `App\Services\Ejecucion\Hoy` para "hoy";
-  - de la 003: las reglas, mensajes y atributos de `AvanzarFaseRequest` y `aprobacionDe()` para la aprobación del cierre.
-- **Justificación:** misma responsable (006, 007) o API pública estática (003). Evita código duplicado.
+  - de la 003: las reglas, mensajes y atributos de `AvanzarFaseRequest` y `aprobacionDe()` para la aprobación del cierre;
+  - de la 004: `App\Services\Inicio\FechasInicio` para mostrar un día guardado como texto (`cierre/partes/dia`);
+  - de la 008 (Davide): `App\Services\Control\ValoresDeCatalogo::todos(Catalogo::CATEGORIAS_LECCION)` para las categorías de las lecciones (pantalla de lecciones y biblioteca), la misma lista que valida su registro de lecciones.
+- **Justificación:** misma responsable (004, 006, 007), API pública estática (003) o la fuente única de las categorías de lección (008). Evita código duplicado. Se avisa a Davide en el PR (solo se lee, sin modificarla).
+- **Casillas de los criterios de calidad:** el sistema de diseño no tiene un grupo de casillas; `cierre/partes/criterios` las escribe con las clases de los tokens, como hizo la 006 con sus casillas (se indica en el PR).
 
 ### D-10. Bitácora
 - **Decisión:** códigos `cierre.aceptacion.registrada`, `cierre.informe.guardado`, `cierre.informe.aprobado`, `cierre.informe.reabierto` y `cierre.lecciones.consolidadas`. La reapertura y la completitud de los entregables las registra `EntregablesDeFase`; el cierre, `MotorFases`.

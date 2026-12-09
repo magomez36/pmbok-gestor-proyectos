@@ -6,7 +6,7 @@
 
 **Creada**: 2026-12-08
 
-**Estado**: Aclarada (2026-12-08), lista para el plan
+**Estado**: Implementada (2026-12-08), en revisión
 
 **Entrada**: descripción de `plan.md` §4 (spec 009): "Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados y que no quedan solicitudes de cambio pendientes, generar un informe final que compare el resultado real con las líneas base de alcance, cronograma, costo y calidad, y consolidar las lecciones aprendidas. Tras la aprobación del cierre, el proyecto queda archivado en modo de solo lectura, se puede consultar y sus lecciones aprendidas quedan disponibles para otros proyectos del portafolio."
 
