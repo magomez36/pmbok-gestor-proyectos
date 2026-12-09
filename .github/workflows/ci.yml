@@ -1,6 +1,6 @@
 # Pipeline de calidad (spec 001, contracts/pipeline-ci.md).
 # Las acciones de terceros se fijan por SHA (con la versión en comentario) porque el job puede escribir en el PR.
-# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → reglas de alerta → SonarQube Cloud → issues nuevos de SonarQube → marca de no verificado → monitoreo del entorno temporal → comentario.
+# Orden: Pint → Larastan → colores del sistema de diseño → tests con cobertura → reglas de alerta → SonarQube Cloud → issues nuevos de SonarQube → marca de no verificado → monitoreo del entorno temporal → accesibilidad → comentario.
 # Spec 011 (specs/011-observabilidad/contracts/pipeline.md): en cada PR, entorno temporal con la imagen de
 # producción, prueba de carga y métricas en el comentario; en cada push a main, imagen en GHCR, despliegue en
 # Render con prueba de humo y sincronización del panel y las alertas con Grafana Cloud.
@@ -26,7 +26,8 @@ jobs:
   calidad:
     name: calidad
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 30 (antes 25): la spec 012 añade la revisión de accesibilidad, unos 4 minutos.
+    timeout-minutes: 30
 
     env:
       DB_HOST: 127.0.0.1
@@ -251,6 +252,20 @@ jobs:
           curl -fsS --max-time 120 -o build/monitoreo/panel-grafana.png \
             "http://127.0.0.1:3000/render/d/pmbok-aplicacion?orgId=1&from=${desde}&to=${hasta}&width=1600&height=1200&kiosk=1&tz=America%2FGuayaquil"
 
+      # 8f2. Revisión automática de accesibilidad (spec 012, contracts/auditoria-accesibilidad.md): axe-core
+      # (WCAG 2.2 A y AA) y reflujo en todas las pantallas del entorno temporal, con los usuarios de demostración.
+      # Va después de la captura para no mezclar su tráfico con el de la prueba de carga.
+      - name: Accesibilidad (axe-core)
+        id: accesibilidad
+        if: ${{ !cancelled() && steps.efimero_levantar.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          npx playwright install --with-deps chromium
+          contrasena="$(grep '^DEMO_CONTRASENA=' build/efimero/.env | cut -d= -f2-)"
+          URL_BASE="http://127.0.0.1:${EFIMERO_PUERTO_APP:-8080}" CONTRASENA="$contrasena" \
+            MODOS=claro:1440,oscuro:768,claro:320 SALIDA=build/monitoreo/accesibilidad.json npm run accesibilidad
+
       # 8g
       - name: Registros del entorno temporal
         if: ${{ !cancelled() && (steps.efimero_levantar.outcome == 'failure' || steps.carga.outcome == 'failure' || steps.metricas.outcome == 'failure') }}
@@ -270,6 +285,7 @@ jobs:
             build/monitoreo/k6-resumen.json
             build/monitoreo/panel-grafana.png
             build/monitoreo/registros.txt
+            build/monitoreo/accesibilidad.json
           if-no-files-found: ignore
           retention-days: 14
 
@@ -371,9 +387,10 @@ jobs:
           MARCAS: ${{ steps.marcas.outcome }}
           REGLAS: ${{ steps.reglas.outcome }}
           MONITOREO: ${{ steps.monitoreo.outcome }}
+          ACCESIBILIDAD: ${{ steps.accesibilidad.outcome }}
         run: |
           fallo=0
-          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "Reglas:$REGLAS" "SonarQube:$SONAR" "Issues de SonarQube:$ISSUES" "Marcas:$MARCAS" "Monitoreo:$MONITOREO"; do
+          for paso in "Pint:$PINT" "Larastan:$LARASTAN" "Estilos:$ESTILOS" "Tests:$TESTS" "Reglas:$REGLAS" "SonarQube:$SONAR" "Issues de SonarQube:$ISSUES" "Marcas:$MARCAS" "Monitoreo:$MONITOREO" "Accesibilidad:$ACCESIBILIDAD"; do
             nombre="${paso%%:*}"; resultado="${paso#*:}"
             echo "$nombre: ${resultado:-no ejecutado}"
             if [ "$resultado" = "failure" ]; then fallo=1; fi
