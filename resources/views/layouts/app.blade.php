@@ -65,7 +65,10 @@
                     {{-- Spec 003: portafolio y entregables por fase (research D-19). --}}
                     @can('viewAny', App\Models\Proyecto::class)
                         <li><x-ui.menu-enlace :href="route('proyectos.index')" :activo="request()->routeIs('proyectos.*')">{{ auth()->user()->esSuperadmin() ? 'Portafolio' : 'Mis proyectos' }}</x-ui.menu-enlace></li>
+                        {{-- Spec 012 (auditoría, H4 y H6): el cuadro de mando y la biblioteca, siempre a mano y no solo en sus pantallas. --}}
+                        <li><x-ui.menu-enlace :href="route('cmi.index')" :activo="request()->routeIs('cmi.*')">Cuadro de mando</x-ui.menu-enlace></li>
                     @endcan
+                    <li><x-ui.menu-enlace :href="route('cierre.biblioteca')" :activo="request()->routeIs('cierre.biblioteca')">Lecciones aprendidas</x-ui.menu-enlace></li>
                     @can('viewAny', App\Models\DefinicionEntregable::class)
                         <li><x-ui.menu-enlace :href="route('entregables.index')" :activo="request()->routeIs('entregables.*')">Entregables por fase</x-ui.menu-enlace></li>
                     @endcan
@@ -76,6 +79,8 @@
                         <li><x-ui.menu-enlace :href="route('auditoria.index')" :activo="request()->routeIs('auditoria.*')">Bitácora</x-ui.menu-enlace></li>
                     @endcan
                     @stack('menu')
+                    {{-- Spec 012 (auditoría, H10): ayuda y documentación desde cualquier pantalla. --}}
+                    <li><x-ui.menu-enlace :href="route('demo.guia')" :activo="request()->routeIs('demo.guia')">Guía de uso</x-ui.menu-enlace></li>
                 </ul>
             </nav>
         @endauth

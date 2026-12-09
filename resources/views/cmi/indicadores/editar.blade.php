@@ -1,7 +1,6 @@
 {{-- Meta y umbrales de un indicador (spec 010, FR-007). --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @section('titulo', 'Editar '.$indicador->nombre)
 

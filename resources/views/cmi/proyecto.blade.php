@@ -1,7 +1,6 @@
 {{-- Cuadro de mando de un proyecto (spec 005, historia 1; spec 010, historias 1 y 5). --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @section('titulo', 'Cuadro de mando de '.$proyecto->descripcionCorta())
 

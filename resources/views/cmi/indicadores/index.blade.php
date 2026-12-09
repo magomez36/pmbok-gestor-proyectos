@@ -1,7 +1,6 @@
 {{-- Metas y umbrales de los indicadores por perspectiva (spec 010, historia 3). Solo el Superadmin. --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @use('App\Services\Cmi\FormatoIndicador')
 

@@ -496,3 +496,25 @@
         border: 1px solid CanvasText;
     }
 }
+
+/*
+ * Spec 012 (auditoría de accesibilidad, WCAG 2.2 1.4.10 "Reflujo"): con 320 px de ancho (o 1280 px con un zoom
+ * del 400 %) ninguna pantalla obliga a desplazarse en horizontal. Solo actúa por debajo de 40rem, así que en
+ * tableta (768 px) y escritorio el aspecto no cambia. Las tablas siguen desplazándose dentro de su región.
+ * - Un texto largo sin espacios (un correo, una versión) se parte donde haga falta.
+ * - Una insignia con una frase larga puede ocupar dos líneas.
+ * - Una columna de rejilla no crece más que la pantalla por la tabla que contiene.
+ */
+@media (width < 40rem) {
+    :is(h1, h2, h3, p, li, dt, dd, caption) {
+        overflow-wrap: anywhere;
+    }
+
+    .insignia {
+        white-space: normal;
+    }
+
+    main .grid > * {
+        min-width: 0;
+    }
+}

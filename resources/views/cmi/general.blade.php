@@ -1,7 +1,6 @@
 {{-- Cuadro de mando del portafolio o de los proyectos de un gerente (spec 005, historias 2 y 3; spec 010, historias 2 y 5). Solo lectura. --}}
 @extends('layouts.app')
 
-@include('cmi.partes.menu')
 
 @php($titulo = $esSuperadmin ? 'Cuadro de mando del portafolio' : 'Mi cuadro de mando')
 
