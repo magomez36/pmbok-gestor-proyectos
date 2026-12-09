@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Cierre;
 
-use App\Models\EntregableProyecto;
+use App\Models\Catalogo;
 use App\Models\Proyecto;
 use App\Services\Cierre\CondicionesCierre;
+use App\Services\Cierre\EntregablesCierre;
 use App\Services\Cierre\LeccionesCierre;
 use App\Services\Control\ValoresDeCatalogo;
 use Illuminate\Http\RedirectResponse;
@@ -25,8 +26,8 @@ class LeccionesController extends ControladorCierre
             'grupos' => $grupos,
             'total' => array_sum(array_map(fn (array $g) => $g['lecciones']->count(), $grupos)),
             'sinConsolidar' => array_sum(array_map(fn (array $g) => $g['lecciones']->where('consolidada', false)->count(), $grupos)),
-            'categorias' => ValoresDeCatalogo::todos('categorias_leccion'),
-            'registro' => EntregableProyecto::query()->where('proyecto_id', $proyecto->id)->where('clave', CondicionesCierre::LECCIONES)->first(),
+            'categorias' => ValoresDeCatalogo::todos(Catalogo::CATEGORIAS_LECCION),
+            'registro' => EntregablesCierre::registro($proyecto, CondicionesCierre::LECCIONES),
         ]);
     }
 

@@ -51,7 +51,7 @@ final class ComparacionCierre
     }
 
     /**
-     * Fin planificado (último fin de la línea base), fin real (último fin real, si todo el trabajo está terminado),
+     * Fin planificado (último fin de la línea base), fin real (último fin real, si el trabajo entero está terminado),
      * diferencia en días (positiva = retraso) e hitos cumplidos de los planificados.
      *
      * @param  list<array<string, mixed>>|null  $base  actividades de la línea base de cronograma
@@ -68,9 +68,7 @@ final class ComparacionCierre
         return [
             'fin_planificado' => $finPlanificado,
             'fin_real' => $finReal,
-            'diferencia_dias' => $finPlanificado !== null && $finReal !== null
-                ? (int) CarbonImmutable::parse($finPlanificado, 'UTC')->diffInDays(CarbonImmutable::parse($finReal, 'UTC'), false)
-                : null,
+            'diferencia_dias' => self::diferencia($finPlanificado, $finReal),
             'hitos_planificados' => count($hitos),
             'hitos_cumplidos' => count($cumplidos),
             'sin_linea_base' => $base === null,
@@ -119,6 +117,19 @@ final class ComparacionCierre
             $dias > 0 => EntregablesPlanificacion::plural($dias, 'día', 'días').' de retraso',
             default => EntregablesPlanificacion::plural(-$dias, 'día', 'días').' de adelanto',
         };
+    }
+
+    /**
+     * Días entre el fin planificado y el real (positivo = retraso), o null si falta alguno.
+     * Sirve también para los informes guardados solo con las claves del contrato de la 003 (research D-07).
+     */
+    public static function diferencia(?string $finPlanificado, ?string $finReal): ?int
+    {
+        if ($finPlanificado === null || $finReal === null) {
+            return null;
+        }
+
+        return (int) CarbonImmutable::parse($finPlanificado, 'UTC')->diffInDays(CarbonImmutable::parse($finReal, 'UTC'), false);
     }
 
     /** @param  list<array<string, mixed>>  $actividades */

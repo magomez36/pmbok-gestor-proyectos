@@ -59,8 +59,10 @@
             <x-ui.datos>
                 <dt>Fin planificado</dt><dd>@include('cierre.partes.dia', ['dia' => $cronograma['fin_planificado'], 'vacio' => 'Sin línea base de cronograma'])</dd>
                 <dt>Fin real</dt><dd>@include('cierre.partes.dia', ['dia' => $cronograma['fin_real'], 'vacio' => 'Sin terminar: quedan actividades pendientes'])</dd>
-                <dt>Diferencia</dt><dd>{{ ComparacionCierre::textoDiferencia($cronograma['diferencia_dias'] ?? null) }}</dd>
-                <dt>Hitos</dt><dd>{{ ($cronograma['hitos_cumplidos'] ?? 0).' de '.($cronograma['hitos_planificados'] ?? 0) }} hitos cumplidos</dd>
+                <dt>Diferencia</dt><dd>{{ ComparacionCierre::textoDiferencia($cronograma['diferencia_dias'] ?? ComparacionCierre::diferencia($cronograma['fin_planificado'] ?? null, $cronograma['fin_real'] ?? null)) }}</dd>
+                @isset($cronograma['hitos_planificados'])
+                    <dt>Hitos</dt><dd>{{ $cronograma['hitos_cumplidos'].' de '.$cronograma['hitos_planificados'] }} hitos cumplidos</dd>
+                @endisset
                 <dt>Comentario</dt><dd>{{ $cronograma['comentario'] ?? '—' }}</dd>
             </x-ui.datos>
         </x-ui.tarjeta>
@@ -81,9 +83,10 @@
 
         <x-ui.tarjeta titulo="Calidad" id="titulo-calidad">
             <p>{{ $calidad['criterios_cumplidos'].' de '.$calidad['criterios_totales'] }} criterios cumplidos</p>
-            @if (($calidad['criterios'] ?? []) === [])
+            {{-- Un informe guardado solo con las claves del contrato de la 003 (research D-07) no tiene el detalle de cada criterio. --}}
+            @if (($calidad['criterios'] ?? null) === [])
                 <p class="text-texto-secundario">El plan del proyecto no tiene criterios de calidad.</p>
-            @else
+            @elseif (isset($calidad['criterios']))
                 <ul class="mt-2 flex flex-col gap-2">
                     @foreach ($calidad['criterios'] as $criterio)
                         <li class="flex flex-wrap items-center gap-2">

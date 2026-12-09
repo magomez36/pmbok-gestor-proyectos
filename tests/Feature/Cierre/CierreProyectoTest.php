@@ -89,7 +89,7 @@ it('reabre el entregable cuya condición dejó de cumplirse y no cierra', functi
         ->and($this->proyecto->refresh()->estaCerrado())->toBeFalse();
 });
 
-it('no cierra un proyecto fuera de Cierre, en pausa o ya cerrado', function (Closure $crear, string $mensaje) {
+it('no cierra un proyecto en pausa o ya cerrado', function (Closure $crear, string $mensaje) {
     $proyecto = $crear($this->gerente);
 
     expect(Ejecucion::errores(fn () => $this->cierre->cerrar($proyecto, aprobacionDelCierre())))->toBe(['cierre' => [$mensaje]]);

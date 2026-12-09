@@ -72,7 +72,7 @@ class InformeService
             'hito_cumplido_en' => $a->hito_cumplido_en?->toDateString(),
         ])->values()->all();
         $padres = ElementoAlcance::query()->where('proyecto_id', $proyecto->id)->whereNotNull('padre_id')->pluck('padre_id')->unique()->values()->all();
-        $criterios = PlanProyecto::query()->where('proyecto_id', $proyecto->id)->value('criterios_calidad') ?? [];
+        $criterios = self::criteriosDe($proyecto);
 
         $comparacion = [
             'alcance' => ComparacionCierre::alcance($vigentes->get(TipoLineaBase::Alcance->value)?->contenido['elementos'] ?? null, $padres, $actividades),
@@ -177,6 +177,12 @@ class InformeService
 
             $this->entregables->reabrir($proyecto, CondicionesCierre::INFORME, self::MOTIVO_REAPERTURA);
         });
+    }
+
+    /** @return list<array{descripcion: string, metrica?: string, objetivo: string}> criterios de calidad del plan (spec 006) */
+    public static function criteriosDe(Proyecto $proyecto): array
+    {
+        return PlanProyecto::query()->where('proyecto_id', $proyecto->id)->value('criterios_calidad') ?? [];
     }
 
     /** @return list<int> índices de los criterios de calidad marcados como cumplidos */

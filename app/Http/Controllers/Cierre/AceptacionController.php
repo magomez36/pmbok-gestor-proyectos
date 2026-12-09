@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Cierre;
 
 use App\Http\Requests\Cierre\RegistrarAceptacionRequest;
-use App\Models\EntregableProyecto;
 use App\Models\Proyecto;
 use App\Services\Cierre\AceptacionFormal;
 use App\Services\Cierre\CondicionesCierre;
+use App\Services\Cierre\EntregablesCierre;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -21,7 +21,7 @@ class AceptacionController extends ControladorCierre
         return view('cierre.aceptacion', [
             ...$this->vista($proyecto),
             'aceptacion' => $condiciones->aceptacion($proyecto),
-            'registro' => EntregableProyecto::query()->where('proyecto_id', $proyecto->id)->where('clave', CondicionesCierre::ACEPTACION)->first(),
+            'registro' => EntregablesCierre::registro($proyecto, CondicionesCierre::ACEPTACION),
         ]);
     }
 

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Biblioteca de lecciones aprendidas del portafolio (spec 009, historia 5; FR-015, FR-016; research D-01).
  *
- * Solo las lecciones consolidadas de proyectos cerrados. La lección se comparte con todo el portafolio, pero el
+ * Solo las lecciones consolidadas de proyectos cerrados. La lección se comparte con el portafolio entero, pero el
  * proyecto solo se identifica a quien puede consultarlo (principio II de la constitución).
  */
 class BibliotecaLecciones

@@ -31,6 +31,12 @@ class EntregablesCierre
         $this->entregables->reabrir($proyecto, $clave, $motivo);
     }
 
+    /** Registro del entregable de fase `clave` del proyecto (completo o reabierto), o null si nunca se completó. */
+    public static function registro(Proyecto $proyecto, string $clave): ?EntregableProyecto
+    {
+        return EntregableProyecto::query()->where('proyecto_id', $proyecto->id)->where('clave', $clave)->first();
+    }
+
     /** Reabre los entregables del Cierre completos cuya condición ya no se cumple. Idempotente. */
     public function sincronizar(Proyecto $proyecto): void
     {

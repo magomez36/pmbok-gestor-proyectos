@@ -63,6 +63,20 @@ it('muestra los errores del formulario junto al campo', function () {
         ->assertSessionHasInput('conclusiones', 'Repetir la planificación por paquetes de trabajo.');
 });
 
+it('valida las conclusiones y la longitud del resumen y las conclusiones', function (array $datos, array $errores) {
+    $this->actingAs($this->gerente)->from(route('cierre.informe.edit', $this->proyecto))
+        ->put(route('cierre.informe.update', $this->proyecto), Cierre::informe($datos))
+        ->assertSessionHasErrors($errores);
+})->with([
+    'conclusiones vacías' => [['conclusiones' => ''], ['conclusiones']],
+    'más de 2000 caracteres' => [['resumen' => str_repeat('a', 2001), 'conclusiones' => str_repeat('b', 2001)], ['resumen', 'conclusiones']],
+]);
+
+it('acepta el resumen y las conclusiones de 2000 caracteres', function () {
+    $this->actingAs($this->gerente)->put(route('cierre.informe.update', $this->proyecto), Cierre::informe(['resumen' => str_repeat('a', 2000), 'conclusiones' => str_repeat('b', 2000)]))
+        ->assertSessionHasNoErrors();
+});
+
 it('aprueba y reabre el informe', function () {
     $this->actingAs($this->gerente)->put(route('cierre.informe.update', $this->proyecto), Cierre::informe());
 
@@ -107,4 +121,27 @@ it('valida los criterios de calidad contra los del plan', function () {
     $request->setRouteResolver(fn () => tap(new Route('PUT', '/', []), fn ($r) => $r->bind($request)->setParameter('proyecto', $this->proyecto)));
 
     expect(Validator::make($request->all(), $request->rules())->passes())->toBeTrue();
+});
+
+it('muestra bien un informe guardado solo con las claves del contrato de la 003', function () {
+    InformeCierre::query()->create([
+        'proyecto_id' => $this->proyecto->id,
+        'resumen' => 'Resumen sembrado.',
+        'conclusiones' => 'Conclusiones sembradas.',
+        'comparacion' => [
+            'alcance' => ['planificado' => '4 elementos', 'real' => '4 elementos', 'comentario' => 'Todo entregado.'],
+            'cronograma' => ['fin_planificado' => '2027-04-10', 'fin_real' => '2027-04-12', 'comentario' => 'Casi en plazo.'],
+            'costo' => ['bac_centavos' => 3_000_000, 'ac_centavos' => 2_970_000, 'comentario' => 'Bajo presupuesto.'],
+            'calidad' => ['criterios_cumplidos' => 3, 'criterios_totales' => 3, 'comentario' => 'Cumplidos.'],
+        ],
+        'aprobado_en' => now(),
+        'aprobado_por' => ['id' => null, 'nombre' => 'Sistema'],
+    ]);
+
+    $this->actingAs($this->gerente)->get(route('cierre.informe.show', $this->proyecto))
+        ->assertOk()
+        ->assertSeeText('2 días de retraso')
+        ->assertSeeText('3 de 3 criterios cumplidos')
+        ->assertDontSeeText('hitos cumplidos')
+        ->assertDontSeeText('El plan del proyecto no tiene criterios de calidad.');
 });

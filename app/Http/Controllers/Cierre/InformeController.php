@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Cierre;
 
 use App\Http\Requests\Cierre\GuardarInformeRequest;
-use App\Models\PlanProyecto;
 use App\Models\Proyecto;
 use App\Services\Cierre\InformeService;
 use App\Services\Cierre\ReglasCierre;
@@ -44,7 +43,7 @@ class InformeController extends ControladorCierre
             'informe' => $informe,
             'comentarios' => InformeService::comentariosDe($informe),
             'cumplidos' => InformeService::cumplidosDe($informe),
-            'criterios' => PlanProyecto::query()->where('proyecto_id', $proyecto->id)->value('criterios_calidad') ?? [],
+            'criterios' => InformeService::criteriosDe($proyecto),
         ]);
     }
 

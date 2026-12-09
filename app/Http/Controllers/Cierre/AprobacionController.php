@@ -29,9 +29,15 @@ class AprobacionController extends ControladorCierre
 
     public function show(Request $request, Proyecto $proyecto): View|RedirectResponse
     {
-        return $request->boolean('revisar') ? $this->revisar($request, $proyecto) : view('cierre.aprobacion', [
+        if ($request->boolean('revisar')) {
+            return $this->revisar($request, $proyecto);
+        }
+
+        $pendientes = $proyecto->estaCerrado() ? null : $this->cierre->pendientes($proyecto);
+
+        return view('cierre.aprobacion', [
             ...$this->vista($proyecto),
-            'pendientes' => $proyecto->estaCerrado() ? null : $this->cierre->pendientes($proyecto),
+            'pendientes' => $pendientes,
             'transicion' => collect($proyecto->transiciones)->last(fn (array $t) => $t['tipo'] === 'cierre'),
         ]);
     }
@@ -53,9 +59,9 @@ class AprobacionController extends ControladorCierre
 
     private function revisar(Request $request, Proyecto $proyecto): View|RedirectResponse
     {
-        $pendientes = $this->cierre->pendientes($proyecto);
-        $impedido = $this->sinPoderGestionar($proyecto, self::PANTALLA)
-            ?? ($pendientes === null ? null : $this->volver(self::PANTALLA, $proyecto, $pendientes));
+        $impedido = $this->sinPoderGestionar($proyecto, self::PANTALLA);
+        $pendientes = $impedido === null ? $this->cierre->pendientes($proyecto) : null;
+        $impedido ??= $pendientes === null ? null : $this->volver(self::PANTALLA, $proyecto, $pendientes);
         $datos = $request->except('revisar');
         $validador = Validator::make($datos, AprobarCierreRequest::reglas(), AvanzarFaseRequest::mensajes(), AvanzarFaseRequest::atributos());
 
