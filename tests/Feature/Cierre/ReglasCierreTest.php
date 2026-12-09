@@ -4,10 +4,10 @@ use App\Models\Enums\Fase;
 use App\Models\InformeCierre;
 use App\Models\Proyecto;
 use App\Models\User;
+use App\Services\Acceso\Auditoria\Auditoria;
 use App\Services\Cierre\ReglasCierre;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Tests\Feature\Cierre\Soporte\Cierre;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
 use Tests\Support\TruncaMongo;
@@ -60,7 +60,7 @@ it('deshace el cambio si la bitácora no puede escribirse', function () {
 
     expect(fn () => $this->reglas->cambiar($proyecto->id, function (Proyecto $proyecto) {
         InformeCierre::factory()->create(['proyecto_id' => $proyecto->id]);
-        app(App\Services\Acceso\Auditoria\Auditoria::class)->registrar('cierre.prueba', 'Prueba');
+        app(Auditoria::class)->registrar('cierre.prueba', 'Prueba');
     }))->toThrow(RuntimeException::class);
 
     expect(InformeCierre::query()->count())->toBe(0);

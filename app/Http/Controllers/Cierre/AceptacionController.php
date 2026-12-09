@@ -30,7 +30,9 @@ class AceptacionController extends ControladorCierre
         $impedido = $this->sinPoderGestionar($proyecto, self::PANTALLA);
 
         try {
-            $impedido ?? $aceptacion->registrar($proyecto, $request->datos());
+            if ($impedido === null) {
+                $aceptacion->registrar($proyecto, $request->datos());
+            }
         } catch (ValidationException $error) {
             return $this->trasError($error, self::PANTALLA, $proyecto);
         }

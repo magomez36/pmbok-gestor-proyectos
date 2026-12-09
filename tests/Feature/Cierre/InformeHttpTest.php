@@ -6,6 +6,8 @@ use App\Models\Enums\Fase;
 use App\Models\InformeCierre;
 use App\Models\User;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Validator;
 use Tests\Feature\Cierre\Soporte\Cierre;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
 use Tests\Support\TruncaMongo;
@@ -102,7 +104,7 @@ it('queda en solo lectura fuera de la fase de Cierre', function () {
 
 it('valida los criterios de calidad contra los del plan', function () {
     $request = GuardarInformeRequest::create('/', 'PUT', Cierre::informe(['criterios_cumplidos' => ['0', '1']]));
-    $request->setRouteResolver(fn () => tap(new Illuminate\Routing\Route('PUT', '/', []), fn ($r) => $r->bind($request)->setParameter('proyecto', $this->proyecto)));
+    $request->setRouteResolver(fn () => tap(new Route('PUT', '/', []), fn ($r) => $r->bind($request)->setParameter('proyecto', $this->proyecto)));
 
-    expect(Illuminate\Support\Facades\Validator::make($request->all(), $request->rules())->passes())->toBeTrue();
+    expect(Validator::make($request->all(), $request->rules())->passes())->toBeTrue();
 });

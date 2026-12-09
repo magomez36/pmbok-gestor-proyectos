@@ -100,7 +100,7 @@ final class ComparacionCierre
     public static function calidad(array $criterios, array $cumplidos): array
     {
         $lista = [];
-        foreach (array_values($criterios) as $indice => $criterio) {
+        foreach ($criterios as $indice => $criterio) {
             $lista[] = ['descripcion' => $criterio['descripcion'], 'objetivo' => $criterio['objetivo'], 'cumplido' => in_array($indice, $cumplidos, true)];
         }
 

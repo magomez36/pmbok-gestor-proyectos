@@ -3,8 +3,10 @@
 use App\Models\EntregableProyecto;
 use App\Models\Enums\Fase;
 use App\Models\LeccionAprendida;
+use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
+use App\Services\Cierre\EntregablesCierre;
 use App\Services\Cierre\LeccionesCierre;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +31,7 @@ it('agrupa las lecciones por fase en el orden del ciclo de vida', function () {
     Cierre::leccion($this->proyecto, ['fase' => Fase::Cierre, 'titulo' => 'Cerrar antes los contratos']);
     Cierre::leccion($this->proyecto, ['fase' => Fase::Ejecucion, 'titulo' => 'Demostraciones quincenales']);
     Cierre::leccion($this->proyecto, ['fase' => Fase::SeguimientoControl, 'titulo' => 'Medir cada semana']);
-    Cierre::leccion(App\Models\Proyecto::factory()->create(), ['titulo' => 'De otro proyecto']);
+    Cierre::leccion(Proyecto::factory()->create(), ['titulo' => 'De otro proyecto']);
 
     $grupos = $this->servicio->porFase($this->proyecto);
 
@@ -41,7 +43,7 @@ it('consolida todas las lecciones del proyecto y completa el entregable', functi
     $una = Cierre::leccion($this->proyecto);
     $otra = Cierre::leccion($this->proyecto, ['fase' => Fase::Cierre]);
     Cierre::leccion($this->proyecto, ['consolidada' => true]);
-    $ajena = Cierre::leccion(App\Models\Proyecto::factory()->create());
+    $ajena = Cierre::leccion(Proyecto::factory()->create());
 
     $this->servicio->consolidar($this->proyecto);
 
@@ -67,7 +69,7 @@ it('reabre el entregable en la siguiente comprobación si se registra una lecci�
     $this->servicio->consolidar($this->proyecto);
     Cierre::leccion($this->proyecto, ['fase' => Fase::Cierre]);
 
-    app(App\Services\Cierre\EntregablesCierre::class)->sincronizar($this->proyecto);
+    app(EntregablesCierre::class)->sincronizar($this->proyecto);
 
     expect(EntregableProyecto::query()->where('clave', Cierre::LECCIONES)->sole()->motivo_reapertura)->toBe('Hay 1 lección sin consolidar.');
 });

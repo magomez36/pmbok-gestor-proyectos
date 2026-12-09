@@ -1,8 +1,10 @@
 <?php
 
-use App\Models\Enums\EstadoSolicitudCambio;
 use App\Models\EntregableProducto;
+use App\Models\EntregableProyecto;
+use App\Models\Enums\EstadoSolicitudCambio;
 use App\Models\InformeCierre;
+use App\Models\LeccionAprendida;
 use App\Models\RegistroAuditoria;
 use App\Models\SolicitudCambio;
 use App\Models\User;
@@ -72,7 +74,7 @@ it('evalúa el informe y las lecciones con sus motivos', function () {
     ]);
 
     InformeCierre::query()->update(['aprobado_en' => now()]);
-    App\Models\LeccionAprendida::query()->update(['consolidada' => true]);
+    LeccionAprendida::query()->update(['consolidada' => true]);
 
     expect($this->condiciones->motivos($this->proyecto))->toMatchArray([Cierre::INFORME => null, Cierre::LECCIONES => null]);
 });
@@ -97,7 +99,7 @@ it('reabre con el motivo el entregable cuya condición dejó de cumplirse, una s
     $sincronizar->sincronizar($this->proyecto);
     $sincronizar->sincronizar($this->proyecto);
 
-    $registro = App\Models\EntregableProyecto::query()->where('clave', Cierre::ACEPTACION)->sole();
+    $registro = EntregableProyecto::query()->where('clave', Cierre::ACEPTACION)->sole();
     expect($registro->completado)->toBeFalse()
         ->and($registro->motivo_reapertura)->toBe('Hay 1 solicitud de cambio pendiente: SC-10.')
         ->and(Ejecucion::entregableCompleto($this->proyecto, Cierre::INFORME))->toBeFalse()

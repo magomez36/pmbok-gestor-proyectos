@@ -2,6 +2,7 @@
 
 use App\Models\EntregableProducto;
 use App\Models\EntregableProyecto;
+use App\Models\Enums\Fase;
 use App\Models\RegistroAuditoria;
 use App\Models\SolicitudCambio;
 use App\Models\User;
@@ -68,7 +69,7 @@ it('no la registra si falta algo y explica qué', function (Closure $preparar, s
 ]);
 
 it('no la registra fuera de la fase de Cierre', function () {
-    ['proyecto' => $proyecto] = Cierre::proyecto($this->gerente, App\Models\Enums\Fase::SeguimientoControl, 'PRY-901');
+    ['proyecto' => $proyecto] = Cierre::proyecto($this->gerente, Fase::SeguimientoControl, 'PRY-901');
     Cierre::entregableAceptado($proyecto);
 
     expect(Ejecucion::errores(fn () => $this->servicio->registrar($proyecto, Cierre::aceptacion())))

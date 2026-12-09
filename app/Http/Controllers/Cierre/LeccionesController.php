@@ -35,7 +35,9 @@ class LeccionesController extends ControladorCierre
         $impedido = $this->sinPoderGestionar($proyecto, self::PANTALLA);
 
         try {
-            $impedido ?? $lecciones->consolidar($proyecto);
+            if ($impedido === null) {
+                $lecciones->consolidar($proyecto);
+            }
         } catch (ValidationException $error) {
             return $this->trasError($error, self::PANTALLA, $proyecto);
         }

@@ -9,6 +9,7 @@ use App\Services\Cierre\AceptacionFormal;
 use App\Services\Cierre\CierreProyecto;
 use App\Services\Cierre\InformeService;
 use App\Services\Cierre\LeccionesCierre;
+use App\Services\Cierre\ReglasCierre;
 use App\Services\Portafolio\Fases\AprobacionFase;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
@@ -91,6 +92,6 @@ it('no cierra un proyecto fuera de Cierre, en pausa o ya cerrado', function (Clo
 
     expect(Ejecucion::errores(fn () => $this->cierre->cerrar($proyecto, aprobacionDelCierre())))->toBe(['cierre' => [$mensaje]]);
 })->with([
-    'en pausa' => [fn ($g) => Proyecto::factory()->paraGerente($g)->enFase(Fase::Cierre)->enPausa()->create(), App\Services\Cierre\ReglasCierre::MENSAJE_PAUSA],
-    'cerrado' => [fn ($g) => Proyecto::factory()->paraGerente($g)->cerrado()->create(), App\Services\Cierre\ReglasCierre::MENSAJE_CERRADO],
+    'en pausa' => [fn ($g) => Proyecto::factory()->paraGerente($g)->enFase(Fase::Cierre)->enPausa()->create(), ReglasCierre::MENSAJE_PAUSA],
+    'cerrado' => [fn ($g) => Proyecto::factory()->paraGerente($g)->cerrado()->create(), ReglasCierre::MENSAJE_CERRADO],
 ]);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Enums\Fase;
 use App\Models\User;
 use App\Services\Cierre\AceptacionFormal;
 use App\Services\Cierre\InformeService;
@@ -78,7 +79,7 @@ it('vuelve al formulario con los errores si los datos no son válidos', function
 
 it('no cierra si algo dejó de cumplirse entre la revisión y la confirmación', function () {
     completarCierre($this->proyecto, $this->partes, $this->gerente);
-    Cierre::leccion($this->proyecto, ['fase' => App\Models\Enums\Fase::Cierre]);
+    Cierre::leccion($this->proyecto, ['fase' => Fase::Cierre]);
 
     $this->actingAs($this->gerente)->post(route('cierre.aprobacion.store', $this->proyecto), Cierre::aprobacion())
         ->assertRedirect(route('cierre.aprobacion.show', $this->proyecto))

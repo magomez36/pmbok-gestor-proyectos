@@ -3,6 +3,7 @@
 use App\Models\Enums\Fase;
 use App\Models\LeccionAprendida;
 use App\Models\User;
+use App\Services\Cierre\LeccionesCierre;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Tests\Feature\Cierre\Soporte\Cierre;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
@@ -50,7 +51,7 @@ it('muestra el estado vacío y no deja consolidar sin lecciones', function () {
         ->assertOk()->assertSee('Todavía no hay lecciones aprendidas')->assertDontSee('Consolidar las lecciones…');
 
     $this->post(route('cierre.lecciones.consolidar', $this->proyecto))
-        ->assertSessionHasErrors(['cierre' => App\Services\Cierre\LeccionesCierre::MENSAJE_SIN_LECCIONES]);
+        ->assertSessionHasErrors(['cierre' => LeccionesCierre::MENSAJE_SIN_LECCIONES]);
 });
 
 it('queda en solo lectura fuera de la fase de Cierre', function () {

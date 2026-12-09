@@ -41,7 +41,9 @@ class AprobacionController extends ControladorCierre
         $impedido = $this->sinPoderGestionar($proyecto, self::PANTALLA);
 
         try {
-            $impedido ?? $this->cierre->cerrar($proyecto, $request->aprobacion());
+            if ($impedido === null) {
+                $this->cierre->cerrar($proyecto, $request->aprobacion());
+            }
         } catch (ValidationException $error) {
             return $this->trasError($error, self::PANTALLA, $proyecto);
         }

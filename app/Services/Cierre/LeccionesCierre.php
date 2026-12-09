@@ -56,7 +56,7 @@ class LeccionesCierre
             $this->reglas->exigir($total === 0 ? self::MENSAJE_SIN_LECCIONES : null);
 
             $sinConsolidar = LeccionAprendida::query()->where('proyecto_id', $proyecto->id)->where('consolidada', false);
-            $pendientes = array_map('strval', $sinConsolidar->clone()->get()->modelKeys());
+            $pendientes = $sinConsolidar->clone()->get(['_id'])->map(fn (LeccionAprendida $leccion) => $leccion->id)->all();
             $sinConsolidar->update(['consolidada' => true]);
 
             $this->auditoria->registrar(

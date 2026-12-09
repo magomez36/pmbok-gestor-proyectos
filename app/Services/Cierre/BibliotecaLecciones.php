@@ -24,11 +24,12 @@ class BibliotecaLecciones
      */
     public function buscar(array $filtros): LengthAwarePaginator
     {
-        $cerrados = array_map('strval', Proyecto::query()->where('estado', EstadoProyecto::Cerrado->value)->get(['_id'])->modelKeys());
+        $cerrados = array_map('strval', Proyecto::query()->where('estado', EstadoProyecto::Cerrado->value)->get(['_id'])->map(fn (Proyecto $p) => $p->id)->all());
         $consulta = LeccionAprendida::query()->whereIn('proyecto_id', $cerrados)->where('consolidada', true);
 
         if (filled($filtros['q'] ?? null)) {
-            $consulta->whereRaw(['$text' => ['$search' => (string) $filtros['q']]]);
+            // Búsqueda en el índice de texto de las lecciones (spec 003); el driver de MongoDB acepta la condición como array.
+            $consulta->whereRaw(['$text' => ['$search' => (string) $filtros['q']]]); // @phpstan-ignore argument.type
         }
         if (filled($filtros['tipo'] ?? null)) {
             $consulta->where('es_positiva', $filtros['tipo'] === 'funciono');
