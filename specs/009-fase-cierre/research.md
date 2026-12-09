@@ -47,6 +47,7 @@ Decisiones de la spec 009. Modo autónomo autorizado por Valentina: en cada duda
   - de la 004: `App\Services\Inicio\FechasInicio` para mostrar un día guardado como texto (`cierre/partes/dia`);
   - de la 008 (Davide): `App\Services\Control\ValoresDeCatalogo::todos(Catalogo::CATEGORIAS_LECCION)` para las categorías de las lecciones (pantalla de lecciones y biblioteca), la misma lista que valida su registro de lecciones.
 - **Justificación:** misma responsable (004, 006, 007), API pública estática (003) o la fuente única de las categorías de lección (008). Evita código duplicado. Se avisa a Davide en el PR (solo se lee, sin modificarla).
+- **Pendientes comunes del sistema de diseño (comprobado en `main` el 08/12/2026):** `x-ui.fecha` no tiene una opción "solo día" para un día guardado como texto, así que `cierre/partes/dia` sigue con `FechasInicio::diaVisible()` de la 004; tampoco existe `x-formulario.casillas`. Si se añaden, se cambian aquí.
 - **Casillas de los criterios de calidad:** el sistema de diseño no tiene un grupo de casillas; `cierre/partes/criterios` las escribe con las clases de los tokens, como hizo la 006 con sus casillas (se indica en el PR).
 
 ### D-10. Bitácora
