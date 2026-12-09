@@ -11,9 +11,11 @@ use App\Services\Cierre\InformeService;
 use App\Services\Cierre\LeccionesCierre;
 use App\Services\Cierre\ReglasCierre;
 use App\Services\Portafolio\Fases\AprobacionFase;
+use App\Services\Portafolio\Fases\MotorFases;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Portafolio\CatalogoInicialSeeder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Tests\Feature\Cierre\Soporte\Cierre;
 use Tests\Feature\Ejecucion\Soporte\Ejecucion;
 use Tests\Support\TruncaMongo;
@@ -95,3 +97,14 @@ it('no cierra un proyecto fuera de Cierre, en pausa o ya cerrado', function (Clo
     'en pausa' => [fn ($g) => Proyecto::factory()->paraGerente($g)->enFase(Fase::Cierre)->enPausa()->create(), ReglasCierre::MENSAJE_PAUSA],
     'cerrado' => [fn ($g) => Proyecto::factory()->paraGerente($g)->cerrado()->create(), ReglasCierre::MENSAJE_CERRADO],
 ]);
+
+it('muestra en el campo del cierre el rechazo del motor de fases', function () {
+    prepararCierre($this->proyecto, $this->partes);
+    $this->mock(MotorFases::class, function ($motor) {
+        $motor->shouldReceive('impedimentoParaAvanzar')->andReturn(null);
+        $motor->shouldReceive('avanzar')->andThrow(ValidationException::withMessages(['fase' => 'Otra persona cambió la fase.']));
+    });
+
+    expect(Ejecucion::errores(fn () => app(CierreProyecto::class)->cerrar($this->proyecto, aprobacionDelCierre())))
+        ->toBe(['cierre' => ['Otra persona cambió la fase.']]);
+});
