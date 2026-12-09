@@ -4,7 +4,7 @@ Esta spec **no crea colecciones, campos ni índices**. Usa los usuarios (spec 00
 
 ## Guía de uso (contenido fijo, no se guarda)
 
-`App\Services\Demo\GuiaDeUso` devuelve, para un rol (`superadmin` o `gerente`), una lista de secciones.
+`App\Services\Demo\GuiaDeUso` lee `app/Services/Demo/guia-de-uso.json` y devuelve, para un rol (`superadmin` o `gerente`), una lista de secciones. En el JSON, `ruta`, `enlace` y `soloSuperadmin` se omiten cuando no aplican.
 
 | Objeto | Campo | Tipo | Regla |
 |---|---|---|---|
