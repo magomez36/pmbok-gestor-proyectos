@@ -87,3 +87,11 @@ it('no cierra si algo dejó de cumplirse entre la revisión y la confirmación',
 
     expect($this->proyecto->refresh()->estaCerrado())->toBeFalse();
 });
+
+it('la confirmación tiene un solo título principal', function () {
+    completarCierre($this->proyecto, $this->partes, $this->gerente);
+
+    $html = $this->actingAs($this->gerente)->get(route('cierre.aprobacion.show', [$this->proyecto, 'revisar' => 1, ...Cierre::aprobacion()]))->getContent();
+
+    expect(substr_count($html, '<h1'))->toBe(1);
+});

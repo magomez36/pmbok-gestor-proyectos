@@ -6,7 +6,7 @@
 @can('proyecto.ver', $proyecto)
     @php($resumen = app(App\Services\Cierre\ResumenCierre::class)->entregables($proyecto))
 
-    <x-ui.acceso-rapido titulo="Cierre" icono="proyectos" :href="route('cierre.resumen', $proyecto)">
+    <x-ui.acceso-rapido titulo="Cierre del proyecto" icono="proyectos" :href="route('cierre.resumen', $proyecto)">
         @if ($proyecto->estaCerrado())
             Proyecto cerrado y archivado en solo lectura.
         @elseif ($resumen['completos'] === 0)
