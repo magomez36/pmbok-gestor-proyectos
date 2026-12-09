@@ -81,7 +81,7 @@ description: "Tareas de la spec 009: fase de Cierre"
 - [X] T035 [P] Cobertura de app/Services/Cierre ≥ 80 %
 - [X] T036 Verificación automatizada del quickstart con Playwright (proyecto de prueba nuevo); resultado en research.md
 - [X] T037 Verificación de accesibilidad automatizada con axe-core y el teclado; resultado en research.md
-- [ ] T038 `/speckit-converge` y subagente `revisor-spec`; corregir lo que encuentren
+- [X] T038 `/speckit-converge` y subagente `revisor-spec`; corregir lo que encuentren
 - [ ] T039 `composer calidad` con código 0 y `calidad:verificar-marcas` sin marcas; PR con la plantilla
 
 ## Dependencias
@@ -96,3 +96,7 @@ Fase 1 → Fase 2 → historias. US1, US2 y US3 son independientes tras la fase 
 ## Estrategia
 
 MVP = Fase 1 + Fase 2 + US1. Después US2 y US3, US4 (el cierre), US5 y US6, y el pulido.
+
+## Fase 10: Convergence
+
+- [X] T040 Registrar en la bitácora de la aceptación formal los campos como cambios (anterior vacío, valor nuevo) en app/Services/Cierre/AceptacionFormal.php, con su test en tests/Feature/Cierre/AceptacionFormalTest.php, per SC-006 (partial)

@@ -42,6 +42,11 @@ it('registra la aceptación formal y completa el entregable con su referencia', 
             'comentario' => 'El cliente acepta formalmente todos los entregables.',
             'entregables' => ['Manual de usuario', 'Portal publicado'],
         ])
+        ->and(Ejecucion::cambios($registro))->toBe([
+            'aceptado_por' => [null, 'Rosa Vega'], 'rol' => [null, 'Sponsor'], 'fecha' => [null, '2027-03-15'],
+            'comentario' => [null, 'El cliente acepta formalmente todos los entregables.'],
+            'entregables' => [null, 'Manual de usuario, Portal publicado'],
+        ])
         ->and($entregable->completado)->toBeTrue()
         ->and($entregable->comentario)->toBe('El cliente acepta formalmente todos los entregables.')
         ->and($entregable->referencia)->toBe([

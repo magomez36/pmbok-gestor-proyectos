@@ -4,6 +4,7 @@ namespace App\Services\Cierre;
 
 use App\Models\Proyecto;
 use App\Services\Acceso\Auditoria\Auditoria;
+use App\Services\Acceso\Auditoria\Cambio;
 use App\Services\Planificacion\EntregablesPlanificacion;
 use App\Services\Portafolio\Fases\ReferenciaEntregable;
 use App\Services\Portafolio\GestionProyectosService;
@@ -36,7 +37,10 @@ class AceptacionFormal
                 'cierre.aceptacion.registrada',
                 'Aceptación formal de los entregables',
                 GestionProyectosService::elemento($proyecto),
-                [],
+                [
+                    ...array_map(fn (string $campo) => new Cambio($campo, null, $datos[$campo]), ['aceptado_por', 'rol', 'fecha', 'comentario']),
+                    new Cambio('entregables', null, implode(', ', $nombres)),
+                ],
                 [...$datos, 'entregables' => $nombres],
                 $proyecto->id,
             );
